@@ -8,6 +8,7 @@ The architecture/embeddings remain provided by pytabkit; MLJAR owns the loop.
 
 import copy
 import time
+from pathlib import Path
 
 import numpy as np
 import torch
@@ -38,6 +39,8 @@ class TimedTabMInterface(TabMSubSplitInterface):
             raise ValueError("TabM requires an explicit validation fold")
         cfg = self.config
         deadline = cfg.get("deadline")
+        checkpoint_directory = cfg.get("checkpoint_directory")
+        checkpoint_epochs = set(cfg.get("checkpoint_epochs") or [])
 
         def expired():
             return deadline is not None and time.monotonic() >= deadline
@@ -178,12 +181,21 @@ class TimedTabMInterface(TabMSubSplitInterface):
             if not np.isfinite(score):
                 raise ValueError("TabM validation score is not finite")
             self.history.append({"epoch": epoch, "metric": metric, "validation": score})
+            if checkpoint_directory is not None and epoch in checkpoint_epochs:
+                # Only prediction weights are needed: preprocessing and target
+                # scaling stay with this fold's fitted learner.
+                state = {key: value.detach().cpu().clone()
+                         for key, value in self.model_.state_dict().items()}
+                path = Path(checkpoint_directory) / f"epoch_{epoch:04d}.pt"
+                temporary = path.with_suffix(".tmp")
+                torch.save({"epoch": epoch, "state_dict": state}, temporary)
+                temporary.replace(path)
             if score < best_score:
                 best_score, self.best_epoch, bad_epochs = score, epoch, 0
                 best_state = copy.deepcopy(self.model_.state_dict())
             else:
                 bad_epochs += 1
-            if bad_epochs > cfg["patience"]:
+            if checkpoint_directory is None and bad_epochs > cfg["patience"]:
                 self.stop_reason = "early_stopping"
                 break
         if best_state is None:
@@ -209,7 +221,9 @@ class TabMMixin(PytabkitCompatibilityMixin):
     def _create_alg_interface(self, n_cv):
         if n_cv != 1:
             raise ValueError("MLJAR owns TabM cross-validation")
-        config = dict(self.get_config(), deadline=getattr(self, "deadline", None))
+        config = dict(self.get_config(), deadline=getattr(self, "deadline", None),
+                      checkpoint_directory=getattr(self, "_checkpoint_directory", None),
+                      checkpoint_epochs=getattr(self, "_checkpoint_epochs", None))
         return SingleSplitWrapperAlgInterface([TimedTabMInterface(**config)], **config)
 
     def to(self, device):
@@ -223,3 +237,10 @@ class TabMClassifier(TabMMixin, TabM_D_Classifier):
 
 class TabMRegressor(TabMMixin, TabM_D_Regressor):
     pass
+
+
+def restore_checkpoint(model, path):
+    backend = model.cv_alg_interface_.sub_split_interfaces[0]
+    state = torch.load(path, map_location=backend.device_, weights_only=True)
+    backend.model_.load_state_dict(state["state_dict"])
+    backend.model_.eval()

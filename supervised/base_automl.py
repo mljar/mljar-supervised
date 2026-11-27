@@ -56,6 +56,7 @@ from supervised.utils.data_validation import (
 from supervised.utils.jsonencoder import MLJSONEncoder
 from supervised.utils.leaderboard_plots import LeaderboardPlots
 from supervised.utils.metric import Metric, UserDefinedEvalMetric
+from supervised.utils.training_console import TrainingConsole, step_label
 from supervised.utils.report_structured import (
     AUTOMATION_CONSOLE_TEXT,
     AUTOMATION_DISCLOSURE_TEXT,
@@ -94,6 +95,7 @@ class BaseAutoML(BaseEstimator, ABC):
         self._eval_metric = None
         self._validation_strategy = None
         self._auto_cv_policy = None
+        self._ensemble_family_policy = None
         self._verbose = None
         self._explain_level = None
         self._golden_features = None
@@ -189,6 +191,7 @@ class BaseAutoML(BaseEstimator, ABC):
                 "validation_strategy", self._validation_strategy
             )
             self._auto_cv_policy = params.get("auto_cv_policy")
+            self._ensemble_family_policy = params.get("ensemble_family_policy")
             self._verbose = params.get("verbose", self._verbose)
             self._explain_level = params.get("explain_level", self._explain_level)
             self._golden_features = params.get("golden_features", self._golden_features)
@@ -295,6 +298,9 @@ class BaseAutoML(BaseEstimator, ABC):
         if any(getattr(m, "params", {}).get("shared_boosting") for m in self._models):
             ldb["mean_fold_metric_value"] = []
             ldb["selected_boosting_rounds"] = []
+        if any(getattr(m, 'params', {}).get('nested_validation') for m in self._models):
+            ldb['validation_score_source'] = []
+            ldb['outer_metric_value'] = []
         if self._max_single_prediction_time is not None:
             ldb["single_prediction_time"] = []
 
@@ -316,6 +322,13 @@ class BaseAutoML(BaseEstimator, ABC):
             ldb["metric_type"] += [self._eval_metric]
             ldb["metric_value"] += [m.get_final_loss()]
             ldb["train_time"] += [np.round(m.get_train_time(), 2)]
+            if 'validation_score_source' in ldb:
+                nested = getattr(m, 'params', {}).get('nested_validation')
+                ldb['validation_score_source'].append(nested.get('score_source', 'mean_inner_cv') if nested else 'outer_ensemble_selection')
+                value = nested['outer_mean_loss'] if nested else m.get_final_loss()
+                if original_metric_values and Metric.optimize_negative(self._eval_metric):
+                    value = -value
+                ldb['outer_metric_value'].append(value)
             if "mean_fold_metric_value" in ldb:
                 shared = getattr(m, "params", {}).get("shared_boosting", {})
                 value = shared.get("mean_fold_score")
@@ -368,16 +381,7 @@ class BaseAutoML(BaseEstimator, ABC):
         self._model_subpaths += [model_subpath]
         self.select_and_save_best()
 
-        sign = -1.0 if Metric.optimize_negative(self._eval_metric) else 1.0
-        msg = "{} {} {} trained in {} seconds".format(
-            model.get_name(),
-            self._eval_metric,
-            np.round(sign * model.get_final_loss(), 6),
-            np.round(model.get_train_time(), 2),
-        )
-        if model._single_prediction_time is not None:
-            msg += f" (1-sample predict time {np.round(model._single_prediction_time,4)} seconds)"
-        self.verbose_print(msg)
+        TrainingConsole(self).model(model)
         self._time_ctrl.log_time(
             model.get_name(), model.get_type(), self._fit_level, model.get_train_time()
         )
@@ -415,6 +419,7 @@ class BaseAutoML(BaseEstimator, ABC):
         return StackingCostHistory.descriptor(params, inputs)
 
     def train_model(self, params):
+        self._configure_neural_seeds(params)
         params.pop("candidate_time_limit", None)
         if self._time_ctrl.pilots_deferred(params["learner"]["model_type"], self._fit_level):
             raise BudgetExceededError(
@@ -433,11 +438,14 @@ class BaseAutoML(BaseEstimator, ABC):
             )
             if allowance <= 0:
                 raise BudgetExceededError("No affordable exploration allowance remains.",
-                                          phase="admission", allowance=allowance)
+                                          phase="admission", allowance=allowance,
+                                          reason_code="exploration_allowance_exhausted")
             params["candidate_time_limit"] = allowance
         expected_time = None
         if self._fit_level == "feature_discovery":
             expected_time = params.get("feature_discovery_expected_time")
+        if params.get("neural_seed_count", 1) > 1:
+            expected_time = self._neural_training_estimate(params)
         # do we have enough time to train?
         # if not, skip
         if not self._time_ctrl.enough_time(
@@ -464,7 +472,7 @@ class BaseAutoML(BaseEstimator, ABC):
                 if self._model_time_limit is None
                 else None,
                 "total_time_start": self._start_time,
-                "expected_learners_cnt": self._expected_learners_cnt(),
+                "expected_learners_cnt": self._expected_learners_cnt() * params.get("neural_seed_count", 1),
             }
         )
 
@@ -481,6 +489,12 @@ class BaseAutoML(BaseEstimator, ABC):
             f"Train model #{len(self._models)+1} / Model name: {params['name']}"
         )
         try:
+            if params.get("neural_seed_count", 1) > 1:
+                self.verbose_print(
+                    f"{params['name']}: 3 training seeds, "
+                    f"{self._expected_learners_cnt()} folds per seed; "
+                    "one shared checkpoint per seed."
+                )
             mf.train(results_path, model_subpath)
         except BaseException:
             # A failed fit may leave a partially constructed GPU learner alive
@@ -506,8 +520,33 @@ class BaseAutoML(BaseEstimator, ABC):
 
     def verbose_print(self, msg):
         if self._verbose > 0:
-            # self._progress_bar.write(msg)
-            print(msg)
+            print(msg, flush=True)
+
+    def _configure_neural_seeds(self, params):
+        # RC9 spends the search budget on configurations, with one training
+        # seed and a checkpoint shared across the configuration's CV folds.
+        params["neural_seed_count"] = 1
+
+    def _neural_training_estimate(self, params):
+        """Reuse per-learner costs only for matching network and data shapes."""
+        from supervised.tuner.stacking_cost import StackingCostHistory
+
+        def signature(p):
+            return StackingCostHistory.descriptor(p, {})
+
+        current = signature(params)
+        costs = []
+        for model in self._models:
+            if model.get_type() != params["learner"]["model_type"]:
+                continue
+            if signature(model.params) != current:
+                continue
+            completed = model.params.get("training_completion", {})
+            if completed.get("status") == "trained" and completed.get("expected_folds", 0):
+                costs.append(model.get_train_time() / completed["expected_folds"])
+        if not costs:
+            return None  # An unfamiliar configuration needs a first-fold measurement.
+        return float(np.median(costs)) * self._expected_learners_cnt() * params["neural_seed_count"] * 1.2
 
     def ensemble_step(self, is_stacked=False):
         if self._train_ensemble and len(self._models) > 1:
@@ -524,6 +563,9 @@ class BaseAutoML(BaseEstimator, ABC):
                 fairness_threshold=self._fairness_threshold,
                 privileged_groups=self._privileged_groups,
                 underprivileged_groups=self._underprivileged_groups,
+                min_new_model_improvement=0.01,
+                validation_score_aggregation="pooled_oof",
+                family_policy=self._ensemble_family_policy,
             )
             (
                 oofs,
@@ -753,7 +795,9 @@ class BaseAutoML(BaseEstimator, ABC):
     def _handle_drastic_imbalance(
         self, X, y, sample_weight=None, sensitive_features=None
     ):
-        if self._ml_task == REGRESSION:
+        if self._ml_task == REGRESSION or (self._validation_strategy or {}).get("nested_cv"):
+            # Duplicating rare rows before nested splitting would leak the same
+            # observation into training and held-out folds.
             return
         classes, cnts = np.unique(y, return_counts=True)
         min_samples_per_class = 20
@@ -848,6 +892,7 @@ class BaseAutoML(BaseEstimator, ABC):
         state["time_controller"] = self._time_ctrl.to_json()
         state["all_params"] = self._all_params
         state["adjust_validation"] = self._adjust_validation
+        state["ensemble_family_policy"] = self._ensemble_family_policy
         if self._algorithm_early_stopping is not None:
             state["algorithm_early_stopping"] = self._algorithm_early_stopping.to_json()
 
@@ -937,6 +982,7 @@ class BaseAutoML(BaseEstimator, ABC):
         self._all_params = state.get("all_params", self._all_params)
         self._time_ctrl = TimeController.from_json(state.get("time_controller"))
         self._adjust_validation = state.get("adjust_validation", False)
+        self._ensemble_family_policy = state.get("ensemble_family_policy")
         policy = state.get("algorithm_early_stopping")
         # An old interrupted search must not silently adopt a new pruning policy.
         self._algorithm_early_stopping = (
@@ -1068,7 +1114,9 @@ class BaseAutoML(BaseEstimator, ABC):
                     for a in ["Xgboost", "CatBoost"]:
                         if a in self._algorithms:
                             self._algorithms.remove(a)
-                if self.validation_strategy == "auto":
+                if (self.validation_strategy == "auto"
+                        and not self._validation_strategy.get("nested_cv")
+                        and not (self._auto_cv_policy or {}).get("fixed_folds")):
                     self._validation_strategy = {
                         "validation_type": "split",
                         "train_ratio": 0.9,
@@ -1088,6 +1136,8 @@ class BaseAutoML(BaseEstimator, ABC):
             self._get_mode() == "Compete"
             and self._total_time_limit is not None
             and self.validation_strategy == "auto"
+            and not self._validation_strategy.get("nested_cv")
+            and not (self._auto_cv_policy or {}).get("fixed_folds")
             and self._validation_strategy["validation_type"]
             != "split"  # split is the fastest validation type, no need to change
         ):
@@ -1120,25 +1170,46 @@ class BaseAutoML(BaseEstimator, ABC):
             smallest_class = int(counts.min())
             if smallest_class < 250:
                 reasons.append("smallest class has fewer than 250 samples")
+        max_folds = 8 if self._mode == "Compete" or reasons else 10
+        if smallest_class is not None and 2 <= smallest_class < max_folds:
+            max_folds = smallest_class
+            reasons.append("folds limited by the smallest class count")
         self._auto_cv_policy = {
-            "max_folds": 5 if reasons else 10,
-            "repeats": 3 if reasons else 1,
+            "max_folds": max_folds,
+            "repeats": 1,
+            "small_data": bool(reasons),
             "training_rows": rows,
             "smallest_class_count": smallest_class,
             "reason": "; ".join(reasons) if reasons else "sufficient rows and class counts for 10 folds",
         }
-        self.verbose_print(
+        if self._mode == "Compete":
+            self._auto_cv_policy.update(
+                fixed_folds=True,
+                reason=("nested validation below 20000 training rows" if rows < 20000
+                        else "ordinary 8-fold CV from 20000 training rows")
+                       + ("; folds limited by the smallest class count"
+                          if smallest_class is not None and smallest_class < 8 else ""),
+            )
+        from supervised.nested_validation import automatic_policy
+        nested = automatic_policy(self._mode, rows, self._ml_task, smallest_class)
+        if nested is not None:
+            self._auto_cv_policy.update(max_folds=nested['outer_folds'], repeats=1,
+                                        small_data=True, nested_cv=nested)
+        logger.debug(
             f"Automatic CV: at most {self._auto_cv_policy['max_folds']} folds "
-            f"({self._auto_cv_policy['reason']}); time budget may reduce validation."
+            f"({self._auto_cv_policy['reason']}); "
+            + ("fold counts are fixed for this run."
+               if self._auto_cv_policy.get('fixed_folds')
+               else "time budget may reduce validation.")
         )
 
     def _apply_auto_cv_repeats(self, strategy):
         if (self.validation_strategy == "auto"
                 and self._auto_cv_policy is not None
-                and self._auto_cv_policy["max_folds"] == 5
                 and strategy.get("validation_type") == "kfold"
-                and strategy.get("k_folds") == 5):
-            strategy["repeats"] = 3
+                and strategy.get("k_folds") == self._auto_cv_policy["max_folds"]):
+            if self._auto_cv_policy["repeats"] > 1:
+                strategy["repeats"] = self._auto_cv_policy["repeats"]
             strategy.setdefault("random_seed", 1906)
 
     def _set_adjusted_validation(self):
@@ -1156,7 +1227,7 @@ class BaseAutoML(BaseEstimator, ABC):
 
         # adjust the validation if possible
         if folds_cnt >= 5.0:
-            self.verbose_print(f"Adjust validation. Remove: {self._model_subpaths[0]}")
+            logger.debug(f"Adjust validation. Remove: {self._model_subpaths[0]}")
             k_folds = 5
             if folds_cnt >= 15:
                 k_folds = 10
@@ -1176,20 +1247,11 @@ class BaseAutoML(BaseEstimator, ABC):
             del self._model_subpaths[0]
             del self.tuner._unique_params_keys[0]
             self._adjust_validation = False
-            cv = []
-            if self._validation_strategy.get("shuffle", False):
-                cv += ["Shuffle"]
-            if self._validation_strategy.get("stratify", False):
-                cv += ["Stratify"]
             self._apply_constraints_stack_models()
             self.select_and_save_best()  # save validation strategy and its constraints
-
-            repeats = self._validation_strategy.get("repeats", 1)
-            self.verbose_print(f"Validation strategy: {k_folds}-fold CV, {repeats} repeat(s), {','.join(cv)}")
         else:
             # cant stack models for train/test split
             self._stack_models = False
-            self.verbose_print("Disable stacking for split validation")
 
             self._apply_constraints_stack_models()
 
@@ -1205,7 +1267,8 @@ class BaseAutoML(BaseEstimator, ABC):
         total = int(counts.sum())
         if minority_count * 100 < total * 15:
             self._stack_models = False
-            self.verbose_print(
+            self._stacking_disabled_reason = "smallest class has fewer than 15% of training rows"
+            logger.debug(
                 "Disable stacking: smallest class has "
                 f"{minority_count}/{total} training rows "
                 f"({minority_count / total:.2%}), below 15%."
@@ -1213,17 +1276,21 @@ class BaseAutoML(BaseEstimator, ABC):
 
     def _apply_constraints_stack_models(self):
         if self._validation_strategy["validation_type"] == "split":
-            if self._stack_models:
-                self.verbose_print("Disable stacking for split validation")
+            self._stacking_disabled_reason = "holdout validation"
             self._stack_models = False
             self._boost_on_errors = False
-        if "repeats" in self._validation_strategy:
+        if (self.validation_strategy == "auto" and self._auto_cv_policy is not None
+                and self._auto_cv_policy.get("small_data", self._auto_cv_policy["max_folds"] == 5)):
+            self._stacking_disabled_reason = "small dataset"
+            self._stack_models = False
+            self._boost_on_errors = False
+        elif "repeats" in self._validation_strategy:
             if (self.validation_strategy == "auto" and self._auto_cv_policy is not None
                     and self._auto_cv_policy["max_folds"] == 5
-                    and self._validation_strategy.get("repeats") == 3):
-                self.verbose_print("Small dataset: stacking disabled; using 5-fold CV with 3 repeats.")
-            elif self._stack_models:
-                self.verbose_print("Disable stacking for repeated validation")
+                    and self._validation_strategy.get("repeats") == self._auto_cv_policy["repeats"]):
+                self._stacking_disabled_reason = "small dataset; repeated CV"
+            else:
+                self._stacking_disabled_reason = "repeated validation"
             self._stack_models = False
             self._boost_on_errors = False
 
@@ -1246,6 +1313,7 @@ class BaseAutoML(BaseEstimator, ABC):
 
     def _fit(self, X, y, sample_weight=None, cv=None, sensitive_features=None):
         self._verbose = self._get_verbose()
+        self._stacking_disabled_reason = None
         self.verbose_print(
             "   ______________\n"
             "  [______________]\n"
@@ -1287,6 +1355,10 @@ class BaseAutoML(BaseEstimator, ABC):
         self._mode = self._get_mode()
         self._ml_task = self._get_ml_task()
         self._results_path = self._get_results_path()
+        # RC15 uses every eligible candidate. Saved runs retain their policy.
+        if (not os.path.exists(os.path.join(self._results_path, "params.json"))
+                and not os.path.exists(os.path.join(self._results_path, "progress.json"))):
+            self._ensemble_family_policy = None
         self._total_time_limit = self._get_total_time_limit()
         self._model_time_limit = self._get_model_time_limit()
         from supervised.algorithms.realmlp import check_dependencies
@@ -1335,6 +1407,22 @@ class BaseAutoML(BaseEstimator, ABC):
         self._n_jobs = self._get_n_jobs()
         self._random_state = self._get_random_state()
 
+        if self._validation_strategy.get("nested_cv"):
+            # Target-adaptive feature searches need their own nested search;
+            # RC15 starts with original features and fold-fitted preprocessing.
+            self._stack_models = False
+            if self._validation_strategy['nested_cv'].get('shared_feature_policy') != 'first_inner_v1':
+                self._golden_features = False
+                self._features_selection = False
+            self._feature_discovery = False
+            self._boost_on_errors = False
+            self._kmeans_features = False
+            self.verbose_print("Nested validation: inner CV scores candidates; outer predictions select the ensemble. "
+                               "Stacking is disabled.")
+            if self._golden_features or self._features_selection:
+                self.verbose_print("Golden Features and feature selection share the first sampled inner split. "
+                                   "Reusing target-selected features across outer folds introduces validation leakage.")
+
         if sensitive_features is not None:
             self._fairness_metric = self._get_fairness_metric()
             self._fairness_threshold = self._get_fairness_threshold()
@@ -1367,30 +1455,14 @@ class BaseAutoML(BaseEstimator, ABC):
                              and self._optuna_time_budget is None),
                 )
 
-            self.verbose_print(f"AutoML directory: {self._results_path}")
-            if self._mode == "Optuna":
-                ttl = int(len(self._algorithms) * self._optuna_time_budget)
-                self.verbose_print("Expected computing time:")
-                self.verbose_print(
-                    f"Time for tuning with Optuna: len(algorithms) * optuna_time_budget = {int(len(self._algorithms) * self._optuna_time_budget)} seconds"
-                )
-                self.verbose_print(
-                    f"There is no time limit for ML model training after Optuna tuning (total_time_limit parameter is ignored)."
-                )
+            console = TrainingConsole(self)
+            console.start()
+            logger.debug(AUTOMATION_CONSOLE_TEXT)
 
-            self.verbose_print(
-                f"The task is {self._ml_task} with evaluation metric {self._eval_metric}"
-            )
-            self.verbose_print(f"AutoML will use algorithms: {self._algorithms}")
-            self.verbose_print(AUTOMATION_CONSOLE_TEXT)
-            if self._stack_models:
-                self.verbose_print("AutoML will stack models")
-            if self._train_ensemble:
-                self.verbose_print("AutoML will ensemble available models")
-
-            self._start_time = time.time()
+            preparation_started = time.time()
+            self._start_time = preparation_started
             if self._time_ctrl is not None:
-                self._start_time -= self._time_ctrl.already_spend()
+                self._start_time = self._time_ctrl._start_time
 
             # Automatic Exloratory Data Analysis
             # I disabled EDA, because it won't be supported
@@ -1447,9 +1519,6 @@ class BaseAutoML(BaseEstimator, ABC):
             tuner._algorithm_early_stopping = self._algorithm_early_stopping
 
             steps = tuner.steps()
-            self.verbose_print(
-                f'AutoML steps: {[s for s in steps if "update_" not in s]}'
-            )
             if self._time_ctrl is None:
                 self._time_ctrl = TimeController(
                     self._start_time,
@@ -1463,7 +1532,7 @@ class BaseAutoML(BaseEstimator, ABC):
                 "prepare_data",
                 "prepare_data",
                 "prepare_data",
-                time.time() - self._start_time,
+                time.time() - preparation_started,
             )
 
             for step in steps:
@@ -1473,6 +1542,13 @@ class BaseAutoML(BaseEstimator, ABC):
 
                 if step in ["stack", "ensemble_stacked"] and not self._stack_models:
                     continue
+
+                if step == "adjust_validation":
+                    self.verbose_print("\nChoosing validation automatically...")
+                else:
+                    if console.steps is None:
+                        console.plan(steps)
+                    console.stage(step)
 
                 if step == "stack":
                     self.prepare_for_stacking()
@@ -1486,6 +1562,10 @@ class BaseAutoML(BaseEstimator, ABC):
                 generated_params = []
                 if step in self._all_params:
                     generated_params = self._all_params[step]
+                elif (self._validation_strategy.get('nested_cv', {}).get('shared_feature_policy') == 'first_inner_v1'
+                      and step in ('golden_features', 'insert_random_feature', 'features_selection')):
+                    from supervised.nested_features import prepare_stage
+                    generated_params = prepare_stage(self, tuner, step)
                 elif step == "feature_discovery":
                     generated_params = self._prepare_feature_discovery()
                     # Persist the snapshot of parents and profiles before the first trial.
@@ -1503,29 +1583,43 @@ class BaseAutoML(BaseEstimator, ABC):
                 if generated_params is not None:
                     self.save_progress(step, generated_params)
                 if generated_params is None or not generated_params:
+                    if (step == 'insert_random_feature'
+                            and self._validation_strategy.get('nested_cv', {}).get('shared_feature_policy') == 'first_inner_v1'
+                            and os.path.exists(os.path.join(self._results_path, 'shared_nested_features', 'selection.json'))):
+                        self.verbose_print('  Shared feature selection saved; selected-feature candidates follow.')
+                        continue
                     if "_update_" not in step:
                         self.verbose_print(
-                            f"Skip {step} because no parameters were generated."
+                            f"  Skipped {step_label(step).lower()}: no new candidates."
                         )
                     continue
                 if generated_params:
                     if not self._time_ctrl.enough_time_for_step(self._fit_level):
-                        self.verbose_print(f"Skip {step} because of the time limit.")
+                        self.verbose_print(f"  Skipped {step_label(step).lower()}: time limit reached.")
                         continue
                     else:
                         pending_count = sum(p.get("status") not in ("trained", "skipped", "error", "not_trained", "not_started")
                                             for p in generated_params)
                         model_str = "models" if pending_count != 1 else "model"
-                        self.verbose_print(
-                            f"* Step {step} will try to check up to {pending_count} {model_str}"
-                        )
+                        if step != "adjust_validation":
+                            self.verbose_print(f"  Up to {pending_count} {model_str} to check.")
 
+                allowance_skips = 0
                 for params in generated_params:
                     if params.get("status", "") in ["trained", "skipped", "error", "not_trained", "not_started"]:
-                        if "algorithm_early_stopping" not in params:
+                        if params.get("budget_skip", {}).get("reason_code") == "exploration_allowance_exhausted":
+                            allowance_skips += 1
+                        elif "algorithm_early_stopping" not in params:
                             self.verbose_print(f"{params['name']}: {params['status']}.")
                         continue
 
+                    from supervised.tuner.sdm_search import fallback_skip
+                    size_skip = fallback_skip(params, self._all_params)
+                    if size_skip:
+                        params.update(status="skipped", final_loss=None, train_time=None,
+                                      sdm_search_skip=size_skip)
+                        self.save_progress(step, generated_params)
+                        continue
                     policy = self._algorithm_early_stopping
                     if policy.skip_candidate(step, params):
                         self._report_algorithm_early_stopping()
@@ -1579,7 +1673,10 @@ class BaseAutoML(BaseEstimator, ABC):
                             "reason": str(e), "elapsed": time.monotonic() - attempt_start,
                             "allowance": params.get("candidate_time_limit"), **e.details,
                         }
-                        self.verbose_print(f"Skip {params.get('name')}: {e}")
+                        if e.details.get("reason_code") == "exploration_allowance_exhausted":
+                            allowance_skips += 1
+                        else:
+                            self.verbose_print(f"Skip {params.get('name')}: {e}")
                     except CandidateValidationError as e:
                         params.update(status="skipped", final_loss=None, train_time=None)
                         params["candidate_skip"] = dict(
@@ -1620,6 +1717,13 @@ class BaseAutoML(BaseEstimator, ABC):
 
                     self.save_progress(step, generated_params)
 
+                if allowance_skips:
+                    noun = "candidate" if allowance_skips == 1 else "candidates"
+                    self.verbose_print(
+                        f"  {step_label(step)}: skipped {allowance_skips} {noun} "
+                        "because the remaining time budget was too small."
+                    )
+
             if not self._models:
                 raise AutoMLException("No models produced.")
             self._fit_level = "finished"
@@ -1649,10 +1753,7 @@ class BaseAutoML(BaseEstimator, ABC):
                     if directory.is_dir() and os.path.isfile(cache):
                         os.remove(cache)
 
-            self.verbose_print(
-                f"AutoML fit time: {np.round(time.time() - self._start_time,2)} seconds"
-            )
-            self.verbose_print(f"AutoML best model: {self._best_model.get_name()}")
+            console.finish(time.time() - self._start_time)
 
             if self._fairness_metric is not None:
                 # check if we have fair model
@@ -1693,6 +1794,20 @@ class BaseAutoML(BaseEstimator, ABC):
             )
             fout.write("\n\n")
 
+    def _final_selection_loss(self, model):
+        # Once a pooled ensemble exists, compare individual models on exactly
+        # the same score, never their inner or mean-fold losses.
+        if any(isinstance(m, Ensemble) and m.validation_score_aggregation == 'pooled_oof'
+               for m in self._models):
+            if isinstance(model, Ensemble):
+                if model.validation_score_aggregation == 'pooled_oof':
+                    return model.get_final_loss()
+            frame = model.get_out_of_folds()
+            return Metric({'name': self._eval_metric})(
+                frame[[c for c in frame if 'target' in c]],
+                frame[[c for c in frame if 'prediction' in c]], frame.get('sample_weight'))
+        return model.get_selection_loss() if hasattr(model, 'get_selection_loss') else model.get_final_loss()
+
     def select_and_save_best(self, show_warnings=False):
         # Select best model based on the lowest loss
         self._best_model = None
@@ -1711,7 +1826,7 @@ class BaseAutoML(BaseEstimator, ABC):
                     # if there are fair models, we select the one with best performance
                     self._best_model = min(
                         models,
-                        key=lambda x: x.get_final_loss(),
+                        key=self._final_selection_loss,
                     )
                 else:
                     # if no models are fair, we select the most fair model
@@ -1736,7 +1851,7 @@ class BaseAutoML(BaseEstimator, ABC):
                 if model_list:
                     self._best_model = min(
                         model_list,
-                        key=lambda x: x.get_final_loss(),
+                        key=self._final_selection_loss,
                     )
         # if none selected please select again and warn the user
         if (
@@ -1756,7 +1871,7 @@ class BaseAutoML(BaseEstimator, ABC):
 
             self._best_model = min(
                 [m for m in self._models if m.is_valid()],
-                key=lambda x: x.get_final_loss(),
+                key=self._final_selection_loss,
             )
 
         with open(os.path.join(self._results_path, "params.json"), "w") as fout:
@@ -1775,6 +1890,7 @@ class BaseAutoML(BaseEstimator, ABC):
                 "eval_metric": self._eval_metric,
                 "validation_strategy": self._validation_strategy,
                 "auto_cv_policy": self._auto_cv_policy,
+                "ensemble_family_policy": self._ensemble_family_policy,
                 "verbose": self._verbose,
                 "explain_level": self._explain_level,
                 "golden_features": self._golden_features,
@@ -1838,6 +1954,10 @@ class BaseAutoML(BaseEstimator, ABC):
             with open(os.path.join(self._results_path, "README.md"), "w") as fout:
                 fout.write(f"# AutoML Leaderboard\n\n")
                 fout.write(f"> {AUTOMATION_DISCLOSURE_TEXT}\n\n")
+                if os.path.exists(os.path.join(self._results_path, 'shared_nested_features', 'golden.json')) or os.path.exists(os.path.join(self._results_path, 'shared_nested_features', 'selection.json')):
+                    fout.write("Shared feature experiment: Golden Features/selection are learned from the first "
+                               "sampled inner split and reused across outer folds. Validation scores are affected "
+                               "by this cross-fold feature-selection leakage.\n\n")
                 if self._native_compatibility and self._native_compatibility.get("skipped_algorithms"):
                     skipped = ", ".join(self._native_compatibility["skipped_algorithms"])
                     reason = self._native_compatibility["reason"]
@@ -2188,11 +2308,10 @@ class BaseAutoML(BaseEstimator, ABC):
         modern_networks = [name for name in ("RealMLP", "TabM") if name in effective]
         if self.algorithms == "auto" and "Neural Network" in effective and modern_networks:
             effective.remove("Neural Network")
-            if self.verbose:
-                self.verbose_print(
-                    "Neural Network skipped in automatic selection because "
-                    f"{', '.join(modern_networks)} is enabled."
-                )
+            logger.debug(
+                "Neural Network skipped in automatic selection because "
+                f"{', '.join(modern_networks)} is enabled."
+            )
         if result["status"] == "not_needed":
             self._native_compatibility = None
             self._native_diagnostic = ""
@@ -2245,7 +2364,6 @@ class BaseAutoML(BaseEstimator, ABC):
                     "Xgboost",
                     "CatBoost",
                     "Neural Network",
-                    "Nearest Neighbors",
                 ]
                 if dependencies_available():
                     algorithms.append("RealMLP")
@@ -2331,13 +2449,18 @@ class BaseAutoML(BaseEstimator, ABC):
             elif self._get_mode() in ["Compete", "Optuna"]:
                 strat = {
                     "validation_type": "kfold",
-                    "k_folds": 10,
+                    "k_folds": 8 if self._get_mode() == "Compete" else 10,
                     "shuffle": True,
                     "stratify": True,
                 }
             if strat.get("validation_type") == "kfold" and self._auto_cv_policy is not None:
-                strat["k_folds"] = min(strat["k_folds"], self._auto_cv_policy["max_folds"])
+                strat["k_folds"] = (self._auto_cv_policy["max_folds"]
+                    if self._auto_cv_policy.get("small_data", False)
+                    else min(strat["k_folds"], self._auto_cv_policy["max_folds"]))
             self._apply_auto_cv_repeats(strat)
+            if self._auto_cv_policy is not None and self._auto_cv_policy.get("nested_cv"):
+                strat.update(nested_cv=deepcopy(self._auto_cv_policy["nested_cv"]), repeats=1,
+                             random_seed=1906, k_folds=self._auto_cv_policy['nested_cv']['outer_folds'])
             if self._get_ml_task() == REGRESSION:
                 if "stratify" in strat:
                     # it's better to always check
@@ -2374,14 +2497,7 @@ class BaseAutoML(BaseEstimator, ABC):
     def _get_golden_features(self):
         self._validate_golden_features()
         if self.golden_features == "auto":
-            if self._get_mode() == "Explain":
-                return False
-            if self._get_mode() == "Perform":
-                return True
-            if self._get_mode() == "Compete":
-                return True
-            if self._get_mode() == "Optuna":
-                return False
+            return False
         else:
             return deepcopy(self.golden_features)
 
@@ -2470,14 +2586,7 @@ class BaseAutoML(BaseEstimator, ABC):
         """Gets the current features_selection"""
         self._validate_features_selection()
         if self.features_selection == "auto":
-            if self._get_mode() == "Explain":
-                return False
-            if self._get_mode() == "Perform":
-                return True
-            if self._get_mode() == "Compete":
-                return True
-            if self._get_mode() == "Optuna":
-                return False
+            return False
         else:
             return deepcopy(self.features_selection)
 

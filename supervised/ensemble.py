@@ -49,7 +49,26 @@ class Ensemble:
         fairness_threshold=None,
         privileged_groups=None,
         underprivileged_groups=None,
+        max_models=None,
+        min_new_model_improvement=0.01,
+        family_policy=None,
+        validation_score_aggregation="pooled_oof",
     ):
+        if max_models is not None and (type(max_models) is not int or max_models < 1):
+            raise ValueError("max_models must be a positive integer or None")
+        self.max_models = max_models
+        if (not isinstance(min_new_model_improvement, (int, float, np.number))
+                or isinstance(min_new_model_improvement, bool)
+                or not np.isfinite(min_new_model_improvement)
+                or not 0 <= min_new_model_improvement <= 1):
+            raise ValueError("min_new_model_improvement must be between 0 and 1")
+        self.min_new_model_improvement = float(min_new_model_improvement)
+        if validation_score_aggregation not in ("mean_fold", "pooled_oof"):
+            raise ValueError("Unknown ensemble validation score aggregation")
+        self.validation_score_aggregation = validation_score_aggregation
+        self.selection_history = []
+        self.family_policy = copy.deepcopy(family_policy)
+        self.candidate_filter = None
         self.library_version = "0.1"
         self.uid = str(uuid.uuid4())
 
@@ -166,6 +185,62 @@ class Ensemble:
             resp += best_sum
             resp /= float(best_count)
         return resp
+
+    @staticmethod
+    def family_policy_for_rows(rows):
+        """Resolve the RC14 Compete policy once, before resampling or CV."""
+        if not isinstance(rows, (int, np.integer)) or isinstance(rows, bool) or rows < 1:
+            raise ValueError("training rows must be a positive integer")
+        limit = None
+        for upper, cap in [(999, 1), (4999, 2), (9999, 3), (14999, 4), (20000, 5)]:
+            if rows <= upper:
+                limit = cap
+                break
+        return {"version": "rc14_family_limit_v1", "training_rows": int(rows),
+                "max_models_per_family": limit}
+
+    def filter_candidates(self, oofs):
+        """Shortlist configurations by saved validation loss, retaining input order."""
+        if self.family_policy is None:
+            return oofs
+        if self.family_policy["version"] != "rc14_family_limit_v1":
+            raise ValueError("Unknown ensemble family policy version")
+        limit = self.family_policy["max_models_per_family"]
+        families = {}
+        ineligible = {}
+        for name in oofs:
+            model = self.models_map[name]
+            if self._fairness_metric is not None and not model.is_fair():
+                ineligible[name] = "fairness"
+                continue
+            if (self._max_single_prediction_time is not None
+                    and self._prediction_cost([name]) > self._max_single_prediction_time):
+                ineligible[name] = "prediction_time"
+                continue
+            loss = model.get_final_loss()
+            if loss is None or not np.isfinite(loss):
+                ineligible[name] = "nonfinite_validation_loss"
+                continue
+            family = model.get_type()
+            families.setdefault(family, []).append(name)
+        included = set()
+        for names in families.values():
+            if limit is None or len(names) <= limit:
+                included.update(names)
+            else:
+                # ModelFramework stores losses in lower-is-better form, including AUC.
+                # Python's stable sort preserves original order for equal scores.
+                ranked = sorted(names, key=lambda name: self.models_map[name].get_final_loss())
+                included.update(ranked[:limit])
+        self.candidate_filter = {
+            **copy.deepcopy(self.family_policy),
+            "ineligible": ineligible,
+            "families": {family: {
+                "included": [name for name in names if name in included],
+                "excluded": [name for name in names if name not in included],
+            } for family, names in families.items()},
+        }
+        return {name: predictions for name, predictions in oofs.items() if name in included}
 
     def get_oof_matrix(self, models, stacked_models=None):
         # remember models, will be needed in predictions
@@ -385,7 +460,23 @@ class Ensemble:
             dependencies.update(self._prediction_dependencies.get(name, {name}))
         return sum(self._dependency_times.get(name, 0.0) for name in dependencies)
 
+    def relative_improvement(self, previous, current):
+        """Relative error reduction; negative AUC is converted to 1 - AUC."""
+        if not self.metric.improvement(previous=previous, current=current):
+            return 0.0
+        if Metric.optimize_negative(self.metric.name):
+            error = max(0.0, 1.0 + previous)
+        else:
+            # Losses are nonnegative for built-in regression/log-loss metrics.
+            # Absolute magnitude also supports signed user-defined losses.
+            error = abs(previous)
+        gain = previous - current if self.metric.get_minimize_direction() else current - previous
+        return float(gain / max(error, np.finfo(float).eps))
+
     def fit(self, oofs, y, sample_weight=None, sensitive_features=None):
+        oofs = self.filter_candidates(oofs)
+        if not oofs:
+            raise NotTrainedException("No eligible candidates for ensemble selection.")
         logger.debug("Ensemble.fit")
         self.target = y if isinstance(y, pd.DataFrame) else pd.DataFrame(
             {"target": np.asarray(y).ravel()}, index=next(iter(oofs.values())).index
@@ -396,13 +487,30 @@ class Ensemble:
         selected_algs_cnt = 0  # number of selected algorithms
         self.best_algs = []  # selected algoritms indices from each loop
 
+        # Keep fold-level artifacts, but score one OOF prediction per row.
+        # With repeated CV, average that row's predictions before scoring.
+        oofs = {name: frame.astype(float) for name, frame in oofs.items()}
+        pooled = self.validation_score_aggregation == "pooled_oof"
+        score_oofs = {name: average_fold_predictions(frame) for name, frame in oofs.items()} if pooled else oofs
+        score_target = average_fold_predictions(self.target) if pooled else y
+        score_weights = sample_weight
+        if pooled and sample_weight is not None:
+            weight_frame = pd.DataFrame({'sample_weight': np.asarray(sample_weight).ravel()}, index=self.target.index)
+            score_weights = average_fold_predictions(weight_frame)['sample_weight']
+        score_sum = None
+
         best_sum = None  # sum of best algorihtms
         # Repeated selections adjust weights, even with fewer than 30 candidates.
         for j in range(_SELECTION_ROUNDS):
             min_score = self.metric.get_maximum()
             best_model = None
+            trial_scores = {}
             # try to add some algorithm to the best_sum to minimize metric
             for model_name in oofs.keys():
+                if (self.max_models is not None
+                        and len(set(self.best_algs)) >= self.max_models
+                        and model_name not in self.best_algs):
+                    continue
                 if (
                     self._max_single_prediction_time
                     and model_name in self.model_prediction_time
@@ -418,14 +526,50 @@ class Ensemble:
                     and not self.models_map[model_name].is_fair()
                 ):
                     continue
-                y_ens = self._get_mean(oofs[model_name], best_sum, j + 1)
-                score = mean_fold_score(self.metric, y, y_ens, sample_weight)
+                y_ens = self._get_mean(score_oofs[model_name], score_sum, j + 1)
+                score = (self.metric(score_target, y_ens, score_weights) if pooled
+                         else mean_fold_score(self.metric, y, y_ens, sample_weight))
+                trial_scores[model_name] = score
+
+            reference = self.best_loss
+            if self.best_algs and self.min_new_model_improvement > 0:
+                # A new member must beat both the best saved combination and
+                # the best available existing-member weight update this round.
+                for model_name in set(self.best_algs):
+                    score = trial_scores.get(model_name)
+                    if score is not None and self.metric.improvement(previous=reference, current=score):
+                        reference = score
+            rejected = []
+            eligible_scores = {}
+            for model_name, score in trial_scores.items():
+                if (self.best_algs and model_name not in self.best_algs
+                        and self.min_new_model_improvement > 0
+                        and self.relative_improvement(reference, score) < self.min_new_model_improvement):
+                    rejected.append(model_name)
+                    continue
+                eligible_scores[model_name] = score
                 if self.metric.improvement(previous=min_score, current=score):
                     min_score = score
                     best_model = model_name
 
             if best_model is None:
                 continue
+            # Prefer an existing member on numerical ties, avoiding a new
+            # dependency with no meaningful score gain. Preserve candidate
+            # order for ties within the same group to keep selection reproducible.
+            for model_name, score in eligible_scores.items():
+                if (model_name in self.best_algs
+                        and np.isclose(score, min_score, rtol=1e-12, atol=0)):
+                    best_model = model_name
+                    min_score = score
+                    break
+            self.selection_history.append(dict(
+                round=j + 1, model=best_model, new_member=best_model not in self.best_algs,
+                reference_loss=float(reference) if self.best_algs else None,
+                selected_loss=float(min_score),
+                relative_improvement=self.relative_improvement(reference, min_score) if self.best_algs else None,
+                rejected_new_members=rejected,
+            ))
             # there is improvement, save it
             # save scores for plotting learning curve
             # if we optimize negative, then we need to multiply by -1.0
@@ -438,6 +582,7 @@ class Ensemble:
                 selected_algs_cnt = j
 
             self.best_algs.append(best_model)  # save the best algoritm
+            score_sum = score_oofs[best_model] if score_sum is None else score_sum + score_oofs[best_model]
             # update best_sum value
             best_sum = (
                 oofs[best_model] if best_sum is None else best_sum + oofs[best_model]
@@ -530,6 +675,8 @@ class Ensemble:
             "algorithm_short_name": self.algorithm_short_name,
             "uid": self.uid,
             "models": models_json,
+            "family_policy": self.family_policy,
+            "candidate_filter": self.candidate_filter,
         }
         return json_desc
 
@@ -540,6 +687,8 @@ class Ensemble:
             "algorithm_short_name", self.algorithm_short_name
         )
         self.uid = json_desc.get("uid", self.uid)
+        self.family_policy = copy.deepcopy(json_desc.get("family_policy"))
+        self.candidate_filter = copy.deepcopy(json_desc.get("candidate_filter"))
         self.selected_models = []
         models_json = json_desc.get("models")
         for selected in models_json:
@@ -587,11 +736,16 @@ class Ensemble:
                 "selected_models": ms,
                 "predictions_fname": predictions_fname,
                 "validation_predictions_fname": validation_predictions_fname,
-                "validation_score_aggregation": "mean_fold" if validation_predictions_fname else "pooled_oof",
+                "validation_score_aggregation": self.validation_score_aggregation,
                 "metric_name": self.get_metric_name(),
                 "final_loss": self.get_final_loss(),
                 "train_time": self.get_train_time(),
                 "is_stacked": self._is_stacked,
+                "max_models": self.max_models,
+                "min_new_model_improvement": self.min_new_model_improvement,
+                "selection_history": self.selection_history,
+                "family_policy": self.family_policy,
+                "candidate_filter": self.candidate_filter,
             }
 
             if self._threshold is not None:
@@ -618,7 +772,12 @@ class Ensemble:
             ]
         desc = f"# Summary of {self.get_name()}\n\n"
         desc += "[<< Go back](../README.md)\n\n"
-        if self._validation_predictions_fname is not None:
+        if self.validation_score_aggregation == "pooled_oof":
+            sign = -1 if Metric.optimize_negative(self.metric.name) else 1
+            desc += f"Pooled OOF {self.metric.name}: **{sign * self.get_final_loss():.6f}**.\n\n"
+            desc += "Selection scores all OOF rows together, averaging repeated predictions per row.\n"
+            desc += f"New members require {100 * self.min_new_model_improvement:g}% relative error reduction.\n"
+        elif self._validation_predictions_fname is not None:
             sign = -1 if Metric.optimize_negative(self.metric.name) else 1
             desc += f"Mean fold {self.metric.name}: **{sign * self.get_final_loss():.6f}**.\n\n"
             desc += (
@@ -640,7 +799,14 @@ class Ensemble:
         with open(os.path.join(model_path, "ensemble.json")) as file:
             json_desc = json.load(file)
 
-        ensemble = Ensemble(json_desc.get("optimize_metric"), json_desc.get("ml_task"))
+        ensemble = Ensemble(json_desc.get("optimize_metric"), json_desc.get("ml_task"),
+                            max_models=json_desc.get("max_models"),
+                            min_new_model_improvement=json_desc.get("min_new_model_improvement", 0.0),
+                            validation_score_aggregation=json_desc.get("validation_score_aggregation",
+                                "mean_fold" if json_desc.get("validation_predictions_fname") else "pooled_oof"),
+                            family_policy=json_desc.get("family_policy"))
+        ensemble.selection_history = json_desc.get("selection_history", [])
+        ensemble.candidate_filter = json_desc.get("candidate_filter")
         ensemble._name = json_desc.get("name", ensemble._name)
         ensemble._threshold = json_desc.get("threshold", ensemble._threshold)
         for m in json_desc.get("selected_models", []):

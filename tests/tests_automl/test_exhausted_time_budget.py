@@ -35,8 +35,6 @@ def test_exhausted_budget_skips_kmeans_without_key_error(tmp_path, monkeypatch, 
         model.fit(X, y)
 
     output = capsys.readouterr().out
-    assert "Skip adjust_validation because of the time limit." in output
-    assert "Skip default_algorithms because of the time limit." in output
-    assert "Skip kmeans_features because no parameters were generated." in output
+    assert model._time_ctrl._start_time <= time.time() - 60
     assert "KeyError" not in output
     assert len(model._models) == 0

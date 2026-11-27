@@ -16,6 +16,9 @@ native compatibility checks. Explicit algorithm lists keep all requested
 algorithms, subject to their usual compatibility requirements; for example,
 `algorithms=["Neural Network", "RealMLP", "TabM"]` selects all three.
 
+Compete mode does not select kNN automatically. To use it, include
+`"Nearest Neighbors"` in an explicit `algorithms` list.
+
 ## Fixed custom parameters
 
 Use `custom_params` to keep selected parameters fixed during default training,
@@ -595,18 +598,19 @@ subsampling failure reported in [issue #794](https://github.com/mljar/mljar-supe
 multiclass classification, and regression. It is available only in **Compete**
 mode and supports small, medium, and large checkpoints.
 
-Allowed tuning values:
+RC20 evaluates these fixed configurations, in order:
 
 ```python
-kumo_params = {
-    "size": ["small", "medium", "large"],
-    "num_estimators": [4, 8, 16],
-}
-kumo_default_params = {
-    "size": "small",
-    "num_estimators": 8,
-}
+kumo_candidates = [
+    {"size": "large", "num_estimators": 16},
+    {"size": "medium", "num_estimators": 8},
+    {"size": "small", "num_estimators": 8},
+]
 ```
+
+Large runs in the default stage. Medium and Small run in subsequent tuning
+rounds even when Large fits. Each remains subject to time and resource limits.
+There is no automatic estimator-count sweep.
 
 An estimator is a transformed view of the context using shared pretrained weights.
 The context contains every training-fold row. Oversized fits are skipped under
@@ -621,7 +625,7 @@ It supports the same three tasks and has no small/medium/large setting.
 
 ```python
 tabiclv2_params = {
-    "num_estimators": [4, 8, 16],
+    "num_estimators": [8],
 }
 tabiclv2_default_params = {
     "num_estimators": 8,

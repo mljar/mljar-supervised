@@ -150,7 +150,7 @@ def test_compete_both_algorithms_and_reload(tmp_path):
 @pytest.mark.skipif(
     os.environ.get("MLJAR_TEST_SDM") != "1", reason="checkpoint integration"
 )
-def test_compete_precision_trials_and_saved_reports(tmp_path, monkeypatch):
+def test_compete_fixed_precision_and_saved_reports(tmp_path, monkeypatch):
     import json
 
     monkeypatch.setattr(
@@ -192,7 +192,7 @@ def test_compete_precision_trials_and_saved_reports(tmp_path, monkeypatch):
         },
     )
     model.fit(X, y)
-    precisions = ["fp16", "fp32"] if device.startswith("cuda") else ["fp16"]
+    precisions = ["fp16"]
     assert {
         (m.get_type(), m.params["learner"]["precision"]) for m in model._models
     } == {(name, p) for name in ["Kumo", "TabICLv2"] for p in precisions}

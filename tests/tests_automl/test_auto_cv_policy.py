@@ -8,14 +8,16 @@ from supervised import AutoML
 
 
 @pytest.mark.parametrize("rows,minority,task,folds", [
-    (4999, 1000, "binary_classification", 5),
+    (4999, 1000, "binary_classification", 8),
     (5000, 250, "binary_classification", 10),
-    (5000, 249, "binary_classification", 5),
-    (10000, 249, "multiclass_classification", 5),
+    (5000, 249, "binary_classification", 8),
+    (10000, 249, "multiclass_classification", 8),
     (10000, 250, "multiclass_classification", 10),
-    (4999, None, "regression", 5),
+    (4999, None, "regression", 8),
     (5000, None, "regression", 10),
-    (512, 178, "binary_classification", 5),
+    (512, 178, "binary_classification", 8),
+    (2000, 5, "multiclass_classification", 5),
+    (2000, 2, "binary_classification", 2),
 ])
 @pytest.mark.parametrize("mode", ["Compete", "Optuna"])
 def test_automatic_cv_boundaries(rows, minority, task, folds, mode):
@@ -28,10 +30,17 @@ def test_automatic_cv_boundaries(rows, minority, task, folds, mode):
                                      categories=list(range(len(counts))) + [99]))
     model = AutoML(mode=mode, ml_task=task, verbose=0)
     model._mode, model._ml_task = mode, task
+    if mode == 'Compete' and minority == 2:
+        from supervised.exceptions import AutoMLException
+        with pytest.raises(AutoMLException, match='two feasible'):
+            model._configure_auto_cv(y)
+        return
     model._configure_auto_cv(y)
+    if mode == 'Compete':
+        folds = min(8, minority) if minority is not None else 8
     strategy = model._get_validation_strategy()
     assert strategy["k_folds"] == folds
-    assert strategy.get("repeats", 1) == (3 if folds == 5 else 1)
+    assert strategy.get("repeats", 1) == 1
     assert ("stratify" in strategy) == (task != "regression")
     assert model._auto_cv_policy["smallest_class_count"] == minority
     assert model._auto_cv_policy["training_rows"] == rows
@@ -61,8 +70,10 @@ def test_explicit_validation_is_preserved(strategy):
     assert model._get_validation_strategy() == strategy
 
 
-@pytest.mark.parametrize("budget,explicit,folds", [(3600, False, 5), (None, False, 5), (None, True, 10)])
-def test_fit_resolves_folds_and_reload_preserves_policy(tmp_path, budget, explicit, folds):
+@pytest.mark.parametrize("budget,explicit,folds", [(3600, False, 8), (None, False, 8), (None, True, 10)])
+def test_fit_resolves_folds_and_reload_preserves_policy(tmp_path, budget, explicit, folds, capsys, monkeypatch):
+    import supervised.utils.training_console as console
+    monkeypatch.setattr(console, "gpu_status", lambda: "GPU available: test device")
     # Missing targets and sample weights must not inflate the minority count.
     X = pd.DataFrame(np.random.default_rng(7).normal(size=(650, 3)))
     y = pd.Series(["no"] * 450 + ["yes"] * 150 + [None] * 50)
@@ -76,13 +87,29 @@ def test_fit_resolves_folds_and_reload_preserves_policy(tmp_path, budget, explic
         start_random_models=1, hill_climbing_steps=0, stack_models=False if explicit else "auto",
         train_ensemble=False, golden_features=False, feature_discovery=False,
         features_selection=False, kmeans_features=False, mix_encoding=False,
-        boost_on_errors=not explicit, explain_level=0, n_jobs=1, verbose=0,
+        boost_on_errors=not explicit, explain_level=0, n_jobs=1, verbose=int(budget is not None),
     )
     model.fit(X, y, sample_weight=weights)
+    output = capsys.readouterr().out
+    if budget is not None:
+        assert "|     mljar" in output
+        assert "Training budget: 1 hour" in output
+        assert "CPU thread limit: 1" in output
+        assert "Nested validation:" in output
+        assert "Validation: nested 8 outer x 5 inner CV" in output
+        assert "Stacking: disabled (small dataset)" in output
+        assert "1. Simple models\n  2. Default models" in output
+        assert "[1/2] Simple models..." in output
+        assert "Validation AUC: " + f"{-model._best_model.get_final_loss():.6f}" in output
+        assert f"Report:\n  {root / 'README.md'}" in output
+        assert "Adjust validation. Remove" not in output
+        assert "will stack" not in output
+    else:
+        assert output == ""
     params = json.loads((root / "params.json").read_text())
     assert params["validation_strategy"]["k_folds"] == folds
     assert model.tuner._validation_strategy["k_folds"] == folds
-    repeats = 1 if explicit else 3
+    repeats = 1
     assert params["validation_strategy"].get("repeats", 1) == repeats
     assert all(len(m.learners) == folds * repeats for m in model._models)
     policy = params["auto_cv_policy"]
@@ -91,17 +118,18 @@ def test_fit_resolves_folds_and_reload_preserves_policy(tmp_path, budget, explic
     else:
         assert policy["training_rows"] == 600
         assert policy["smallest_class_count"] == 150
-        assert policy["max_folds"] == 5
-        assert policy["repeats"] == 3
+        assert policy["max_folds"] == 8
+        assert policy["repeats"] == 1
         assert not model._stack_models and not model._boost_on_errors
         assert not model.tuner._stack_models and not model.tuner._boost_on_errors
         assert "stack" not in model._time_ctrl._steps
         assert "boost_on_errors" not in model._time_ctrl._steps
-        indices = [np.load(root / f"folds/fold_0_repeat_{r}_validation_indices.npy") for r in range(3)]
-        assert not np.array_equal(indices[0], indices[1])
-        assert not np.array_equal(indices[1], indices[2])
+        for repeat in range(repeats):
+            indices = [np.load(root / f"folds/fold_{f}_validation_indices.npy") for f in range(folds)]
+            assert len(np.unique(np.concatenate(indices))) == 600
+            assert sum(map(len, indices)) == 600
         if budget is not None:
-            assert policy["time_budget_folds"] in (5, 10)
+            assert policy["nested_cv"]["inner_folds"] == 5
     reloaded = AutoML(results_path=str(root), verbose=0)
     np.testing.assert_allclose(model.predict_proba(X.iloc[:5]), reloaded.predict_proba(X.iloc[:5]))
     assert reloaded._auto_cv_policy == policy
@@ -126,17 +154,19 @@ def test_fit_resolves_folds_and_reload_preserves_policy(tmp_path, budget, explic
 
 @pytest.mark.parametrize("mode", ["Perform", "Compete", "Optuna"])
 @pytest.mark.parametrize("budget", [30, 3600, None])
-def test_small_data_repeats_have_no_budget_threshold(mode, budget, capsys):
+def test_small_data_cv_disables_stacking(mode, budget, capsys):
     model = AutoML(mode=mode, ml_task="binary_classification", total_time_limit=budget)
     model._mode, model._ml_task = mode, "binary_classification"
     model._configure_auto_cv(pd.Series([0, 1] * 50))
     model._validation_strategy = model._get_validation_strategy()
     model._stack_models = model._boost_on_errors = True
     model._apply_constraints_stack_models()
-    assert model._validation_strategy["k_folds"] == 5
-    assert model._validation_strategy["repeats"] == 3
+    assert model._validation_strategy["k_folds"] == 8
+    assert model._validation_strategy.get("repeats", 1) == 1
     assert not model._stack_models and not model._boost_on_errors
-    assert "using 5-fold CV with 3 repeats" in capsys.readouterr().out
+    # Constraints are reported once, with the resolved training plan.
+    assert capsys.readouterr().out == ""
+    assert model._stacking_disabled_reason == "small dataset"
     # If the separate automatic timing probe picks holdout, no repeats are added.
     strategy = model._fastest_validation()
     model._apply_auto_cv_repeats(strategy)

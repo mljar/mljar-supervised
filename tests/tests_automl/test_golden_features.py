@@ -2,6 +2,7 @@ import json
 import os
 import shutil
 import unittest
+from pathlib import Path
 
 import pandas as pd
 from sklearn import datasets
@@ -34,7 +35,8 @@ class AutoMLGoldenFeaturesTest(unittest.TestCase):
 
         automl = AutoML(
             results_path=self.automl_dir,
-            total_time_limit=50,
+            total_time_limit=None,
+            n_jobs=1,
             algorithms=["Xgboost"],
             train_ensemble=False,
             golden_features=False,
@@ -63,7 +65,8 @@ class AutoMLGoldenFeaturesTest(unittest.TestCase):
 
         automl = AutoML(
             results_path=self.automl_dir,
-            total_time_limit=50,
+            total_time_limit=None,
+            n_jobs=1,
             algorithms=["Xgboost"],
             train_ensemble=False,
             golden_features=True,
@@ -75,8 +78,10 @@ class AutoMLGoldenFeaturesTest(unittest.TestCase):
         self.assertEqual(len(automl._models), 2)
 
         # there should be 10 golden features
-        with open(os.path.join(self.automl_dir, "golden_features.json")) as fin:
-            d = json.loads(fin.read())
+        artifacts = list(Path(self.automl_dir).glob("golden_seeded/*/*/golden_features.json"))
+        self.assertTrue(artifacts)
+        for artifact in artifacts:
+            d = json.loads(artifact.read_text())
             self.assertEqual(len(d["new_features"]), 10)
 
     def test_golden_features_count(self):
@@ -97,7 +102,8 @@ class AutoMLGoldenFeaturesTest(unittest.TestCase):
 
         automl = AutoML(
             results_path=self.automl_dir,
-            total_time_limit=50,
+            total_time_limit=None,
+            n_jobs=1,
             algorithms=["Xgboost"],
             train_ensemble=False,
             golden_features=50,
@@ -109,6 +115,8 @@ class AutoMLGoldenFeaturesTest(unittest.TestCase):
         self.assertEqual(len(automl._models), 2)
 
         # there should be 50 golden features
-        with open(os.path.join(self.automl_dir, "golden_features.json")) as fin:
-            d = json.loads(fin.read())
+        artifacts = list(Path(self.automl_dir).glob("golden_seeded/*/*/golden_features.json"))
+        self.assertTrue(artifacts)
+        for artifact in artifacts:
+            d = json.loads(artifact.read_text())
             self.assertEqual(len(d["new_features"]), 50)

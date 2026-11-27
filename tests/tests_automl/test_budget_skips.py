@@ -7,27 +7,40 @@ from supervised import AutoML
 from supervised.exceptions import BudgetExceededError
 
 
-def test_budget_stop_is_not_an_error_and_attempt_is_recorded(tmp_path, monkeypatch, capsys):
+@pytest.mark.parametrize("admission", [False, True])
+def test_budget_stop_is_not_an_error_and_attempt_is_recorded(tmp_path, monkeypatch, capsys, admission):
     train = AutoML.train_model
     def stop(self, params):
-        if params['learner']['model_type'] == 'Random Forest':
+        if params['learner']['model_type'] in ['Random Forest', 'Extra Trees']:
+            if admission:
+                raise BudgetExceededError('No affordable exploration allowance remains.',
+                                          phase='admission', allowance=0,
+                                          reason_code='exploration_allowance_exhausted')
             raise BudgetExceededError('deadline during validation', phase='validation', allowance=1)
         return train(self, params)
     monkeypatch.setattr(AutoML, 'train_model', stop)
     X, y = make_classification(n_samples=80, n_features=4, random_state=17)
     root = tmp_path / 'model'
-    model = AutoML(results_path=str(root), mode='Explain', algorithms=['Decision Tree', 'Random Forest'],
+    model = AutoML(results_path=str(root), mode='Explain', algorithms=['Decision Tree', 'Random Forest', 'Extra Trees'],
                    total_time_limit=60, train_ensemble=False, explain_level=0, n_jobs=1)
     model.fit(X, y)
     state = json.loads((root/'progress.json').read_text())
     skips = json.loads((root/'budget_skips.json').read_text())
-    assert skips and skips[0]['phase'] == 'validation'
-    assert skips[0]['allowance'] == 1
+    assert len(skips) == 2
+    assert skips[0]['phase'] == ('admission' if admission else 'validation')
+    assert skips[0]['allowance'] == (0 if admission else 1)
     assert not (root/'errors.md').exists()
     assert 'budget_skips.json' in (root/'README.md').read_text()
     failed = [s for s in state['time_controller']['spend'] if s.get('outcome') == 'budget_exhausted']
     assert failed and failed[0]['train_time'] > 0
-    assert 'There was an error' not in capsys.readouterr().out
+    output = capsys.readouterr().out
+    assert 'There was an error' not in output
+    if admission:
+        assert output.count('Default models: skipped 2 candidates because the remaining time budget was too small.') == 1
+        assert 'No affordable exploration allowance remains.' not in output
+        assert all(s['reason'] == 'No affordable exploration allowance remains.' for s in skips)
+    else:
+        assert output.count('deadline during validation') == 2
     assert len(AutoML(results_path=str(root)).predict(X[:3])) == 3
 
 
@@ -127,7 +140,7 @@ def test_two_failed_pilots_defer_changed_candidates_and_save_status(tmp_path, mo
     assert '"status": "not_started"' in (root / "progress.json").read_text()
 
 
-@pytest.mark.parametrize("algorithm,shared", [("RealMLP", True), ("RealMLP", False), ("TabM", False)])
+@pytest.mark.parametrize("algorithm,shared", [("RealMLP", True), ("RealMLP", False), ("TabM", True), ("TabM", False)])
 def test_neural_timeout_checkpoint_is_not_published(tmp_path, monkeypatch, algorithm, shared):
     from supervised.algorithms import realmlp, tabm
     from supervised.algorithms.realmlp import RealMLPAlgorithm
@@ -149,8 +162,8 @@ def test_neural_timeout_checkpoint_is_not_published(tmp_path, monkeypatch, algor
     root = tmp_path / algorithm
     automl = AutoML(results_path=str(root), mode="Compete",
                    algorithms=["Decision Tree", algorithm], total_time_limit=120,
-                   custom_params=({"realmlp": {"shared_checkpoint_selection": False}}
-                                  if algorithm == "RealMLP" and not shared else {}),
+                   custom_params=({algorithm.lower(): {"shared_checkpoint_selection": False}}
+                                  if not shared else {}),
                    train_ensemble=True, explain_level=0, n_jobs=1,
                    start_random_models=1, hill_climbing_steps=0, stack_models=False,
                    golden_features=False, feature_discovery=False, kmeans_features=False,

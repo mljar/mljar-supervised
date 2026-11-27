@@ -36,7 +36,8 @@ SEARCH_PARAMS = {
     "weight_decay": [0.0, 0.0001, 0.0003, 0.001, 0.01],
 }
 DEFAULT_PARAMS = dict(
-    n_blocks=2, d_block=128, lr=0.002, dropout=0.1, weight_decay=0.0003
+    n_blocks=2, d_block=128, lr=0.002, dropout=0.1, weight_decay=0.0003,
+    tabm_k=32,
 )
 OPTIONS = set(SEARCH_PARAMS) | {
     "device",
@@ -44,6 +45,8 @@ OPTIONS = set(SEARCH_PARAMS) | {
     "batch_size",
     "predict_batch_size",
     "patience",
+    "shared_checkpoint_selection",
+    "checkpoint_interval",
     "tabm_k",
     "num_emb_n_bins",
     "d_embedding",
@@ -70,6 +73,7 @@ def validate_options(options):
         "tabm_k",
         "num_emb_n_bins",
         "d_embedding",
+        "checkpoint_interval",
     ]:
         if key in options and (type(options[key]) is not int or options[key] <= 0):
             raise ValueError(f"TabM {key} must be a positive integer")
@@ -88,6 +92,9 @@ def validate_options(options):
     patience = options.get("patience", 16)
     if type(patience) is not int or patience < 0:
         raise ValueError("TabM patience must be a nonnegative integer")
+    if ("shared_checkpoint_selection" in options
+            and type(options["shared_checkpoint_selection"]) is not bool):
+        raise ValueError("TabM shared_checkpoint_selection must be boolean")
     for key in ["lr", "weight_decay", "dropout"]:
         if key in options and (
             type(options[key]) not in [int, float]
@@ -209,7 +216,6 @@ class TabMAlgorithm(RealMLPAlgorithm):
         metric = self._metric()
         config = dict(DEFAULT_PARAMS)
         config.update(
-            tabm_k=16,
             num_emb_n_bins=48,
             d_embedding=16,
             batch_size="auto",
@@ -229,6 +235,8 @@ class TabMAlgorithm(RealMLPAlgorithm):
                     "gpu_memory_fraction",
                     "memory_limit_gb",
                     "gpu_memory_limit_gb",
+                    "shared_checkpoint_selection",
+                    "checkpoint_interval",
                 }
             }
         )
@@ -251,6 +259,8 @@ class TabMAlgorithm(RealMLPAlgorithm):
             self.classes_ = np.unique(y)
         Model = TabMRegressor if self.ml_task == REGRESSION else TabMClassifier
         model = Model(**config)
+        model._checkpoint_directory = getattr(self, "_checkpoint_directory", None)
+        model._checkpoint_epochs = getattr(self, "_checkpoint_epochs", None)
         resources = check_resources(
             model,
             train,
@@ -283,6 +293,13 @@ class TabMAlgorithm(RealMLPAlgorithm):
                 "TabM ran out of GPU memory. No architecture or device was changed."
             ) from exc
         finally:
+            model._checkpoint_directory = None
+            model._checkpoint_epochs = None
+            interface = getattr(model, "cv_alg_interface_", None)
+            if interface is not None:
+                for obj in [interface, *interface.sub_split_interfaces]:
+                    obj.config.pop("checkpoint_directory", None)
+                    obj.config.pop("checkpoint_epochs", None)
             torch.set_num_threads(old_threads)
             torch.backends.cuda.matmul.allow_tf32 = old_tf32
         backend = model.cv_alg_interface_.sub_split_interfaces[0]

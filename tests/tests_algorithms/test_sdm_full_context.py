@@ -145,3 +145,27 @@ def test_kumo_effective_feature_limit_skips_before_download(monkeypatch):
         model.fit(X, [0, 1, 0, 1], X_validation=X[:2], y_validation=[0, 1])
     assert exc.value.resources["features"] == 501
     download.assert_not_called()
+
+
+@pytest.mark.parametrize('cls', CLASSES)
+@pytest.mark.parametrize('phase', ['load', 'predict'])
+def test_cuda_oom_is_resource_skip_and_releases_network(cls, phase, monkeypatch, tmp_path):
+    torch = pytest.importorskip('torch')
+    model = cls({'ml_task': 'binary_classification', 'device': 'cpu', 'num_estimators': 64})
+    checkpoint = tmp_path / 'weights';checkpoint.write_bytes(b'fake')
+    monkeypatch.setattr('supervised.algorithms.sdm.check_dependencies', lambda: None)
+    monkeypatch.setattr('supervised.algorithms.sdm.version', lambda _: '0.2.1')
+    monkeypatch.setattr(model, '_download', lambda: setattr(model, 'checkpoint_path', str(checkpoint)))
+    monkeypatch.setattr(model, '_check_resources', lambda *a: {})
+    def oom(*args):
+        model.model = object()
+        raise torch.cuda.OutOfMemoryError('simulated GPU exhaustion')
+    monkeypatch.setattr(model, '_load_network', oom if phase == 'load' else lambda: setattr(model,'model',object()))
+    monkeypatch.setattr(model, 'predict', oom)
+    cleanup = Mock();monkeypatch.setattr(torch.cuda,'empty_cache',cleanup)
+    X = pd.DataFrame({'x': range(8)})
+    with pytest.raises(ResourceAdmissionError) as exc:
+        model.fit(X, [0,1]*4, X_validation=X[:2], y_validation=[0,1])
+    assert exc.value.resources['reason'] == 'cuda_oom'
+    assert model.model is None
+    cleanup.assert_called_once()

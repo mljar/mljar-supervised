@@ -9,6 +9,7 @@ from supervised.utils.config import LOG_LEVEL
 from supervised.utils.metric import Metric
 from supervised.utils.validation_scores import (
     average_fold_predictions,
+    average_seed_frames,
     collect_fold_predictions,
     mean_fold_score,
 )
@@ -36,6 +37,7 @@ class EarlyStopping(Callback):
         )
         self.final_loss = None  # arithmetic mean of the completed fold scores
         self.validation_predictions = None
+        self.seed_count = 1
         # path to best model local copy, only used if cannot deep copy
         self.best_model_paths = {}
         self.multiple_target = False
@@ -66,7 +68,7 @@ class EarlyStopping(Callback):
         # it has two columns: 'prediction', 'target'
         logger.debug("early stopping on framework train end")
         self.validation_predictions = collect_fold_predictions(
-            list(self.best_y_predicted.values())
+            average_seed_frames(list(self.best_y_predicted.values()), self.seed_count)
         )
         frame = self.validation_predictions
         prediction_cols = [c for c in frame if "prediction" in c]

@@ -50,6 +50,8 @@ def test_default_and_random_scheduling():
     assert default[0]["learner"]["d_block"] == 64
     assert default[0]["learner"]["eval_metric_name"] == "auc"
     assert default[0]["learner"]["n_blocks"] == 2
+    assert default[0]["learner"]["tabm_k"] == 32
+    assert "tabm_k" not in AlgorithmsRegistry.registry["binary_classification"]["TabM"]["params"]
     random = t.get_not_so_random_params(1, [])
     assert len(random) == 2
     assert all(p["learner"]["d_block"] == 64 for p in random)

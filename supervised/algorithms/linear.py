@@ -30,7 +30,8 @@ class LinearAlgorithm(ClassifierMixin, SklearnAlgorithm):
         self.max_iters = 1
         self.library_version = sklearn.__version__
         self.model = LogisticRegression(
-            max_iter=500, tol=5e-4, n_jobs=self.params.get("n_jobs", -1)
+            max_iter=500, tol=5e-4, n_jobs=self.params.get("n_jobs", -1),
+            random_state=self.params.get("seed", 1)
         )
 
     def is_fitted(self):

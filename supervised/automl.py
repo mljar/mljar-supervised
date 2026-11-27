@@ -232,8 +232,8 @@ class AutoML(BaseAutoML):
                 If left `auto` AutoML will use golden features based on the selected `mode`:
 
                 - If `mode` is "Explain", `golden_features` = False.
-                - If `mode` is "Perform", `golden_features` = True.
-                - If `mode` is "Compete", `golden_features` = True.
+                - If `mode` is "Perform", `golden_features` = False.
+                - If `mode` is "Compete", `golden_features` = False.
 
                 If `boolean` value is set then the number of Golden Features is set automatically.
                 It is set to min(100, max(10, 0.1*number_of_input_features)).
@@ -251,8 +251,8 @@ class AutoML(BaseAutoML):
                 If left `auto` AutoML will do feature selection based on the selected `mode`:
 
                 - If `mode` is "Explain", `features_selection` = False.
-                - If `mode` is "Perform", `features_selection` = True.
-                - If `mode` is "Compete", `features_selection` = True.
+                - If `mode` is "Perform", `features_selection` = False.
+                - If `mode` is "Compete", `features_selection` = False.
 
             start_random_models (int): Number of starting random models to try.
                 If left `auto` AutoML will select it based on the selected `mode`:

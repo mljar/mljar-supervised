@@ -42,7 +42,7 @@ CHECKPOINTS = {
     "TabICLv2": ("jingang/TabICL", "4dcd344ece2c00be9e831fdd35bed57b5ad83e19"),
 }
 SEARCH_PARAMS = {
-    "num_estimators": [4, 8, 16],
+    "num_estimators": [8],
     "precision": ["fp16", "fp32"],
 }
 # MLJAR admission policies, not model-level capacity guarantees. Kumo's
@@ -185,6 +185,15 @@ class SDMAlgorithm(RealMLPAlgorithm):
         if self.model_file_path is not None:
             for name in ("context", "context_y", "_validation_prediction"):
                 self.__dict__.pop(name, None)
+
+    def _release_after_oom(self):
+        import gc
+        import torch
+
+        self.model = None
+        self.__dict__.pop("_validation_prediction", None)
+        gc.collect()
+        torch.cuda.empty_cache()
 
     @property
     def effective_precision(self):
@@ -452,8 +461,8 @@ class SDMAlgorithm(RealMLPAlgorithm):
             self._record_context_info(frame, effective_cols, resources, started,
                                       None, None, log_to_file, full_context=True)
             return self
-        self._load_network()
         try:
+            self._load_network()
             prediction = self.predict(X_validation)
             from supervised.utils.metric import Metric
 
@@ -483,6 +492,12 @@ class SDMAlgorithm(RealMLPAlgorithm):
                     Metric({"name": metric_name})(validation_target, prediction)
                 )
             self._check_time()
+        except torch.cuda.OutOfMemoryError:
+            self._release_after_oom()
+            raise ResourceAdmissionError(
+                "SDM candidate ran out of GPU memory; continuing the ordered search.",
+                resources={"reason": "cuda_oom", "device": self.device},
+            ) from None
         except Exception:
             self.model = None
             raise
@@ -583,11 +598,12 @@ class SDMAlgorithm(RealMLPAlgorithm):
                         )
                         outputs.append(predict_batch(self._preprocess(batch)))
                         self._check_time()
-        except torch.cuda.OutOfMemoryError as exc:
-            torch.cuda.empty_cache()
-            raise AutoMLException(
-                "SDM ran out of GPU memory; reduce predict_batch_size or use more GPU memory. No device or context was changed automatically."
-            ) from exc
+        except torch.cuda.OutOfMemoryError:
+            self._release_after_oom()
+            raise ResourceAdmissionError(
+                "SDM candidate ran out of GPU memory; no device or context was changed.",
+                resources={"reason": "cuda_oom", "device": self.device},
+            ) from None
         finally:
             torch.set_num_threads(old_threads)
         if not outputs:
@@ -780,8 +796,10 @@ for classification, regression in [
         defaults = dict(DEFAULT_PARAMS)
         search = copy.deepcopy(SEARCH_PARAMS)
         if classification.algorithm_short_name == "Kumo":
-            defaults["size"] = "small"
+            defaults["size"] = "large"
+            defaults["num_estimators"] = 16
             search["size"] = ["small", "medium", "large"]
+            search["num_estimators"] = [8, 16]
         AlgorithmsRegistry.add(
             task,
             regression if task == REGRESSION else classification,

@@ -22,6 +22,7 @@ from supervised.tuner.hill_climbing import HillClimbing
 from supervised.tuner.custom_parameters import algorithm_key, validate_custom_params
 from supervised.tuner.preprocessing_tuner import PreprocessingTuner
 from supervised.tuner.random_parameters import RandomParameters
+from supervised.tuner.sdm_search import FAMILIES, VERSION as SDM_SEARCH_VERSION, configurations
 from supervised.utils.config import LOG_LEVEL
 from supervised.utils.utils import dump_data, load_data
 
@@ -791,27 +792,26 @@ class MljarTuner:
 
         return False
 
-    def default_params(self, models_cnt):
-        generated_params = []
-        for model_type in [
+    def default_algorithms(self):
+        """Eligible default-model order, without generating or sampling parameters."""
+        # Evaluate foundation models before expensive CV candidates consume the stage budget.
+        return [model_type for model_type in [
+            "Kumo",
+            "TabICLv2",
             "LightGBM",
             "Xgboost",
-            "CatBoost",
             "Neural Network",
             "RealMLP",
             "TabM",
-            "Kumo",
-            "TabICLv2",
+            "CatBoost",
             "Random Forest",
             "Extra Trees",
             "Nearest Neighbors",
-        ]:
-            if model_type not in self._algorithms:
-                continue
+        ] if model_type in self._algorithms and not self.skip_if_rows_cols_limit(model_type)]
 
-            if self.skip_if_rows_cols_limit(model_type):
-                continue
-
+    def default_params(self, models_cnt):
+        generated_params = []
+        for model_type in self.default_algorithms():
             logger.info(f"Get default parameters for {model_type} (#{models_cnt + 1})")
             params = self._get_model_params(
                 model_type, seed=models_cnt + 1, params_type="default"
@@ -876,12 +876,31 @@ class MljarTuner:
         ]
 
         generated_params = {m: [] for m in model_types}
+        seen = set(self._unique_params_keys)
 
         for model_type in model_types:
             if model_type not in self._algorithms:
                 continue
 
             if self.skip_if_rows_cols_limit(model_type):
+                continue
+            if model_type in FAMILIES:
+                overrides = self._custom_params.get(algorithm_key(model_type), {})
+                # First configuration belongs to the default stage, even if it
+                # was rejected there. Do not retry it or reset its budget.
+                for config in configurations(model_type, overrides)[1:]:
+                    params = self._get_model_params(model_type, seed=self._seed, params_type="default")
+                    if params is None:
+                        continue
+                    params["learner"].update(config)
+                    params.update(name=self.get_model_name(model_type, models_cnt + 1),
+                                  status="initialized", final_loss=None, train_time=None,
+                                  data_type="original")
+                    key = self.get_params_key(params)
+                    if key not in seen:
+                        seen.add(key)
+                        generated_params[model_type].append(params)
+                        models_cnt += 1
                 continue
             # minus 1 because already have 1 default
             for i in range(self._start_random_models - 1):
@@ -948,16 +967,16 @@ class MljarTuner:
         for i in range(100):
             total = 0
             for m in [
+                "Kumo",
+                "TabICLv2",
                 "LightGBM",
                 "Xgboost",
-                "CatBoost",
                 "Random Forest",
                 "Extra Trees",
                 "Neural Network",
                 "RealMLP",
                 "TabM",
-                "Kumo",
-                "TabICLv2",
+                "CatBoost",
                 "Nearest Neighbors",
             ]:
                 if generated_params[m]:
@@ -978,6 +997,8 @@ class MljarTuner:
 
         for i in range(df_models.shape[0]):
             model_type = df_models["model_type"].iloc[i]
+            if model_type in FAMILIES:
+                continue  # The fixed sweep is the only SDM parameter search.
             counts[model_type] += 1
             if counts[model_type] > self._top_models_to_improve:
                 continue
@@ -989,16 +1010,7 @@ class MljarTuner:
                     m.params.get("learner"), self._ml_task, len(current_models) + self._seed
                 )
             )
-            is_sdm = model_type in ["Kumo", "TabICLv2"]
             overrides = self._custom_params.get(algorithm_key(model_type), {})
-            if (
-                is_sdm
-                and "precision" not in overrides
-                and m.params["learner"].get("precision", "fp16") == "fp16"
-            ):
-                # Compare precision on the same promising configuration. Initial
-                # search stays in FP16; this trial uses the usual tuning budget.
-                candidates.append(dict(m.params["learner"], precision="fp32"))
 
             for p in candidates:
                 model_indices = [
@@ -1017,18 +1029,6 @@ class MljarTuner:
                     if unique_params_key in seen_keys:
                         continue
                     seen_keys.add(unique_params_key)
-                    if (
-                        is_sdm
-                        and p.get("precision", "fp16") == "fp32"
-                        and m.params["learner"].get("precision", "fp16") != "fp32"
-                    ):
-                        learners = getattr(m, "learners", [])
-                        if not learners or not all(l.can_try_fp32(p) for l in learners):
-                            logger.info(
-                                f"Skip FP32 trial for {m.get_name()}: "
-                                "no eligible GPU context within the memory budget."
-                            )
-                            continue
                     all_params = copy.deepcopy(m.params)
                     all_params["learner"] = p
 
@@ -1045,6 +1045,12 @@ class MljarTuner:
 
                     if "golden_features" in all_params["preprocessing"]:
                         all_params["name"] += "_GoldenFeatures"
+                    shared = all_params["preprocessing"].get("shared_nested_features")
+                    if shared:
+                        if shared["formulas"]:
+                            all_params["name"] += "_GoldenFeatures"
+                        if shared.get("retained") is not None:
+                            all_params["name"] += "_SelectedFeatures"
                     if "feature_discovery" in all_params["preprocessing"]:
                         profile = all_params["preprocessing"]["feature_discovery"]["feature_set"]
                         all_params["name"] += f"_FeatureDiscovery_{profile.title()}"
@@ -1518,14 +1524,18 @@ class MljarTuner:
         model_info = AlgorithmsRegistry.registry[self._ml_task][model_type]
 
         model_params = None
-        if params_type == "default":
+        if model_type in FAMILIES:
+            model_params = copy.deepcopy(model_info["default_params"])
+            model_params.update(configurations(
+                model_type, self._custom_params.get(algorithm_key(model_type), {})
+            )[0])
+            model_params["seed"] = self._seed
+        elif params_type == "default":
             model_params = copy.deepcopy(model_info["default_params"])
             model_params["seed"] = seed
 
         else:
             search_params = model_info["params"]
-            if model_type in ["Kumo", "TabICLv2"]:
-                search_params = dict(search_params, precision=["fp16"])
             model_params = RandomParameters.get(search_params, seed + self._seed)
         if model_params is None:
             return None
@@ -1590,6 +1600,8 @@ class MljarTuner:
             model_params["privileged_groups"] = self._privileged_groups
             model_params["underprivileged_groups"] = self._underprivileged_groups
 
+        if model_type in FAMILIES:
+            model_params["sdm_search"] = SDM_SEARCH_VERSION
         return model_params
 
     def _supports_weights(self, model_type):

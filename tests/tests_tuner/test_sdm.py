@@ -83,7 +83,7 @@ def test_default_and_random_scheduling():
     assert len(default) == 1
     assert default[0]["learner"]["predict_batch_size"] == 64
     assert default[0]["learner"]["eval_metric_name"] == "auc"
-    assert default[0]["learner"]["num_estimators"] == 8
+    assert default[0]["learner"]["num_estimators"] == 16
     random = t.get_not_so_random_params(1, [])
     assert len(random) == 2
     assert all(p["learner"]["predict_batch_size"] == 64 for p in random)
@@ -92,6 +92,31 @@ def test_default_and_random_scheduling():
         == before
     )
     assert "scale" not in str(default[0]["preprocessing"])
+
+
+@pytest.mark.parametrize("task,metric", [
+    ("binary_classification", "auc"),
+    ("multiclass_classification", "logloss"),
+    ("regression", "rmse"),
+])
+@pytest.mark.parametrize("tfms", [["Kumo", "TabICLv2"], ["TabICLv2"], []])
+def test_foundation_models_run_first_in_default_and_each_tuning_round(task, metric, tfms):
+    defaults = ["LightGBM", "Xgboost", "Neural Network", "RealMLP",
+                "TabM", "CatBoost", "Random Forest", "Extra Trees", "Nearest Neighbors"]
+    tuning = ["LightGBM", "Xgboost", "Random Forest", "Extra Trees",
+              "Neural Network", "RealMLP", "TabM", "CatBoost", "Nearest Neighbors"]
+    # Input order does not control scheduling, and disabled TFMs must stay absent.
+    t = tuner(algorithms=defaults + tfms, ml_task=task, eval_metric=metric)
+    default_params = t.default_params(4)
+    assert [p["learner"]["model_type"] for p in default_params] == tfms + defaults
+    candidates = t.get_not_so_random_params(4 + len(default_params), [])
+    order = [p["learner"]["model_type"] for p in candidates]
+    tuning_tfms = ["Kumo"] if "Kumo" in tfms else []
+    round_order = tuning_tfms + tuning
+    assert order[:len(round_order)] == round_order
+    assert order[len(round_order):2 * len(round_order)] == round_order
+    assert order.count("Kumo") == (2 if "Kumo" in tfms else 0)
+    assert order.count("TabICLv2") == 0
 
 
 @pytest.mark.parametrize("algorithm", ["Kumo", "TabICLv2"])
@@ -152,7 +177,7 @@ def test_tabiclv2_scheduling_and_weights():
     assert len(params) == 1
     assert params[0]["learner"]["model_type"] == "TabICLv2"
     assert params[0]["learner"]["predict_batch_size"] == 128
-    assert len(t.get_not_so_random_params(1, [])) == 2
+    assert len(t.get_not_so_random_params(1, [])) == 0
     t = tuner(algorithms=["TabICLv2"], data_info={"is_sample_weighted": True})
     with warnings.catch_warnings(record=True) as captured:
         warnings.simplefilter("always")
@@ -163,12 +188,16 @@ def test_tabiclv2_scheduling_and_weights():
 def test_kumo_sizes_search_and_fixed_override():
     info = AlgorithmsRegistry.registry["binary_classification"]["Kumo"]
     assert info["params"]["size"] == ["small", "medium", "large"]
-    assert info["default_params"]["size"] == "small"
-    t = tuner(custom_params={"kumo": {"size": "large"}})
-    assert t.default_params(0)[0]["learner"]["size"] == "large"
+    assert info["params"]["num_estimators"] == [8, 16]
+    assert AlgorithmsRegistry.registry["binary_classification"]["TabICLv2"]["params"]["num_estimators"] == [8]
+    assert info["default_params"]["size"] == "large"
+    t = tuner(custom_params={"kumo": {"size": "small", "num_estimators": 4}})
+    assert t.default_params(0)[0]["learner"]["size"] == "small"
     assert all(
-        p["learner"]["size"] == "large" for p in t.get_not_so_random_params(1, [])
+        p["learner"]["size"] == "small" for p in t.get_not_so_random_params(1, [])
     )
+
+    assert t.default_params(0)[0]["learner"]["num_estimators"] == 4
 
 
 @pytest.mark.parametrize("algorithm", ["Kumo", "TabICLv2"])
@@ -206,13 +235,7 @@ def test_precision_hill_climbing_admission_and_deduplication(
         t, "df_models_algorithms", return_value=(frame, [algorithm])
     ), patch("supervised.tuner.mljar_tuner.HillClimbing.get", return_value=[proposal]):
         candidates = t.get_hill_climbing_params([model])
-        if available and precision is None:
-            assert len(candidates) == 1
-            assert candidates[0]["learner"] == dict(params["learner"], precision="fp32")
-            t._unique_params_keys.append(t.get_params_key(candidates[0]))
-            assert not t.get_hill_climbing_params([model])
-        else:
-            assert candidates == []
+        assert candidates == []
     assert params == original
 
 
@@ -235,7 +258,7 @@ def test_precision_trial_checks_every_fold_and_skips_missing_metadata():
         ]
         assert t.get_hill_climbing_params([model]) == []
         for fold in model.learners:
-            fold.can_try_fp32.assert_called_once()
+            fold.can_try_fp32.assert_not_called()
 
 
 @pytest.mark.parametrize("algorithm", ["Kumo", "TabICLv2"])

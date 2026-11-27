@@ -94,6 +94,7 @@ def test_training_reload_copy_and_history(task, tmp_path):
         best_score = info["history"][info["best_epoch"] - 1]["validation"]
         assert_allclose(best_score, log_loss(y[160:], predictions), rtol=1e-5)
     assert info["arch_type"] == "tabm-mini"
+    assert info["tabm_k"] == 32
     assert info["completed_epochs"] == 3
     assert 1 <= info["best_epoch"] <= 3
     assert_allclose(predictions, m.copy().predict(X[160:]), atol=1e-6)

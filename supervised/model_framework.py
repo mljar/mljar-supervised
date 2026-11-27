@@ -60,6 +60,11 @@ class ModelFramework:
         self.preprocessing_params = params.get("preprocessing")
         self.validation_params = params.get("validation_strategy")
         self.learner_params = params.get("learner")
+        self._neural_seed_count = params.get("neural_seed_count", 1)
+        if type(self._neural_seed_count) is not int or self._neural_seed_count < 1:
+            raise ValueError("neural_seed_count must be a positive integer")
+        if self._neural_seed_count > 1 and self.learner_params.get("model_type") not in ("RealMLP", "TabM"):
+            raise ValueError("Multiple training seeds are supported only for RealMLP and TabM")
 
         self._ml_task = params.get("ml_task")
         self._explain_level = params.get("explain_level")
@@ -160,6 +165,9 @@ class ModelFramework:
         early = self.callbacks.get("early_stopping")
         keep_best = early.keep_best_model if early is not None else None
         try:
+            if self.validation_params.get("nested_cv"):
+                from supervised.nested_validation import train_nested
+                return train_nested(self, results_path, model_subpath)
             return self._train(results_path, model_subpath)
         except BaseException as exc:
             if self.training_budget is not None:
@@ -211,8 +219,12 @@ class ModelFramework:
         )
 
         repeats = self.validation.get_repeats()
-        expected_folds = repeats * self.validation.get_n_splits()
+        folds_per_seed = repeats * self.validation.get_n_splits()
+        expected_folds = folds_per_seed * self._neural_seed_count
         self._expected_folds = expected_folds
+        early = self.callbacks.get("early_stopping")
+        if early is not None:
+            early.seed_count = self._neural_seed_count
         if self.training_budget is None:
             from supervised.tuner.fold_budget import FoldBudget
             total = self.callbacks.get("total_time_constraint")
@@ -224,14 +236,15 @@ class ModelFramework:
             self.training_budget = FoldBudget(available, finishing, candidate_limit)
         self.training_budget.status = "not_trained"
         full_context = None
-        if self.get_type() in ("Kumo", "TabICLv2") and expected_folds > 1:
+        if (self.get_type() in ("Kumo", "TabICLv2") and expected_folds > 1
+                and not self.params.get("nested_inner")):
             from supervised.tfm_full_context import TFMFullContext
 
             full_context = TFMFullContext(self, results_path, model_subpath, budget_started)
         from supervised.algorithms.shared_boosting import SUPPORTED
         from supervised.shared_boosting import SharedBoostingSelection
 
-        if (self.get_type() in SUPPORTED and expected_folds > 1
+        if (self.get_type() in SUPPORTED and (expected_folds > 1 or self.params.get("nested_inner"))
                 and self.callbacks.get("early_stopping") is not None):
             self._shared_selection = SharedBoostingSelection(
                 resolve_artifact_path(results_path, model_subpath), self.get_metric(),
@@ -239,7 +252,7 @@ class ModelFramework:
             self._shared_selection.ignore_sample_weight = self.params.get("injected_sample_weight", False)
             # Full boosters are already saved per fold; do not duplicate them in RAM.
             self.callbacks.get("early_stopping").keep_best_model = False
-        elif (self.get_type() == "RealMLP" and expected_folds > 1
+        elif (self.get_type() == "RealMLP" and (expected_folds > 1 or self.params.get("nested_inner"))
               and self.learner_params.get("shared_checkpoint_selection", True)
               and self.callbacks.get("early_stopping") is not None):
             from supervised.shared_realmlp import SharedRealMLPSelection
@@ -249,7 +262,20 @@ class ModelFramework:
                 self.learner_params.get("checkpoint_interval", 10),
             )
             self.callbacks.get("early_stopping").keep_best_model = False
-        for repeat in range(repeats):
+        elif (self.get_type() == "TabM" and (expected_folds > 1 or self.params.get("nested_inner"))
+              and self.learner_params.get("shared_checkpoint_selection", True)
+              and self.callbacks.get("early_stopping") is not None):
+            from supervised.shared_tabm import SharedTabMSelection
+
+            self._shared_selection = SharedTabMSelection(
+                resolve_artifact_path(results_path, model_subpath), self.get_metric(),
+                self.learner_params.get("checkpoint_interval", 1),
+            )
+            self.callbacks.get("early_stopping").keep_best_model = False
+        base_seed = self.learner_params["seed"]
+        for seed_repeat in range(repeats * self._neural_seed_count):
+            seed_index, repeat = divmod(seed_repeat, repeats)
+            repeat_seed = int(base_seed) + seed_index * repeats + repeat
             for k_fold in range(self.validation.get_n_splits()):
                 self.training_budget.check(expected_folds)
                 fold_started = time.monotonic()
@@ -265,10 +291,13 @@ class ModelFramework:
                 if "sample_weight" in train_data:
                     logger.debug("Sample weight available during the training.")
 
+                np.random.seed(repeat_seed)
+                preprocessing_params = copy.deepcopy(self.preprocessing_params)
+                preprocessing_params["training_seed"] = repeat_seed
                 # the proprocessing is done at every validation step
                 self.preprocessings += [
                     Preprocessing(
-                        self.preprocessing_params, self.get_name(), k_fold, repeat,
+                        preprocessing_params, self.get_name(), k_fold, repeat,
                         results_path=results_path,
                     )
                 ]
@@ -321,11 +350,19 @@ class ModelFramework:
 
                 self.learner_params.update(self.params.get("custom_params", {}))
                 self.learner_params["explain_level"] = self._explain_level
+                learner_params = copy.deepcopy(self.learner_params)
+                learner_params["seed"] = repeat_seed
+                learner_params["repeat_seed_policy"] = "base_plus_repeat"
+                learner_params["base_training_seed"] = int(base_seed)
+                learner_params["cv_repeat"] = repeat
+                learner_params["cv_fold"] = k_fold
                 self.learners += [
-                    AlgorithmFactory.get_algorithm(copy.deepcopy(self.learner_params))
+                    AlgorithmFactory.get_algorithm(learner_params)
                 ]
                 learner = self.learners[-1]
                 learner.set_learner_name(k_fold, repeat, repeats)
+                if self._neural_seed_count > 1:
+                    learner.name += f"_seed_{base_seed + seed_index}"
 
                 self.callbacks.add_and_set_learner(learner)
                 self.callbacks.on_learner_train_start()
@@ -415,7 +452,7 @@ class ModelFramework:
                 # save learner and free the memory
                 p = os.path.join(model_path, learner.get_fname())
                 if learner.algorithm_short_name in ["Kumo", "TabICLv2"]:
-                    learner.save(p, weights_root=results_path)
+                    learner.save(p, weights_root=getattr(self, '_weights_root', results_path))
                     learner.unload()
                 else:
                     learner.save(p)
@@ -469,7 +506,7 @@ class ModelFramework:
         # Reuse saved preprocessing, never refit it during finalization.
         for index, learner in enumerate(self.learners):
             self._shared_selection.check_budget()
-            repeat, fold = divmod(index, self.validation.get_n_splits())
+            repeat, fold = divmod(index % (self.validation.get_repeats() * self.validation.get_n_splits()), self.validation.get_n_splits())
             train, valid = self.validation.get_split(fold, repeat)
             prep = self.preprocessings[index]
             X_train, y_train, _ = prep.transform(train["X"], train["y"], train.get("sample_weight"))
@@ -562,6 +599,10 @@ class ModelFramework:
             return None
         self.final_loss = early_stopping.final_loss
         return early_stopping.final_loss
+
+    def get_selection_loss(self):
+        """Compare final predictors on outer OOF, while tuning uses inner loss."""
+        return self.params.get("nested_validation", {}).get("outer_mean_loss", self.get_final_loss())
 
     """
     def get_metric_logs(self):
@@ -812,7 +853,8 @@ class ModelFramework:
                 "saved": saved,
                 "predictions_fname": predictions_fname,
                 "validation_predictions_fname": validation_predictions_fname,
-                "validation_score_aggregation": "mean_fold" if fold_predictions is not None else "pooled_oof",
+                "validation_score_aggregation": ("mean_inner_fold" if self.params.get("nested_validation")
+                    else "mean_fold" if fold_predictions is not None else "pooled_oof"),
                 "metric_name": self.get_metric_name(),
                 "final_loss": self.get_final_loss(),
                 "train_time": self.get_train_time(),
@@ -834,13 +876,14 @@ class ModelFramework:
         if learning_curve_metric is None:
             learning_curve_metric = self.get_metric_name()
 
-        LearningCurves.plot(
-            ([l["name"] for l in self._validation_models["learners"]]
-             if self._validation_models is not None else [l.name for l in self.learners]),
-            learning_curve_metric,
-            model_path,
-            trees_in_iteration=self.additional_params.get("trees_in_step"),
-        )
+        if not self.params.get("nested_validation"):
+            LearningCurves.plot(
+                ([l["name"] for l in self._validation_models["learners"]]
+                 if self._validation_models is not None else [l.name for l in self.learners]),
+                learning_curve_metric,
+                model_path,
+                trees_in_iteration=self.additional_params.get("trees_in_step"),
+            )
 
         # call additional metics just to be sure they are computed
         self._additional_metrics = self.get_additional_metrics()
@@ -890,7 +933,16 @@ class ModelFramework:
             f"{metric_name} ({averaging} averaging)\n"
             if averaging else f"{metric_name}\n"
         )
-        if self._validation_predictions_fname is not None:
+        if self.params.get("nested_validation"):
+            nested = self.params['nested_validation']
+            sign = -1 if Metric.optimize_negative(metric_name) else 1
+            desc += (f"\nMean inner-CV {metric_name}: **{sign * self.get_final_loss():.6f}**.\n"
+                     f"\nMean outer-fold {metric_name}: **{sign * nested['outer_mean_loss']:.6f}** "
+                     "(ensemble selection only).\n"
+                     "\nInner CV ranks candidates; untouched outer predictions determine ensemble weights. "
+                     "Learning curves are retained under each outer fold's inner model.\n"
+                     "\n[Split and refit audit](nested-validation.json).\n")
+        elif self._validation_predictions_fname is not None:
             sign = -1 if Metric.optimize_negative(metric_name) else 1
             desc += f"\nMean fold {metric_name}: **{sign * self.get_final_loss():.6f}**.\n"
             desc += (
@@ -899,19 +951,27 @@ class ModelFramework:
                 "across repeats.\n"
             )
         shared = self.params.get("shared_boosting")
-        shared_neural = self.params.get("shared_realmlp")
-        if shared_neural:
+        if self._neural_seed_count > 1:
             desc += (
-                f"\nShared RealMLP epoch: **{shared_neural['selected_epoch']}** "
-                "across all folds and repeats. "
-                "[Selection curve](shared_realmlp_scores.csv).\n"
+                f"\n{self._neural_seed_count} training seeds with equal prediction weights. "
+                "Seed predictions are averaged within each validation fold before scoring.\n"
             )
+            for report in self.params.get("neural_seed_reports", []):
+                desc += f"\nSeed {report['seed']}: shared epoch **{report['selected_epoch']}** across folds and repeats.\n"
+        for algorithm, key in [("RealMLP", "shared_realmlp"), ("TabM", "shared_tabm")]:
+            shared_neural = self.params.get(key)
+            if shared_neural:
+                desc += (
+                    f"\nShared {algorithm} epoch: **{shared_neural['selected_epoch']}** "
+                    "across all folds and repeats. "
+                    f"[Selection curve]({key}_scores.csv).\n"
+                )
         if shared:
             desc += "\n## Shared boosting selection\n\n"
             desc += f"All folds use {shared['selected_rounds']} boosting rounds. "
             desc += f"Mean fold {metric_name}: {shared['mean_fold_score']:.6f}; "
             desc += f"pooled OOF {metric_name}: {shared['pooled_score']:.6f}. "
-            desc += "Selection uses pooled OOF performance. "
+            desc += "Selection uses mean fold performance across all repeats. "
             desc += "[Selection curve](shared_boosting_scores.csv) and [fold details](shared_boosting.json).\n"
         desc += "\n## Training time\n"
         desc += f"\n{np.round(self.train_time,1)} seconds\n"

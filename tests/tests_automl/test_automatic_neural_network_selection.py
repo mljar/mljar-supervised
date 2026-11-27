@@ -38,7 +38,9 @@ def test_auto_prefers_available_modern_networks(
     assert ("TabM" in effective) == has_tabm
     assert effective == [name for name in candidates if not (prefer_modern and name == "Neural Network")]
     assert automl.algorithms == automl._requested_algorithms == "auto"
-    assert ("Neural Network skipped" in capsys.readouterr().out) == prefer_modern
+    # Algorithm choices are reported together in the training plan.
+    assert capsys.readouterr().out == ""
+    assert "Nearest Neighbors" not in candidates
     if status == "passed":
         assert automl._native_compatibility["effective_algorithms"] == effective
         assert automl._native_compatibility["skipped_algorithms"] == []

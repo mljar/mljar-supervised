@@ -26,6 +26,12 @@ class StackingCostHistory:
             # These change optimization, but not the network's operation sizes.
             for key in ("lr", "p_drop", "wd"):
                 learner.pop(key, None)
+        elif algorithm == "TabM":
+            architecture = [learner.pop("n_blocks", 2), learner.pop("d_block", 128)]
+            learner["dropout_enabled"] = bool(learner.get("dropout", 0.1))
+            learner["weight_decay_enabled"] = bool(learner.get("weight_decay", 0.0003))
+            for key in ("lr", "dropout", "weight_decay"):
+                learner.pop(key, None)
         return dict(
             algorithm=algorithm, architecture=architecture,
             signature=joblib.hash((learner, inputs, params.get("preprocessing", {}),

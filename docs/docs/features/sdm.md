@@ -7,7 +7,7 @@ description: "Use Kumo and TabICLv2 with MLJAR AutoML. Install the SDM backend a
 `Kumo` and `TabICLv2` are separate optional algorithms in **Compete** mode.
 Both use NVIDIA's [structured-data-models (SDM)](https://github.com/NVIDIA/structured-data-models)
 backend and support binary classification, multiclass classification, and regression.
-Kumo supports **small, medium, and large tabular** models, with small as the default.
+Kumo supports **small, medium, and large tabular** models, with Large as the AutoML default from RC10 (16 estimators).
 The relational model is not included.
 
 ## Installation
@@ -63,31 +63,45 @@ wide ones. Kumo also skips inputs above 500 effective columns.
 
 `max_context_size` is no longer accepted for new training; remove it from
 `custom_params`. Saved models retain their original context and remain loadable.
-There is no automatic context subsampling or full-data refit after CV.
+There is no automatic context subsampling. With automatic nested validation,
+new-data predictions use all training rows as TFM context; validation predictions
+use only the corresponding fold's training rows.
 Kumo's `size` selects a pretrained architecture; TabICLv2 has a fixed architecture.
 
-The following lists are MLJAR's search space. SDM preprocessing stays at its
-backend defaults; normalization, feature/class permutations, and softmax
-temperature are not separate tuning parameters in this integration.
+RC20 uses a deterministic search with one estimator setting per checkpoint.
+SDM preprocessing stays at its backend defaults; normalization, feature/class
+permutations, and softmax temperature are not separate tuning parameters.
 
+| Model | Estimators | Stage |
+|---|---:|---|
+| Kumo Large | 16 | Default |
+| TabICLv2 | 8 | Default |
+| Kumo Medium | 8 | First tuning round |
+| Kumo Small | 8 | Second tuning round |
 
-| Parameter | Allowed search values | Default |
-|---|---|---|
-| `num_estimators` | `[4, 8, 16]` | `8` |
-| `size` (Kumo only) | `["small", "medium", "large"]` | `"small"` |
-| `precision` | `["fp16", "fp32"]` (hill climbing) | `"fp16"` on CUDA |
+Both foundation models run before classic algorithms in the default stage.
+Kumo Medium and Small lead their respective tuning rounds. They are independent
+candidates, evaluated even when Large succeeds. Each candidate still needs to
+fit within the shared time budget and resource admission limits. Full-data
+context memory admission runs before CV. Actual CUDA OOMs are recorded as
+resource skips. No automatic estimator-count sweep is performed.
 
-Precision tuning is available starting with `1.4.0rc4`.
+Explicit `size` overrides restrict Kumo to that size; without an estimator
+override, Large uses 16 and Medium/Small use 8. Explicit `num_estimators`
+overrides stay fixed across the requested sizes. New AutoML searches cap Kumo
+at 16 estimators, including custom overrides. Saved larger ensembles remain
+loadable. Saved v1–v3 search queues retain their original size-fallback rules.
 
-Initial default and random candidates use FP16 mixed precision on CUDA. During
-hill climbing, the best eligible configurations can also be evaluated in FP32,
-using the same context, seed, and other settings. This is a separate candidate:
-validation scores determine whether it improves the model. FP32 does not
-necessarily improve accuracy and usually costs more memory and inference time.
-Trials require GPU fold metadata and must pass a conservative RAM/VRAM check;
-the normal tuning time limits still apply. CPU inference always uses FP32 and
-does not generate a second candidate solely to change precision. Optuna does
-not currently support these algorithms.
+Each configuration uses the AutoML seed once, with the usual repeat offset.
+The ordered queue and outcomes are saved in progress.json for resume. These
+families do not participate in random sampling, score-based algorithm early
+stopping, or generic hill climbing. The overall training budget still applies.
+Feature-generation stages can evaluate feature variants without restarting
+this parameter sweep.
+
+Precision stays FP16 on CUDA unless explicitly overridden; CPU execution uses
+FP32. Optuna does not currently support these algorithms. More estimators take
+longer and are not guaranteed to improve validation accuracy.
 
 Parameters supplied in `custom_params` are fixed values and are removed from
 search variation. For example:
@@ -99,7 +113,7 @@ custom_params = {
 }
 ```
 
-Here context size can still vary. To use all registered search values, omit those
+All training rows remain in the context. To enable the ordered sweep, omit those
 fixed overrides. Resource settings (`device`, prediction batch size, and memory
 budgets) are controls, not accuracy-tuning parameters.
 
@@ -112,7 +126,7 @@ custom_params = {
 }
 ```
 
-Omit `precision` to start with FP16 and allow FP32 trials during hill climbing.
+Omit `precision` to keep FP16 throughout the CUDA search.
 The chosen setting is saved with each learner and reused for prediction and
 reload. Training logs record both the requested and effective precision, and
 the model report shows effective precision. A CPU fallback uses FP32 even if
@@ -126,7 +140,7 @@ to use only large (likewise for medium or small). Larger models require more mem
 the resource checks account for both checkpoint size and larger working buffers.
 Candidates that exceed the budget fail without silently changing size.
 
-Fixed overrides may use any positive integer context/ensemble size, subject to
+Fixed estimator-count overrides may use any positive integer, subject to
 memory admission. `predict_batch_size` defaults to 128. Estimators execute
 sequentially, with request-local context caching when memory permits. There are no
 learning-rate, depth, epoch, or ordinary early-stopping settings.

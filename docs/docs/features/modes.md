@@ -8,10 +8,151 @@ AutoML modes configure the model search for different training goals. Choose a
 mode and time budget, then use the [training steps guide](automl.md) to understand
 the work performed and the [model reports](reports.md) to compare results.
 
-In Compete mode, golden features are enabled by default. KMeans features,
+From RC19, golden features are disabled by default in every mode. KMeans features,
 feature discovery, and boost-on-errors are disabled by default. You can enable
 them explicitly with `kmeans_features=True`, `feature_discovery=True`, or
 `boost_on_errors=True`, subject to their validation requirements.
+
+kNN is disabled in automatic Compete runs. You can still select it explicitly
+by including `"Nearest Neighbors"` in the `algorithms` list.
+
+RC18 ensembles use 30 greedy rounds over the eligible candidate pool. Selection
+optimizes the pooled OOF metric, averaging repeated predictions for each row
+before scoring. Nested CV uses outer predictions only; candidate tuning continues
+to use inner mean scores. New members must reduce error by at least 1% relative
+to both the best saved combination and the best existing-member weight update.
+For AUC/R² this means relative reduction in `1 - score`; for RMSE/log loss it is
+relative reduction in that loss. Existing members can be selected again to adjust
+weights without this threshold. There is no fixed model-count cap. Numerical ties
+prefer existing members, then candidate order. Selection history and the scoring
+policy are saved in `Ensemble/ensemble.json`; saved ensembles retain their policy.
+Individual candidates and the final ensemble are compared on the same pooled score.
+
+## Automatic validation in Compete (RC21)
+
+With `mode="Compete"` and `validation_strategy="auto"`, validation depends on
+training row count after removing missing targets:
+
+| Training rows | Validation |
+|---|---|
+| Fewer than 20,000 | 8 outer folds × 5 inner folds, evaluating all inner folds |
+| 20,000 or more | Ordinary 8-fold CV |
+
+Both use one repeat, shuffled splits and split seed 1906. Classification is
+stratified. These fold counts are not reduced by the timing probe or replaced
+with holdout validation; the training budget limits how many candidates finish.
+Explicit validation settings and previously saved runs retain their own policy.
+Other modes keep their existing defaults.
+
+For nested CV, candidates report the mean of all inner scores (normally 40).
+Each outer partition chooses its neural epoch or boosting-round count using
+only its inner CV, then refits on the entire outer training partition. Outer
+labels are used only to score predictions. Ensemble weights and the final
+standalone-versus-ensemble choice use pooled outer OOF predictions. For ordinary
+CV, the ensemble uses the ordinary OOF predictions.
+
+Fold counts shrink only when data or class counts require it. For example,
+five minority samples allow five outer folds, but each outer training partition
+then contains only four minority samples: this requires four inner folds, all
+of which are evaluated. Fewer than two feasible inner folds raises an error.
+
+Kumo and TabICLv2 retain full-training-data context for new-data prediction.
+Nested classic and neural candidates average their outer-refitted models.
+`nested-validation.json` records inner scores, split row identities, selected
+refit parameters and outer scores. Historical sampled-inner policies, including
+the frozen RC20 benchmarks, keep their original sampled splits.
+
+RC20 uses Kumo Large/16 and TabICLv2/8 in the default stage, then Kumo
+Medium/8 and Small/8 in the first and second tuning rounds. Smaller checkpoints
+are independent candidates even when Large succeeds. Automatic estimator-count
+tuning is disabled. Nested candidate scoring, full-data TFM inference, and
+pooled outer ensemble scoring with 1% new-member admission remain unchanged;
+multiple Kumo sizes may enter the same ensemble, without a family cap.
+
+RC19 defaults `golden_features` and `features_selection` to disabled in every
+mode. The RC19 benchmark explicitly disables both stages, while retaining pooled
+outer ensemble scoring and the 1% new-member improvement threshold. Explicit
+opt-in and loading previously saved feature transformations remain supported.
+
+RC18 introduced the existing `golden_features` and `features_selection` controls
+inside automatic nested CV. After initial tuning and categorical encoding,
+Golden Features are discovered on the first sampled inner split of the first
+outer fold. Their formulas are frozen and shared across all folds. Feature
+selection follows, using a LightGBM selector fitted on that inner training
+partition and five-repeat permutation importance on its validation partition.
+Columns must exceed the random-feature importance (floored at zero plus 1e-6).
+Selection takes the feature set of the completed candidate with the best inner
+score. Generated columns are included only when that candidate uses them;
+otherwise selection considers only original columns. The source candidate and
+its feature definition are recorded in the selection cache. Original, `_GoldenFeatures`, and
+`_SelectedFeatures` candidates remain available for further tuning and ensembling.
+
+This is a shared-feature experiment: labels used to select the shared features
+can later appear in other outer holdouts. Reports and candidate audits explicitly
+mark this cross-fold validation leakage. Saved RC15–RC17 policies keep their
+previous behavior. Frozen artifacts under `shared_nested_features/` bind formulas
+and retained columns to the discovery data/split/settings using checksums.
+Preparation consumes the same total training budget as candidate fitting.
+
+Predictions accept raw original columns. Each model generates its frozen formulas
+before applying its retained-column mask; a dropped input can still be a formula
+dependency. Missing-value statistics and scaling remain fitted within each model's
+training partition, and are serialized for prediction/reload.
+
+Nested CV still disables stacking, feature discovery, KMeans features, boost on
+errors and pre-split rare-class oversampling. Existing
+algorithm execution order applies. New RC15 and later runs have no ensemble family limit:
+all eligible completed candidates enter the 30-round greedy selection, with no
+minimum admission improvement. Saved runs retain their saved policy. Completed models can
+be reloaded; interrupted partial candidates are retained and excluded rather than
+silently retrained. Explicit validation settings, saved runs, other modes and
+Compete datasets with at least 10,000 rows keep their existing validation path.
+
+## Automatic validation for small datasets (RC14)
+
+Starting with `1.4.0rc14`, Perform, Compete and Optuna use **up to eight folds and one
+repeat** when training data has fewer than 5,000 rows or a classification task
+has fewer than 250 samples in its smallest class. Classification folds are
+shuffled and stratified, with split seed 1906. The smallest class count caps the
+fold count: five examples means at most five folds. Larger-data mode defaults
+are unchanged. Short Compete budgets may reduce the folds or choose a holdout split.
+Explicit `validation_strategy` settings and saved runs retain their settings.
+
+RealMLP and TabM use one neural seed per configuration, with shared checkpoint
+selection across its folds. Model training uses the base seed plus the repeat
+index, including when repeats are explicitly requested. Validation scores are
+averaged over folds; TabM keeps fixed `k=32`. Small-data stacking stays disabled.
+The default Kumo candidate remains Large with 16 estimators.
+
+RC14 Compete runs shortlist candidates within each algorithm family before greedy
+selection, using the training row count after removing missing targets and before
+oversampling. CV folds, repeats, and neural seeds do not multiply this count.
+
+| Training rows | Maximum candidates per family |
+| --- | ---: |
+| Below 1,000 | 1 |
+| 1,000–4,999 | 2 |
+| 5,000–9,999 | 3 |
+| 10,000–14,999 | 4 |
+| 15,000–20,000 (inclusive) | 5 |
+| Above 20,000 | No limit |
+
+Each complete model configuration counts as one candidate. Feature-engineered
+variants share their algorithm's family. Within each family, the candidates with
+the lowest saved validation loss are retained (mean fold loss for CV); equal
+losses preserve candidate order. Existing fairness and prediction-time eligibility
+checks apply before the family limit. This shortlist does not reduce model training.
+Other modes keep their unrestricted candidate pools.
+
+The resolved policy is saved in `params.json` and `progress.json` for consistent
+resumption. `Ensemble/ensemble.json` records the row count, limit, and included and
+excluded candidates per family. Older runs without policy metadata retain their
+original pool; saved ensemble weights are unchanged. The earlier frozen RC14
+benchmark wheel also retains its original unrestricted pool.
+
+The selector still uses 30 rounds, allows repeated selection to adjust weights,
+and has no minimum improvement threshold for admitting a new member. The previous
+0.5% admission threshold remains disabled for new RC14 ensembles.
 
 ## Algorithm early stopping in Compete
 
@@ -95,7 +236,7 @@ stacking limits are unchanged.
 ## Feature-engineering stage ratios
 
 Golden features, feature discovery, and KMeans are separate, sequential stages
-when enabled. Compete enables only golden features by default.
+when enabled. From RC19, all three are disabled by default.
 Their combined scheduling budget is distributed as 30% golden features, 50%
 feature discovery, and 20% KMeans. Each allocation covers feature preparation and
 training the models that use those features; it is not a guaranteed runtime.
@@ -145,7 +286,7 @@ They are not available in Explain, Perform, or Optuna mode.
 |LightGBM||:fontawesome-solid-check:{: .green } |:fontawesome-solid-check:{: .green }|
 |CatBoost||:fontawesome-solid-check:{: .green } |:fontawesome-solid-check:{: .green } |
 |Neural Network|:fontawesome-solid-check:{: .green } |:fontawesome-solid-check:{: .green } |:fontawesome-solid-check:{: .green } |
-|Nearest Neighbors|||:fontawesome-solid-check:{: .green } |
+|Nearest Neighbors|||Explicit selection only|
 |[Kumo](sdm.md) (optional)|||:fontawesome-solid-check:{: .green } |
 |[TabICLv2](sdm.md) (optional)|||:fontawesome-solid-check:{: .green } |
 |Ensemble|:fontawesome-solid-check:{: .green } |:fontawesome-solid-check:{: .green } |:fontawesome-solid-check:{: .green } |
@@ -154,9 +295,9 @@ They are not available in Explain, Perform, or Optuna mode.
 |simple_algorithms|:fontawesome-solid-check:{: .green } |:fontawesome-solid-check:{: .green } |:fontawesome-solid-check:{: .green } |
 |default_algorithms|:fontawesome-solid-check:{: .green } |:fontawesome-solid-check:{: .green } |:fontawesome-solid-check:{: .green } |
 |not_so_random||:fontawesome-solid-check:{: .green } |:fontawesome-solid-check:{: .green } |
-|golden_features||:fontawesome-solid-check:{: .green } |:fontawesome-solid-check:{: .green } |
-|insert_random_feature||:fontawesome-solid-check:{: .green } |:fontawesome-solid-check:{: .green } |
-|feature_selection||:fontawesome-solid-check:{: .green } |:fontawesome-solid-check:{: .green } |
+|golden_features||||
+|insert_random_feature||||
+|feature_selection||||
 |hill_climbing_1||:fontawesome-solid-check:{: .green } |:fontawesome-solid-check:{: .green } |
 |hill_climbing_2||:fontawesome-solid-check:{: .green } |:fontawesome-solid-check:{: .green } |
 |ensemble|:fontawesome-solid-check:{: .green } |:fontawesome-solid-check:{: .green } |:fontawesome-solid-check:{: .green } |

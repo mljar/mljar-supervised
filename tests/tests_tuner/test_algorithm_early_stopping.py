@@ -146,7 +146,12 @@ def test_queued_candidates_are_rechecked_and_resume_does_not_repeat_messages():
     assert p.skip_candidate("not_so_random", params)
     assert params["status"] == "skipped" and params["final_loss"] is None
     assert params["train_time"] is None
-    assert len(p.messages()) == 1
+    messages = p.messages()
+    assert len(messages) == 1
+    assert "after 3 trials" in messages[0]
+    assert "validation performance is far behind the best model" in messages[0]
+    assert "normalized gap" not in messages[0]
+    assert "normalized_gap" in p.to_json()["paused"]["Weak"]
     reloaded = AlgorithmEarlyStopping.from_json(json.loads(json.dumps(p.to_json(), allow_nan=False)))
     assert reloaded.messages() == []
     assert reloaded.skip_candidate("hill_climbing_1", candidate(config=5))

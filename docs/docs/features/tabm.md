@@ -60,20 +60,22 @@ MLJAR random search and hill climbing use these discrete lists:
 
 These are MLJAR's compact settings, not the authors' tuned defaults. Mini refers
 to the ensemble architecture; it does not mean that the network is necessarily
-small. Our default is two blocks of 128 units and 16 ensemble members sharing
+small. Our default is two blocks of 128 units and 32 ensemble members sharing
 weights. The architecture is always mini; `arch_type` is not a tuning option.
 
 `custom_params["tabm"]` fixes overrides across all candidates. Additional controls:
 
 | Parameter | Default |
 |---|---|
-| `tabm_k` | 16; 32 can be explicitly selected for a separate comparison |
+| `tabm_k` | 32, fixed across candidates and not automatically tuned; 16 can be selected explicitly |
 | `num_emb_n_bins` | 48, reduced for small training folds |
 | `d_embedding` | 16 |
 | `batch_size` | `auto`, from 32 to 1024 based on training-fold size |
 | `predict_batch_size` | 1024, wrapper prediction chunk size |
 | `n_epochs` | 256 maximum |
 | `patience` | 16 |
+| `shared_checkpoint_selection` | `True` for CV starting with RC7 |
+| `checkpoint_interval` | 1 epoch in shared mode starting with RC7 |
 | `device` | `auto`: CUDA when available, otherwise CPU |
 | `memory_fraction` / `gpu_memory_fraction` | 0.6 / 0.7 |
 | `memory_limit_gb` / `gpu_memory_limit_gb` | No additional absolute cap (GiB) |
@@ -81,6 +83,25 @@ weights. The architecture is always mini; `arch_type` is not a tuning option.
 Mixed precision and compilation are disabled. Numerical embeddings are piecewise
 linear. AdamW uses gradient clipping at norm 1.0. Each ensemble member gets its
 own shuffled training examples. Classification averages probabilities, not logits.
+
+## Shared checkpoints (RC7)
+
+Starting with `1.4.0rc7`, cross-validation uses one shared TabM epoch by default. Every fold
+and repeat completes the configured training schedule (256 epochs by default).
+MLJAR saves temporary checkpoints at each epoch, including epoch 1, and selects
+the epoch with the best arithmetic mean of the validation scores across all
+folds and repeats. All learners then restore that epoch using their own weights.
+For example, 5 folds with 5 repeats select one epoch across all 25 learners.
+
+Independent patience-based stopping is disabled during shared training. This
+can take longer than RC6 and leave time for fewer configurations. Incomplete
+candidates are excluded from the ensemble. Temporary checkpoints are removed
+after selection; the saved models keep only the selected weights.
+
+Reports include `shared_tabm.json` and `shared_tabm_scores.csv`. To retain
+independent checkpoint selection, set
+`custom_params={"tabm": {"shared_checkpoint_selection": False}}`.
+A single validation split also keeps independent checkpoint selection.
 
 ## Data, stopping and resources
 
@@ -92,13 +113,13 @@ own shuffled training examples. Classification averages probabilities, not logit
   fail. Automatic Compete selection skips TabM with a warning for weighted data;
   fairness reweighting and boost-on-errors candidates also skip it.
 - MLJAR owns validation folds and outer ensembles. TabM requires a validation
-  fold; it does not create a hidden split. Best validation weights are restored.
-  Patience 16 stops after 17 consecutive epochs without improvement, matching the
+  fold; it does not create a hidden split. With independent checkpoint selection,
+  best validation weights are restored. Patience 16 stops after 17 consecutive epochs without improvement, matching the
   upstream rule. Early stopping uses the same metric mapping as [RealMLP](realmlp.md#checkpoints-and-time-limits).
 - MLJAR's adapter checks the time budget between training and validation batches.
-  Setup or an in-progress batch can overrun the allowance. If time expires before
-  any complete validation checkpoint, the candidate fails rather than saving
-  unvalidated weights.
+  Setup or an in-progress batch can overrun the allowance. Interrupted training
+  does not produce an eligible AutoML candidate, even if intermediate checkpoints
+  exist.
 - Admission estimates include the full train/validation tensors, architecture,
   embeddings, optimizer/checkpoint copies and per-member shuffle buffers. There
   is no fixed row limit. Estimates are conservative safeguards, not guarantees.

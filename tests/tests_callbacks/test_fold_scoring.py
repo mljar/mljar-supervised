@@ -109,7 +109,7 @@ def test_ensemble_selects_on_fold_scores_not_cancellation_across_repeats(monkeyp
         )
         for name, frame in [("unstable", unstable), ("stable", stable)]
     ]
-    ensemble = Ensemble("mse", "regression")
+    ensemble = Ensemble("mse", "regression", validation_score_aggregation="mean_fold", min_new_model_improvement=0.0)
     monkeypatch.setattr(ensemble, "get_additional_metrics", lambda: {})
     oofs, target, weights, sensitive = ensemble.get_oof_matrix(models)
     ensemble.fit(oofs, target, weights, sensitive)

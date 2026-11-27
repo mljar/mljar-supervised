@@ -49,6 +49,8 @@ def validate_custom_params(custom_params, ml_task):
             from supervised.algorithms.sdm import validate_options
 
             validate_options(values, names[key])
+            if key == "kumo" and values.get("num_estimators", 16) > 16:
+                raise ValueError("Kumo num_estimators must not exceed 16 for new AutoML searches")
         else:
             info = registry[names[key]]
             allowed = (set(info["params"]) | set(info["default_params"])) - protected

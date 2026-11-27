@@ -1,4 +1,6 @@
+import copy
 import logging
+import os
 
 import numpy as np
 import pandas as pd
@@ -58,6 +60,7 @@ class Preprocessing(object):
         self._ip_transforms = []
         self._timedelta_columns = []
         self._golden_features = None
+        self._shared_nested_features = None
         self._feature_discovery = None
         self._results_path = results_path
         self._kmeans = None
@@ -85,6 +88,18 @@ class Preprocessing(object):
     # fit and transform
     def fit_and_transform(self, X_train, y_train, sample_weight=None):
         logger.debug("Preprocessing.fit_and_transform")
+        if self._params.get('shared_nested_features'):
+            from supervised.nested_features import SharedFeatures
+            self._params = copy.deepcopy(self._params)
+            self._shared_nested_features = SharedFeatures(self._params['shared_nested_features'])
+            X_train = self._shared_nested_features.fit_transform(X_train)
+            columns = self._params['columns_preprocessing']
+            columns = {c: v for c, v in columns.items() if c in X_train}
+            for feature in self._params['shared_nested_features']['formulas']:
+                column = feature['column']
+                if column in X_train:
+                    columns[column] = [Scale.SCALE_NORMAL] if self._params.get('shared_nested_feature_scale') else []
+            self._params['columns_preprocessing'] = columns
         reject_generated_drops(
             self._params, list(X_train.columns) if X_train is not None else None
         )
@@ -242,8 +257,12 @@ class Preprocessing(object):
             ml_task = self._params["golden_features"]["ml_task"]
             features_count = self._params["golden_features"].get("features_count")
             n_jobs = self._params["golden_features"].get("n_jobs", -1)
+            seed = self._params.get("training_seed", 1)
+            results_path = os.path.join(results_path, "golden_seeded", self._model_name,
+                                       f"repeat_{self._repeat}_fold_{self._k_fold}_seed_{seed}")
+            os.makedirs(results_path, exist_ok=True)
             self._golden_features = GoldenFeaturesTransformer(
-                results_path, ml_task, features_count, n_jobs
+                results_path, ml_task, features_count, n_jobs, random_state=seed
             )
             self._golden_features.fit(X_train[numeric_cols], y_train)
             X_train = self._golden_features.transform(X_train)
@@ -383,6 +402,8 @@ class Preprocessing(object):
 
     def transform(self, X_validation, y_validation, sample_weight_validation=None):
         logger.debug("Preprocessing.transform")
+        if self._shared_nested_features is not None:
+            X_validation = self._shared_nested_features.transform(X_validation)
 
         # doing copy to avoid SettingWithCopyWarning
         if X_validation is not None:
@@ -639,6 +660,8 @@ class Preprocessing(object):
 
     def to_json(self):
         preprocessing_params = {}
+        if self._shared_nested_features is not None:
+            preprocessing_params['shared_nested_features'] = self._shared_nested_features.to_json()
         if self._feature_selection_manifest is not None:
             preprocessing_params["feature_selection_manifest"] = self._feature_selection_manifest
         if self._timedelta_columns:
@@ -713,6 +736,11 @@ class Preprocessing(object):
 
     def from_json(self, data_json, results_path):
         self._params = data_json.get("params", self._params)
+        self._shared_nested_features = None
+        if 'shared_nested_features' in data_json:
+            from supervised.nested_features import SharedFeatures
+            state = data_json['shared_nested_features']
+            self._shared_nested_features = SharedFeatures(state['spec'], state['medians'])
         self._timedelta_columns = data_json.get("timedelta_columns", [])
         self._ip_transforms = []
         for ip_params in data_json.get("ip_transforms", []):

@@ -8,6 +8,7 @@ import os
 
 from supervised.utils.jsonencoder import MLJSONEncoder
 from supervised.utils.metric import Metric
+from supervised.tuner.sdm_search import SUPPORTED_VERSIONS
 
 
 class AlgorithmEarlyStopping:
@@ -95,7 +96,8 @@ class AlgorithmEarlyStopping:
             state["best"] = record
 
     def decision(self, step, params):
-        if (not self.enabled or not self.tuning_step(step) or not self.original(params)
+        if (params.get("sdm_search") in SUPPORTED_VERSIONS
+                or not self.enabled or not self.tuning_step(step) or not self.original(params)
                 or self.validation_key(params) != self.validation):
             return None
         algorithm = params["learner"]["model_type"]
@@ -145,9 +147,9 @@ class AlgorithmEarlyStopping:
         for algorithm, decision in self.paused.items():
             if algorithm not in self.reported:
                 messages.append(
-                    f"Algorithm early stopping: {algorithm} paused original-feature tuning "
-                    f"after {decision['successful_configurations']} configurations "
-                    f"(normalized gap {decision['normalized_gap']:.1%}, limit 20%)."
+                    f"{algorithm}: stopping tuning on the original features "
+                    f"after {decision['successful_configurations']} trials because "
+                    "validation performance is far behind the best model."
                 )
                 self.reported.append(algorithm)
         return messages

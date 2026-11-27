@@ -23,7 +23,15 @@ from sklearn.metrics import (
 
 def logloss(y_true, y_predicted, sample_weight=None):
     # convert predicted values to float32 to avoid warnings
-    ll = log_loss(y_true, y_predicted.astype(np.float32), sample_weight=sample_weight)
+    prediction = np.asarray(y_predicted, dtype=np.float32)
+    target = np.asarray(y_true)
+    classes = prediction.shape[1] if prediction.ndim == 2 and prediction.shape[1] > 1 else 2
+    # MLJAR uses encoded class indices. A stratified inner validation fold can
+    # lack a rare class; probability columns still describe the full class set.
+    labels = None
+    if (target.ndim == 1 or target.shape[1] == 1) and np.isin(target, np.arange(classes)).all():
+        labels = np.arange(classes)
+    ll = log_loss(y_true, prediction, sample_weight=sample_weight, labels=labels)
     return ll
 
 

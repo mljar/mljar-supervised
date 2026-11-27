@@ -1,3 +1,4 @@
+from functools import partial
 import itertools
 import json
 import os
@@ -19,24 +20,24 @@ from supervised.exceptions import AutoMLException
 from supervised.utils.jsonencoder import MLJSONEncoder
 
 
-def get_binary_score(X_train, y_train, X_test, y_test):
-    clf = DecisionTreeClassifier(max_depth=3)
+def get_binary_score(X_train, y_train, X_test, y_test, random_state=1):
+    clf = DecisionTreeClassifier(max_depth=3, random_state=random_state)
     clf.fit(X_train, y_train)
     pred = clf.predict_proba(X_test)[:, 1]
     ll = log_loss(y_test, pred)
     return ll
 
 
-def get_regression_score(X_train, y_train, X_test, y_test):
-    clf = DecisionTreeRegressor(max_depth=3)
+def get_regression_score(X_train, y_train, X_test, y_test, random_state=1):
+    clf = DecisionTreeRegressor(max_depth=3, random_state=random_state)
     clf.fit(X_train, y_train)
     pred = clf.predict(X_test)
     ll = mean_squared_error(y_test, pred)
     return ll
 
 
-def get_multiclass_score(X_train, y_train, X_test, y_test):
-    clf = DecisionTreeClassifier(max_depth=3)
+def get_multiclass_score(X_train, y_train, X_test, y_test, random_state=1):
+    clf = DecisionTreeClassifier(max_depth=3, random_state=random_state)
     clf.fit(X_train, y_train)
     pred = clf.predict_proba(X_test)
     ll = log_loss(y_test, pred)
@@ -106,7 +107,8 @@ def get_score(item):
 
 
 class GoldenFeaturesTransformer(object):
-    def __init__(self, results_path=None, ml_task=None, features_count=None, n_jobs=-1):
+    def __init__(self, results_path=None, ml_task=None, features_count=None, n_jobs=-1, random_state=1):
+        self.random_state = random_state
         self._new_features = []
         self._new_columns = []
         self._ml_task = ml_task
@@ -120,6 +122,7 @@ class GoldenFeaturesTransformer(object):
         else:
             self._scorer = get_regression_score
 
+        self._scorer = partial(self._scorer, random_state=self.random_state)
         self._error = None
 
         self._result_file = "golden_features.json"
@@ -148,7 +151,7 @@ class GoldenFeaturesTransformer(object):
         combinations = itertools.combinations(X.columns, r=2)
         items = [i for i in combinations]
         if len(items) > 250000:
-            si = np.random.choice(len(items), 250000, replace=False)
+            si = np.random.default_rng(self.random_state).choice(len(items), 250000, replace=False)
             items = [items[i] for i in si]
 
         X_train, X_test, y_train, y_test = self._subsample(X, y)
@@ -248,6 +251,7 @@ class GoldenFeaturesTransformer(object):
         data_json = {
             "new_features": self._new_features,
             "new_columns": self._new_columns,
+            "random_state": self.random_state,
             "ml_task": self._ml_task,
         }
         if self._error is not None and self._error:
@@ -281,7 +285,7 @@ class GoldenFeaturesTransformer(object):
                 train_size=MAX_SIZE,
                 shuffle=shuffle,
                 stratify=stratify,
-                random_state=1,
+                random_state=self.random_state,
             )
             if self._ml_task != REGRESSION:
                 stratify = y_train
@@ -292,7 +296,7 @@ class GoldenFeaturesTransformer(object):
                 train_size=TRAIN_SIZE,
                 shuffle=shuffle,
                 stratify=stratify,
-                random_state=1,
+                random_state=self.random_state,
             )
         else:
             if self._ml_task != REGRESSION:
@@ -304,7 +308,7 @@ class GoldenFeaturesTransformer(object):
                 train_size=train_size,
                 shuffle=shuffle,
                 stratify=stratify,
-                random_state=1,
+                random_state=self.random_state,
             )
 
         return X_train, X_test, y_train, y_test

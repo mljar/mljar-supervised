@@ -1,3 +1,180 @@
+## mljar-supervised 1.4.0rc21 (local candidate)
+
+- In automatic Compete validation, use full 8 outer × 5 inner CV below
+  20,000 training rows; use ordinary 8-fold CV at or above 20,000 rows.
+- Keep one repeat, shuffled splits, seed 1906 and classification stratification.
+  Reduce folds only for row/class feasibility, not the timing probe. Five
+  minority samples imply five outer and four inner folds.
+- Preserve explicit validation settings, saved policies and frozen RC20 runs.
+  Candidate scores use inner means; nested ensembles use pooled outer OOF.
+
+## mljar-supervised 1.4.0rc20 (local candidate)
+
+- Evaluate Kumo Large/16, Medium/8 and Small/8 as independent candidates, with
+  TabICLv2 fixed at 8 estimators. Run Large and TabICLv2 in the default stage,
+  then Medium and Small at the start of successive tuning rounds.
+- Remove automatic estimator-count sweeps. Honor explicit size/count overrides
+  and retain resource checks, cumulative budgets, saved identities, and the
+  legacy size-fallback decisions for existing search queues.
+- Keep nested inner candidate scores, pooled outer OOF ensemble selection with
+  1% new-member admission and no family cap, and full-data TFM inference.
+  Golden Features, feature selection and Goldmine remain disabled by default.
+
+- Keep inner-score target precision consistent with the training callback when
+  TFM predictions use float32, avoiding spurious scoring audit failures.
+
+## mljar-supervised 1.4.0rc18 (local candidate)
+
+- Cap new Kumo searches at 16 estimators (default 16, then 8); TabICLv2 is unchanged.
+- Optimize ensembles on pooled outer OOF scores, with a 1% relative error-reduction
+  threshold for new members. Keep 30 rounds, unrestricted weight refinement, and
+  existing-member tie preference. Compare final predictors on the same pooled score;
+  preserve saved ensemble scoring policies and weights on reload.
+
+- Integrate Golden Features and feature selection into the existing Compete
+  stages for automatic nested validation, controlled by the existing flags.
+- Discover formulas once on the first sampled inner split of outer fold zero;
+  reuse identical formulas across candidates/folds. Then select columns from
+  the best inner-scoring candidate's feature set using a LightGBM random-feature
+  permutation baseline; include generated columns only if that candidate uses them.
+- Retain original, Golden Features, and selected-feature candidate variants.
+  Transform raw prediction inputs before selecting columns, including TFM
+  full-context inference and serialized model reloads.
+- Save hashed split/input/formula/selection provenance and charge preparation
+  to the shared training budget. Explicitly flag cross-fold feature-selection
+  leakage; historical nested policies retain their previous disabled stages.
+
+## mljar-supervised 1.4.0rc17 (local candidate)
+
+- In automatic Compete validation below 10,000 rows, use eight outer folds
+  and evaluate one seeded split from eight inner folds per outer partition.
+  Use identical sampled splits across candidates; adapt counts for rare classes.
+- Rank candidates by the sampled inner mean. Select neural epochs and boosting
+  rounds using only that outer partition's inner validation, then refit on all
+  outer-training rows. Complete outer predictions drive ensemble weighting.
+- Retain full-data TFM inference and classic-model outer-refit averaging.
+  Preserve saved full-inner RC15/RC16 policies and explicit validation settings.
+- Audit sampled split indices and row identities, and label sampled scores.
+
+## mljar-supervised 1.4.0rc16 (local candidate)
+
+- Use five outer folds and three inner folds for automatic nested CV in Compete
+  below 10,000 rows. Reduce folds only when dataset/class sizes require it.
+- Score each candidate by its 15 inner validation scores, refit on each outer
+  training partition, and use outer predictions for ensemble selection.
+  Classic models average five outer refits; TFMs retain full-data inference.
+- Keep the unrestricted 30-round ensemble and default-first 32/16/8 estimator
+  search. Explicit validation settings and saved RC15 policies remain intact.
+
+## mljar-supervised 1.4.0rc15 (local candidate)
+
+- Restrict the automatic Kumo and TabICLv2 estimator search to 32, 16, and 8.
+  Keep defaults first: Kumo 16 → 32 → 8; TabICLv2 8 → 32 → 16.
+  Preserve explicit estimator overrides and compatibility with saved search records.
+
+- Use nested validation in Compete with automatic validation below 10,000 training
+  rows: eight outer folds and five inner folds; five outer and five inner when
+  the smallest class has five examples. Splits are shuffled, classification is
+  stratified, and split seed is 1906. Do not oversample before nested splitting.
+- Keep each candidate configuration fixed across outer folds. Report its mean
+  inner-CV score and use that score for tuning.
+  Select epochs/boosting rounds within each outer training partition, refit on
+  that whole partition, and predict its held-out outer rows. Use outer predictions
+  for greedy ensemble weighting and final model-versus-ensemble selection.
+- For new-data inference, Kumo and TabICLv2 use one full-training-data context;
+  other algorithms average the outer refits. Preserve outer predictions and
+  inner/refit audit records separately from inference artifacts.
+- Preserve explicit validation settings and ordinary validation at 10,000 rows
+  or more. Disable stacking and adaptive feature searches on the nested path.
+  Retain the existing scheduler and 30-round ensemble policy. Remove per-family
+  candidate limits for new runs at every dataset size; saved runs retain their policy.
+- Retain interrupted nested candidate artifacts without silently retraining them.
+  A partially evaluated candidate is excluded; completed candidates remain usable.
+
+## mljar-supervised 1.4.0rc14 (local candidate)
+
+- Replace Kumo and TabICLv2 random/precision hill-climbing search with a saved,
+  deterministic default-first sweep through 64, 32, 24, 16, 8 and 4 estimators,
+  omitting the already evaluated default. Use a consistent seed and FP16 unless
+  explicitly overridden. Prefer Kumo Large; permit smaller sizes only after all
+  larger-size candidates were rejected for resources. Record CUDA OOMs as
+  resource skips, and keep cumulative budgets and full-context admission checks.
+
+- Restore automatic small-data CV to eight folds and one repeat in Perform, Compete and
+  Optuna, capped by the smallest class count (Anneal: five folds, one repeat).
+  Keep time-budget reductions, explicit validation settings and saved runs intact.
+- Shortlist eligible Compete ensemble candidates by validation loss within each
+  algorithm family: 1 below 1,000 training rows, 2 below 5,000, 3 below 10,000,
+  4 below 15,000, 5 through 20,000 inclusive, and no limit above 20,000.
+  Count rows before oversampling, once per training dataset. Save the policy and
+  candidate audit; older interrupted runs retain their original candidate pool.
+  Keep 30 rounds, remove the minimum
+  improvement threshold, and prefer existing members on numerical score ties
+  (rtol=1e-12, atol=0). Keep the earliest best combination and deterministic
+  candidate order for remaining ties.
+- Preserve RC13's base-plus-repeat training seeds, seeded GoldenFeatures and
+  cumulative training-budget accounting. Fix the missing `os` import in the
+  GoldenFeatures preprocessing path; retain fold/repeat-specific artifact paths.
+- Retain one neural seed, shared checkpoint selection, TabM k=32, Kumo Large with
+  16 default estimators, and disabled automatic small-data stacking.
+
+This candidate is prepared locally; no RC14 benchmark accuracy or public
+publication is implied. Older saved ensembles retain their weights and recorded
+thresholds. The earlier frozen RC14 benchmark wheel and its recovery archives
+retain their original unrestricted candidate pool; this policy requires a new build.
+
+## mljar-supervised 1.4.0rc10 (local candidate)
+
+- Use Kumo Large with 16 estimators for the default candidate. Retain Small,
+  Medium and estimator-count tuning, and respect explicit custom parameters.
+- Restore automatic five-fold, five-repeat validation for eligible small datasets.
+  Use one RealMLP/TabM seed per configuration and shared checkpoints across all
+  folds and repeats. TabM keeps fixed k=32; small-data stacking and automatic
+  Compete kNN selection remain disabled.
+- Replace Compete's five-model ensemble cap with a 0.5% minimum relative
+  validation-error reduction for each new member. Compare against the best saved
+  ensemble and the best existing-member weight update. Keep 30 greedy rounds;
+  existing-member weight updates do not require the threshold. For AUC, use
+  1 - AUC as error. Save the threshold and selection history with the ensemble.
+- Older saved ensembles retain their original weights and load without adopting
+  the new selection rule. Other modes retain unrestricted greedy selection.
+
+This local candidate is experimental. The threshold is not a significance test.
+The offline RC8 comparison reuses trained models; it does not measure the combined
+RC10 training changes. Existing validation-boundary limitations remain open.
+
+## mljar-supervised 1.4.0rc9 (local candidate)
+
+- Small datasets use automatic eight-fold cross-validation with one repeat. Short budgets and rare classes can still reduce the fold count.
+- RealMLP and TabM use one training seed per configuration, keeping shared checkpoint selection across folds. TabM keeps k=32.
+- Small-data stacking remains disabled. Compete keeps kNN disabled and a five-model ensemble cap.
+
+## mljar-supervised 1.4.0rc8 (local candidate)
+
+- Train each RealMLP and TabM configuration with three seeds when automatic
+  validation chooses the small-data five-fold, five-repeat setup. Each seed
+  selects its own shared epoch across all folds and repeats. Average seed
+  predictions inside each validation fold, then average the fold scores.
+  Treat the complete configuration as one ensemble candidate, with 75 learners
+  used for inference. Holdout, explicit validation, and larger-data runs keep
+  one seed.
+- Count all seed/fold learners in training-budget decisions and completion
+  checks. Save seed-specific checkpoint reports and verify prediction reloads.
+  Incomplete seed groups are not eligible for model selection or ensembling.
+- Limit Compete ensembles to five distinct candidates while retaining 30
+  greedy rounds to adjust their weights. Disable automatic kNN selection;
+  explicit `algorithms=["Nearest Neighbors"]` remains supported.
+- Use TabM mini with fixed `k=32`, without tuning `k`. Select a shared TabM
+  checkpoint across folds and repeats, independently for each training seed.
+- Include the local RC7 changes: five CV repeats for eligible small datasets,
+  Kumo tuning with 24 and 32 estimators, foundation models earlier in the
+  default-model order, and clearer training output with ensemble weights.
+
+This candidate has been prepared locally for benchmarking. Three seeds increase
+neural training and inference cost; no general accuracy improvement is claimed.
+The Blood Transfusion benchmark is still running. Validation-boundary limitations
+described for RC6 below remain open.
+
 ## mljar-supervised 1.4.0rc6
 
 One AutoML for classic machine learning, neural networks, and tabular foundation
