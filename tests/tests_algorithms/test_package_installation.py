@@ -69,11 +69,16 @@ def test_installed_discovery_and_activation_policy():
         assert automl._get_feature_discovery() is False
         assert automl._get_kmeans_features() is False
         assert automl._get_boost_on_errors() is False
-        assert automl._get_golden_features() is (mode in ["Perform", "Compete"])
+        assert automl._get_golden_features() is False
+        assert automl._get_features_selection() is False
         automl.feature_discovery = True
+        automl.golden_features = True
+        automl.features_selection = True
         automl.kmeans_features = True
         automl.boost_on_errors = True
         assert automl._get_feature_discovery() is True
+        assert automl._get_golden_features() is True
+        assert automl._get_features_selection() is True
         assert automl._get_kmeans_features() is True
         assert automl._get_boost_on_errors() is True
         automl.feature_discovery = False
