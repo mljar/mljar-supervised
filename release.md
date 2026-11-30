@@ -1,12 +1,16 @@
 ## mljar-supervised 1.4.0rc21 (local candidate)
 
-- In automatic Compete validation, use full 8 outer × 5 inner CV below
-  20,000 training rows; use ordinary 8-fold CV at or above 20,000 rows.
+- In automatic Compete validation, use 8 outer folds and evaluate one seeded split
+  from 8 inner folds per outer fold below 20,000 training rows; use ordinary 8-fold CV at or above 20,000 rows.
 - Keep one repeat, shuffled splits, seed 1906 and classification stratification.
   Reduce folds only for row/class feasibility, not the timing probe. Five
-  minority samples imply five outer and four inner folds.
+  minority samples imply five outer and four possible inner folds, sampling one.
+  Use sampling seed 1906 and identical splits across candidates; normally report
+  the mean of eight inner scores.
 - Preserve explicit validation settings, saved policies and frozen RC20 runs.
-  Candidate scores use inner means; nested ensembles use pooled outer OOF.
+  Candidate scores use inner means; ensembles optimize mean outer-fold scores
+  for all metrics (ordinary fold means without nested CV). Keep the 1% admission
+  threshold, 30 greedy rounds, and saved ensemble policies on reload.
 
 ## mljar-supervised 1.4.0rc20 (local candidate)
 

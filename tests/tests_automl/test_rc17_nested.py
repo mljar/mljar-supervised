@@ -31,10 +31,10 @@ def test_actual_automl_nested_scoring_refit_and_reload(tmp_path, task):
         start_random_models=1, hill_climbing_steps=0, verbose=0, explain_level=0, n_jobs=2)
     automl.fit(X, y)
     assert automl._ensemble_family_policy is None
-    assert automl._validation_strategy['nested_cv']['inner_folds'] == 5
+    assert automl._validation_strategy['nested_cv']['inner_folds'] == 8
     model = next(m for m in automl._models if m.get_type() == 'Linear')
     audit = json.loads((root/model.get_name()/'nested-validation.json').read_text())
-    assert len(audit['inner_scores']) == 40
+    assert len(audit['inner_scores']) == 8
     assert model.get_final_loss() == pytest.approx(np.mean(audit['inner_scores']))
     assert model.get_selection_loss() == audit['outer_mean_loss']
     assert len(model.learners) == 8
@@ -61,7 +61,7 @@ def test_explicit_cv_remains_explicit():
     assert 'nested_cv' not in automl._get_validation_strategy()
 
 
-def test_five_rare_rows_evaluate_four_inner_folds_without_duplication(tmp_path):
+def test_five_rare_rows_sample_one_of_four_inner_folds_without_duplication(tmp_path):
     X = pd.DataFrame(np.random.default_rng(1906).normal(size=(105, 4)))
     y = np.array([0] * 65 + [1] * 35 + [2] * 5)
     root = tmp_path / 'rare'
@@ -71,7 +71,7 @@ def test_five_rare_rows_evaluate_four_inner_folds_without_duplication(tmp_path):
     automl.fit(X, y)
     model = next(m for m in automl._models if m.get_type() == 'Linear')
     audit = json.loads((root / model.get_name() / 'nested-validation.json').read_text())
-    assert len(audit['inner_scores']) == 20
+    assert len(audit['inner_scores']) == 5
     assert np.isfinite(audit['inner_scores']).all()
     assert (audit['policy']['outer_folds'], audit['policy']['inner_folds']) == (5, 4)
     assert len(model.get_out_of_folds()) == 105
@@ -79,15 +79,14 @@ def test_five_rare_rows_evaluate_four_inner_folds_without_duplication(tmp_path):
         assert len(fold['train_rows']) == 84
         assert (y[fold['train_rows']] == 2).sum() == 4
         assert (y[fold['outer_rows']] == 2).sum() == 1
-        folder = root / model.get_name() / f"outer_{fold['outer_fold']}" / 'folds'
-        missing = 0
-        for i in range(4):
-            valid = np.load(folder / f'fold_{i}_validation_indices.npy')
-            train = np.load(folder / f'fold_{i}_train_indices.npy')
-            inner_y = y[fold['train_rows']]
-            assert (inner_y[train] == 2).sum() >= 2
-            missing += not (inner_y[valid] == 2).any()
-        assert missing == 0
+        assert len(fold['selected_inner_folds']) == 1
+        assert len(fold['inner_splits']) == 1
+        split = fold['inner_splits'][0]
+        train, valid = split['train_rows'], split['validation_rows']
+        assert set(train).isdisjoint(valid)
+        assert set(train) | set(valid) == set(fold['train_rows'])
+        assert (y[train] == 2).sum() == 3
+        assert (y[valid] == 2).sum() == 1
     assert not (root / 'errors.md').exists()
 
 
@@ -95,8 +94,8 @@ def test_five_rare_rows_evaluate_four_inner_folds_without_duplication(tmp_path):
 def test_small_class_feasibility(minority, expected):
     policy = automatic_policy('Compete', 100, 'binary_classification', minority)
     assert (policy['outer_folds'], policy['inner_folds']) == expected
-    assert policy['version'] == 'rc21_nested_v1'
-    assert (policy['requested_outer_folds'], policy['requested_inner_folds']) == (8, 5)
+    assert policy['version'] == 'rc21_sampled_inner_v1'
+    assert (policy['requested_outer_folds'], policy['requested_inner_folds']) == (8, 8)
 
 
 def test_too_few_minority_rows_rejected():
@@ -105,7 +104,7 @@ def test_too_few_minority_rows_rejected():
         automatic_policy('Compete', 100, 'binary_classification', 2)
 
 
-@pytest.mark.parametrize('version,outer,inner', [('rc15_nested_v1',8,5), ('rc16_nested_v1',5,3), ('rc18_sampled_inner_v1',8,8)])
+@pytest.mark.parametrize('version,outer,inner', [('rc15_nested_v1',8,5), ('rc16_nested_v1',5,3), ('rc18_sampled_inner_v1',8,8), ('rc21_nested_v1',8,5)])
 def test_saved_validation_policy_is_not_reconfigured(tmp_path,version,outer,inner):
     policy = dict(version=version, outer_folds=outer, inner_folds=inner,
                   requested_outer_folds=outer, requested_inner_folds=inner, training_rows=120)

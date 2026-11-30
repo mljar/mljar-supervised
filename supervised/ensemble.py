@@ -52,7 +52,7 @@ class Ensemble:
         max_models=None,
         min_new_model_improvement=0.01,
         family_policy=None,
-        validation_score_aggregation="pooled_oof",
+        validation_score_aggregation="mean_fold",
     ):
         if max_models is not None and (type(max_models) is not int or max_models < 1):
             raise ValueError("max_models must be a positive integer or None")

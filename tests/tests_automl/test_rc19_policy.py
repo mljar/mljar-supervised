@@ -13,7 +13,7 @@ def test_feature_stages_default_off_in_all_modes(mode):
     assert a._get_features_selection() is False
     assert a._get_feature_discovery() is False
     assert Ensemble().min_new_model_improvement == .01
-    assert Ensemble().validation_score_aggregation == 'pooled_oof'
+    assert Ensemble().validation_score_aggregation == 'mean_fold'
 
 def test_compete_default_fit_omits_feature_stages_and_reloads(tmp_path):
     X,y=make_regression(n_samples=160,n_features=4,n_informative=2,noise=1,random_state=12)
@@ -30,7 +30,7 @@ def test_compete_default_fit_omits_feature_stages_and_reloads(tmp_path):
         assert not any(x in model.get_name() for x in ['GoldenFeatures','SelectedFeatures','RandomFeature'])
         if model.get_type()=='Ensemble':
             assert model.min_new_model_improvement == .01
-            assert model.validation_score_aggregation == 'pooled_oof'
+            assert model.validation_score_aggregation == 'mean_fold'
             continue
         assert not model.params['preprocessing'].get('shared_nested_features')
         audit=json.loads((root/model.get_name()/'nested-validation.json').read_text())

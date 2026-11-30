@@ -564,7 +564,7 @@ class BaseAutoML(BaseEstimator, ABC):
                 privileged_groups=self._privileged_groups,
                 underprivileged_groups=self._underprivileged_groups,
                 min_new_model_improvement=0.01,
-                validation_score_aggregation="pooled_oof",
+                validation_score_aggregation="mean_fold",
                 family_policy=self._ensemble_family_policy,
             )
             (

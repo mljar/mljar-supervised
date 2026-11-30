@@ -16,9 +16,10 @@ them explicitly with `kmeans_features=True`, `feature_discovery=True`, or
 kNN is disabled in automatic Compete runs. You can still select it explicitly
 by including `"Nearest Neighbors"` in the `algorithms` list.
 
-RC18 ensembles use 30 greedy rounds over the eligible candidate pool. Selection
-optimizes the pooled OOF metric, averaging repeated predictions for each row
-before scoring. Nested CV uses outer predictions only; candidate tuning continues
+Ensembles use 30 greedy rounds over the eligible candidate pool. From RC21,
+selection optimizes the arithmetic mean of the metric computed separately on
+each validation fold, for every metric. Each fold/repeat has equal weight.
+Nested CV uses outer predictions only; candidate tuning continues
 to use inner mean scores. New members must reduce error by at least 1% relative
 to both the best saved combination and the best existing-member weight update.
 For AUC/R² this means relative reduction in `1 - score`; for RMSE/log loss it is
@@ -26,7 +27,8 @@ relative reduction in that loss. Existing members can be selected again to adjus
 weights without this threshold. There is no fixed model-count cap. Numerical ties
 prefer existing members, then candidate order. Selection history and the scoring
 policy are saved in `Ensemble/ensemble.json`; saved ensembles retain their policy.
-Individual candidates and the final ensemble are compared on the same pooled score.
+Individual candidates and the final ensemble are compared on the same mean
+outer-fold score (ordinary fold mean without nested CV).
 
 ## Automatic validation in Compete (RC21)
 
@@ -35,7 +37,7 @@ training row count after removing missing targets:
 
 | Training rows | Validation |
 |---|---|
-| Fewer than 20,000 | 8 outer folds × 5 inner folds, evaluating all inner folds |
+| Fewer than 20,000 | 8 outer folds; evaluate 1 sampled split from 8 inner folds per outer fold |
 | 20,000 or more | Ordinary 8-fold CV |
 
 Both use one repeat, shuffled splits and split seed 1906. Classification is
@@ -44,17 +46,19 @@ with holdout validation; the training budget limits how many candidates finish.
 Explicit validation settings and previously saved runs retain their own policy.
 Other modes keep their existing defaults.
 
-For nested CV, candidates report the mean of all inner scores (normally 40).
+For nested CV, candidates report the mean of the sampled inner scores (normally 8).
+The sampled split is deterministic (sampling seed 1906) and shared across
+candidates within each outer fold.
 Each outer partition chooses its neural epoch or boosting-round count using
-only its inner CV, then refits on the entire outer training partition. Outer
+only its sampled inner validation, then refits on the entire outer training partition. Outer
 labels are used only to score predictions. Ensemble weights and the final
-standalone-versus-ensemble choice use pooled outer OOF predictions. For ordinary
-CV, the ensemble uses the ordinary OOF predictions.
+standalone-versus-ensemble choice use mean outer-fold scores. For ordinary
+CV, the ensemble uses mean validation-fold scores. Prediction averaging for
+inference is unchanged. Saved ensembles retain their original scoring policy.
 
 Fold counts shrink only when data or class counts require it. For example,
 five minority samples allow five outer folds, but each outer training partition
-then contains only four minority samples: this requires four inner folds, all
-of which are evaluated. Fewer than two feasible inner folds raises an error.
+then contains only four minority samples: this requires four possible inner folds, with one sampled for evaluation. Fewer than two feasible inner folds raises an error.
 
 Kumo and TabICLv2 retain full-training-data context for new-data prediction.
 Nested classic and neural candidates average their outer-refitted models.
@@ -65,9 +69,9 @@ the frozen RC20 benchmarks, keep their original sampled splits.
 RC20 uses Kumo Large/16 and TabICLv2/8 in the default stage, then Kumo
 Medium/8 and Small/8 in the first and second tuning rounds. Smaller checkpoints
 are independent candidates even when Large succeeds. Automatic estimator-count
-tuning is disabled. Nested candidate scoring, full-data TFM inference, and
-pooled outer ensemble scoring with 1% new-member admission remain unchanged;
-multiple Kumo sizes may enter the same ensemble, without a family cap.
+tuning is disabled. The frozen RC20 benchmark retains nested candidate scoring,
+full-data TFM inference, and pooled outer scoring with 1% new-member admission.
+Multiple Kumo sizes may enter the same ensemble, without a family cap.
 
 RC19 defaults `golden_features` and `features_selection` to disabled in every
 mode. The RC19 benchmark explicitly disables both stages, while retaining pooled

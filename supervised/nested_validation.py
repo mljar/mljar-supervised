@@ -28,7 +28,7 @@ from supervised.validation.validation_step import ValidationStep
 def automatic_policy(mode, rows, task, smallest_class=None):
     if mode != 'Compete' or rows >= 20000:
         return None
-    outer, inner = min(8, rows), 5
+    outer, inner = min(8, rows), 8
     if task != 'regression' and smallest_class is not None:
         outer = min(outer, smallest_class)
         # Every inner training partition must retain the minority class.
@@ -38,9 +38,9 @@ def automatic_policy(mode, rows, task, smallest_class=None):
         inner = min(inner, rows - math.ceil(rows / outer))
     if outer < 2 or inner < 2:
         raise AutoMLException('Nested validation needs at least two feasible outer and inner folds.')
-    return dict(version='rc21_nested_v1', outer_folds=outer, inner_folds=inner,
-                requested_outer_folds=8, requested_inner_folds=5, training_rows=rows,
-                evaluated_inner_folds=inner,
+    return dict(version='rc21_sampled_inner_v1', outer_folds=outer, inner_folds=inner,
+                requested_outer_folds=8, requested_inner_folds=8, training_rows=rows,
+                evaluated_inner_folds=1, inner_sampling_seed=1906,
                 shared_feature_policy='first_inner_v1')
 
 

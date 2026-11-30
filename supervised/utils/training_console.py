@@ -149,7 +149,7 @@ class TrainingConsole:
                    "disabled" + (f" ({reason})" if reason else "")))
         ensemble_label = "enabled" if a._train_ensemble else "disabled"
         if a._train_ensemble and a._mode == "Compete":
-            ensemble_label += " (30 greedy rounds; pooled OOF score; 1% new-member improvement)"
+            ensemble_label += " (30 greedy rounds; mean fold score; 1% new-member improvement)"
         self.write("Ensembling: " + ensemble_label)
         self.write("\nPlanned steps:")
         for i, step in enumerate(self.steps, 1):

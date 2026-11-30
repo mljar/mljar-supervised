@@ -10,8 +10,9 @@ from supervised.ensemble import Ensemble
 from supervised.utils.validation_scores import collect_fold_predictions, average_fold_predictions, mean_fold_score
 
 
-def fit(monkeypatch, frames, metric='rmse'):
-    ensemble = Ensemble(metric, 'binary_classification' if metric == 'auc' else 'regression')
+def fit(monkeypatch, frames, metric='rmse', aggregation='pooled_oof'):
+    ensemble = Ensemble(metric, 'binary_classification' if metric == 'auc' else 'regression',
+                        validation_score_aggregation=aggregation)
     models = [SimpleNamespace(get_name=lambda n=n: n,
         get_validation_predictions=lambda f=f: f.copy()) for n, f in frames.items()]
     monkeypatch.setattr(ensemble, 'get_additional_metrics', lambda: {})
@@ -76,7 +77,7 @@ def test_final_candidate_comparison_uses_pooled_score():
     automl._eval_metric = 'rmse'
     candidate = SimpleNamespace(get_selection_loss=lambda: 2.,
         get_out_of_folds=lambda: pd.DataFrame({'target': [0., 0.], 'prediction': [0., 4.]}))
-    ensemble = Ensemble('rmse', 'regression'); ensemble.best_loss = 2.5
+    ensemble = Ensemble('rmse', 'regression', validation_score_aggregation='pooled_oof'); ensemble.best_loss = 2.5
     automl._models = [candidate, ensemble]
     assert automl._final_selection_loss(candidate) == pytest.approx(np.sqrt(8))
     assert automl._final_selection_loss(ensemble) == 2.5
@@ -101,3 +102,49 @@ def test_reload_preserves_saved_policy(tmp_path, aggregation):
         legacy = Ensemble.load(str(tmp_path), 'Ensemble', {})
         assert legacy.validation_score_aggregation == 'mean_fold'
         assert legacy.min_new_model_improvement == 0.
+
+
+def test_mean_fold_is_default_and_changes_rmse_first_choice(monkeypatch):
+    assert Ensemble().validation_score_aggregation == 'mean_fold'
+    a = collect_fold_predictions([
+        pd.DataFrame({'target': [0., 0.], 'prediction': [0., 0.]}, index=[0, 1]),
+        pd.DataFrame({'target': [0., 0.], 'prediction': [4., 4.]}, index=[2, 3]),
+    ])
+    b = a.copy(); b['prediction'] = 2.5
+    e = fit(monkeypatch, {'mean_winner': a, 'pooled_winner': b}, aggregation='mean_fold')
+    assert e.selection_history[0]['model'] == 'mean_winner'
+    assert e.selection_history[0]['selected_loss'] == 2.
+    assert e.min_new_model_improvement == .01
+    frame = e.get_validation_predictions()
+    assert e.best_loss == pytest.approx(mean_fold_score(e.metric, frame.target, frame[['prediction']]))
+
+
+def test_mean_auc_ignores_between_fold_score_offsets(monkeypatch):
+    a = collect_fold_predictions([
+        pd.DataFrame({'target': [0, 1], 'prediction': [.8, .9]}, index=[0, 1]),
+        pd.DataFrame({'target': [0, 1], 'prediction': [.1, .2]}, index=[2, 3]),
+    ])
+    b = a.copy(); b['prediction'] = [.1, .9, .2, .8]
+    e = fit(monkeypatch, {'first_perfect': a, 'also_perfect': b}, 'auc', 'mean_fold')
+    assert e.best_algs == ['first_perfect']
+    assert e.best_loss == -1.
+    assert e.metric(a.target, a[['prediction']]) == -.75
+
+
+@pytest.mark.parametrize('metric', ['logloss', 'mae', 'mse', 'rmse', 'r2'])
+def test_mean_scores_weight_folds_equally_including_repeats(monkeypatch, metric):
+    # Unequal fold sizes and repeated row IDs distinguish averaging fold scores
+    # from pooling rows or averaging predictions before scoring.
+    a = collect_fold_predictions([
+        pd.DataFrame({'target': [0., 1.], 'prediction': [.1, .9],
+                      'sample_weight': [1., 2.]}, index=[0, 1]),
+        pd.DataFrame({'target': [0., 1., 0., 1.], 'prediction': [.7, .3, .6, .4],
+                      'sample_weight': [3., 1., 1., 2.]}, index=[0, 1, 2, 3]),
+    ])
+    e = fit(monkeypatch, {'only': a}, metric, 'mean_fold')
+    expected = np.mean([e.metric(g.target.to_numpy(), g[['prediction']].to_numpy(),
+                                g.sample_weight.to_numpy())
+                        for _, g in a.groupby(level='validation_fold')])
+    assert e.best_loss == pytest.approx(expected)
+    assert len(e.get_validation_predictions()) == 6
+    assert len(e.get_out_of_folds()) == 4

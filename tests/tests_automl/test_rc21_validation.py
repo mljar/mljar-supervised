@@ -20,8 +20,10 @@ def test_compete_row_boundary(rows, nested, task):
     assert ('nested_cv' in strategy) == nested
     if nested:
         policy = strategy['nested_cv']
-        assert policy['version'] == 'rc21_nested_v1'
-        assert policy['inner_folds'] == policy['evaluated_inner_folds'] == 5
+        assert policy['version'] == 'rc21_sampled_inner_v1'
+        assert policy['inner_folds'] == 8
+        assert policy['evaluated_inner_folds'] == 1
+        assert policy['inner_sampling_seed'] == 1906
     # Even a short budget must not silently substitute holdout or fewer folds.
     a._validation_strategy = strategy
     a._algorithms = ['Decision Tree']
@@ -48,7 +50,7 @@ def test_large_multiclass_keeps_cv_despite_feature_count():
 
 def test_rare_class_caps_nested_inner_and_ordinary_folds():
     p = automatic_policy('Compete', 1000, 'multiclass_classification', 5)
-    assert (p['outer_folds'], p['inner_folds'], p['evaluated_inner_folds']) == (5, 4, 4)
+    assert (p['outer_folds'], p['inner_folds'], p['evaluated_inner_folds']) == (5, 4, 1)
     a = AutoML(mode='Compete', ml_task='binary_classification')
     a._mode, a._ml_task = 'Compete', 'binary_classification'
     a._configure_auto_cv(pd.Series([0]*19995+[1]*5))

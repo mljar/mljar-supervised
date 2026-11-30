@@ -96,7 +96,7 @@ def test_fit_resolves_folds_and_reload_preserves_policy(tmp_path, budget, explic
         assert "Training budget: 1 hour" in output
         assert "CPU thread limit: 1" in output
         assert "Nested validation:" in output
-        assert "Validation: nested 8 outer x 5 inner CV" in output
+        assert "Validation: nested 8 outer folds; 1 sampled of 8 inner splits per outer" in output
         assert "Stacking: disabled (small dataset)" in output
         assert "1. Simple models\n  2. Default models" in output
         assert "[1/2] Simple models..." in output
@@ -129,7 +129,7 @@ def test_fit_resolves_folds_and_reload_preserves_policy(tmp_path, budget, explic
             assert len(np.unique(np.concatenate(indices))) == 600
             assert sum(map(len, indices)) == 600
         if budget is not None:
-            assert policy["nested_cv"]["inner_folds"] == 5
+            assert policy["nested_cv"]["inner_folds"] == 8
     reloaded = AutoML(results_path=str(root), verbose=0)
     np.testing.assert_allclose(model.predict_proba(X.iloc[:5]), reloaded.predict_proba(X.iloc[:5]))
     assert reloaded._auto_cv_policy == policy
