@@ -119,7 +119,10 @@ def run(root):
             comparison = "assert_allclose" if values["regression"] else "assert_array_equal"
             wanted = values["single" if single else "batch"]
             notebook.cells.append(nbformat.v4.new_code_cell(
-                f"import numpy as np\nassert APP_IMPORT_ERROR is None\n"
+                f"import sys\nfrom pathlib import Path\nimport numpy as np\n"
+                f"assert sys.version_info[:2] == {sys.version_info[:2]!r}\n"
+                f"assert Path(sys.prefix).resolve() == Path({sys.prefix!r}).resolve()\n"
+                f"assert APP_IMPORT_ERROR is None\n"
                 f"np.testing.{comparison}({actual}, {wanted!r})\n"))
             NotebookClient(notebook, timeout=120, kernel_name="python3",
                            resources={"metadata": {"path": str(app)}}).execute()

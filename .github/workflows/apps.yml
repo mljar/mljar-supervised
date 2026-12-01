@@ -27,7 +27,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
-        python: ['3.11', '3.12']
+        python: ['3.11', '3.12', '3.13', '3.14']
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
@@ -63,6 +63,7 @@ jobs:
           "$RUNTIME_PYTHON" -m pip install dist/*.whl pytest
           "$RUNTIME_PYTHON" -m pip install -r app-smoke/discovery/requirements.txt
           "$RUNTIME_PYTHON" -m pip check
+          "$RUNTIME_PYTHON" -m ipykernel install --sys-prefix --name python3
       - name: Test app exports and dependencies
         shell: bash
         run: |

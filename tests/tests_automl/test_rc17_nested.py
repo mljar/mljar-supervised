@@ -1,3 +1,4 @@
+import importlib.util
 import json
 
 import numpy as np
@@ -145,6 +146,10 @@ def test_sampled_splits_reproducible_and_preserve_eight_fold_train_size():
 
 @pytest.mark.parametrize('algorithm', ['LightGBM', 'Xgboost', 'CatBoost', 'RealMLP', 'TabM'])
 def test_sampled_inner_early_stopping_and_outer_refit(tmp_path, algorithm):
+    if algorithm in ('RealMLP', 'TabM') and any(
+        importlib.util.find_spec(module) is None for module in ('torch', 'pytabkit')
+    ):
+        pytest.skip('Install mljar-supervised[realmlp] to test optional neural refits')
     X, y = make_regression(n_samples=80, n_features=3, random_state=1906)
     policy = dict(version='rc17_sampled_inner_v1', outer_folds=2, inner_folds=8,
                   evaluated_inner_folds=1, inner_sampling_seed=1906)

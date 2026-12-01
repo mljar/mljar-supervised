@@ -37,7 +37,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python: ['3.11', '3.12']
+        python: ['3.11', '3.12', '3.13', '3.14']
     env:
       MLJAR_TEST_KUMO_SIZES: ${{ inputs.all_kumo_sizes && '1' || '0' }}
     steps:

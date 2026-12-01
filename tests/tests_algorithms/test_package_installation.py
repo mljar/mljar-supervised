@@ -7,11 +7,12 @@ import os
 import pytest
 from packaging.requirements import Requirement
 from packaging.specifiers import SpecifierSet
+from packaging.utils import canonicalize_name
 
 
 def selected_requirements(extra=""):
     requirements = map(Requirement, importlib.metadata.requires("mljar-supervised"))
-    return {r.name: r for r in requirements
+    return {canonicalize_name(r.name): r for r in requirements
             if r.marker is None or r.marker.evaluate({"extra": extra})}
 
 
@@ -45,8 +46,8 @@ def test_discovery_is_unconditional_and_alias_adds_nothing():
 ])
 def test_optional_backends_remain_opt_in(extra, backends):
     selected = selected_requirements(extra)
-    optional = {"torch", "pytabkit", "structured-data-models", "huggingface_hub", "mercury"}
-    assert selected.keys() & optional == backends
+    optional = {"torch", "pytabkit", "structured-data-models", "huggingface-hub", "mercury"}
+    assert selected.keys() & optional == {canonicalize_name(name) for name in backends}
     assert "features-goldmine" in selected
 
 
