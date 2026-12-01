@@ -450,7 +450,7 @@ class Ensemble:
                 self._is_fair = False
                 return False
         self._is_fair = True
-        return False
+        return True
 
     def _prediction_cost(self, names):
         if not hasattr(self, "_prediction_dependencies"):

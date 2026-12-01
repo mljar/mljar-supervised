@@ -44,7 +44,16 @@ Both use one repeat, shuffled splits and split seed 1906. Classification is
 stratified. These fold counts are not reduced by the timing probe or replaced
 with holdout validation; the training budget limits how many candidates finish.
 Explicit validation settings and previously saved runs retain their own policy.
-Other modes keep their existing defaults.
+When `sensitive_features` are supplied to `fit()` with automatic validation,
+all modes use ordinary 8-fold CV with one repeat, shuffled splits, seed 1906,
+and stratification for classification. This fairness policy applies at every
+row count and bypasses nested CV. Fold counts are capped by available rows or
+minority-class counts (five minority rows give five ordinary folds), without
+duplicating rare-class rows before splitting. Explicit
+non-nested validation settings remain supported; explicit nested fairness is
+rejected. Existing saved results are not rewritten. Fairness tuning adapts to
+validation results, so use an independent test set for final group metrics.
+Other modes without fairness keep their existing defaults.
 
 For nested CV, candidates report the mean of the sampled inner scores (normally 8).
 The sampled split is deterministic (sampling seed 1906) and shared across

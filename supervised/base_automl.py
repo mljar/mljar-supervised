@@ -795,8 +795,9 @@ class BaseAutoML(BaseEstimator, ABC):
     def _handle_drastic_imbalance(
         self, X, y, sample_weight=None, sensitive_features=None
     ):
-        if self._ml_task == REGRESSION or (self._validation_strategy or {}).get("nested_cv"):
-            # Duplicating rare rows before nested splitting would leak the same
+        if (self._ml_task == REGRESSION or (self._validation_strategy or {}).get("nested_cv")
+                or (self._auto_cv_policy or {}).get("fairness_cv")):
+            # Duplicating rare rows before splitting would leak the same
             # observation into training and held-out folds.
             return
         classes, cnts = np.unique(y, return_counts=True)
@@ -1152,9 +1153,26 @@ class BaseAutoML(BaseEstimator, ABC):
             strategy["stratify"] = True
         return strategy
 
-    def _configure_auto_cv(self, y):
+    def _configure_auto_cv(self, y, sensitive_features=None):
         """Cap automatic CV using original, cleaned, unweighted training counts."""
         self._auto_cv_policy = None
+        if self.validation_strategy == "auto" and sensitive_features is not None:
+            rows = int(len(y))
+            smallest_class = None
+            if self._ml_task in (BINARY_CLASSIFICATION, MULTICLASS_CLASSIFICATION):
+                counts = y.value_counts()
+                smallest_class = int(counts[counts > 0].min())
+            folds = min(8, rows, smallest_class if smallest_class is not None else rows)
+            if folds < 2:
+                raise AutoMLException("Fairness CV needs at least two rows per class and two training rows.")
+            self._auto_cv_policy = {
+                "max_folds": folds, "repeats": 1, "fixed_folds": True,
+                "fairness_cv": True, "small_data": rows < 5000,
+                "training_rows": rows, "smallest_class_count": smallest_class,
+                "reason": "ordinary 8-fold CV for fairness"
+                          + ("; folds limited by row/class counts" if folds < 8 else ""),
+            }
+            return
         if self.validation_strategy != "auto" or self._mode not in (
             "Perform", "Compete", "Optuna"
         ):
@@ -1384,7 +1402,13 @@ class BaseAutoML(BaseEstimator, ABC):
                 check_tabm()
             else:
                 check_dependencies()
-        self._configure_auto_cv(y)
+        if (sensitive_features is not None and isinstance(self.validation_strategy, dict)
+                and self.validation_strategy.get("nested_cv")):
+            raise AutoMLException(
+                "Fairness does not support nested validation. Use validation_strategy='auto' "
+                "for ordinary 8-fold CV, or provide an explicit non-nested validation strategy."
+            )
+        self._configure_auto_cv(y, sensitive_features=sensitive_features)
         self._train_ensemble = self._get_train_ensemble()
         self._stack_models = self._get_stack_models()
         self._eval_metric = self._get_eval_metric()
@@ -2432,7 +2456,14 @@ class BaseAutoML(BaseEstimator, ABC):
         strat = {}
         self._validate_validation_strategy()
         if self.validation_strategy == "auto":
-            if self._get_mode() == "Explain":
+            if (self._auto_cv_policy or {}).get("fairness_cv"):
+                strat = {
+                    "validation_type": "kfold",
+                    "k_folds": self._auto_cv_policy["max_folds"],
+                    "repeats": 1, "shuffle": True, "stratify": True,
+                    "random_seed": 1906,
+                }
+            elif self._get_mode() == "Explain":
                 strat = {
                     "validation_type": "split",
                     "train_ratio": 0.75,
