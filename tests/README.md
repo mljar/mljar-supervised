@@ -30,6 +30,16 @@ structured-data-models 0.2.1, and Mercury 3.2.13. They do not establish Windows,
 macOS, CUDA, or free-threaded Python compatibility; check the corresponding CI
 results before making release support claims.
 
+Follow the [full suite](https://github.com/mljar/mljar-supervised/actions/workflows/run-tests.yml),
+[feature discovery](https://github.com/mljar/mljar-supervised/actions/workflows/feature-discovery.yml),
+[native compatibility](https://github.com/mljar/mljar-supervised/actions/workflows/native-compatibility.yml),
+[neural models](https://github.com/mljar/mljar-supervised/actions/workflows/realmlp.yml),
+[foundation models](https://github.com/mljar/mljar-supervised/actions/workflows/sdm.yml), and
+[exported apps](https://github.com/mljar/mljar-supervised/actions/workflows/apps.yml)
+for the tested commit and per-platform outcomes. Python version classifiers
+identify the versions targeted by these checks; they do not imply that every
+optional backend supports every accelerator or interpreter build.
+
 ## Test commands
 
 To run all tests:

@@ -1,3 +1,23 @@
+## 1.4.0 release preparation (unreleased)
+
+- Expand CI to Python 3.11–3.14 across base, optional backend, app, and installation
+  workflows. RC21 passed local Linux CPU checks on 3.13 and 3.14. Scope and
+  workflow links are recorded in `tests/README.md`; CUDA and free-threaded builds
+  are not covered by this compatibility matrix.
+- Normalize dependency names in installation assertions, skip optional neural
+  refit tests in base-only environments, and verify app notebook kernel identity.
+- Document the RC21 defaults below; retain beta-era example provenance.
+- Fix progress output for explicit holdout/K-fold strategies with omitted optional
+  fields. Align console assertions and nested-CV test budgets with RC21, and make
+  offline SDM integration tests explicitly use the cached Kumo Small checkpoint.
+- Use ordinary shuffled 8-fold CV for automatic fairness runs in all modes,
+  capped only by row/class feasibility. Preserve explicit non-nested validation;
+  reject nested fairness instead of reusing globally tuned weights across outer folds.
+- Fix model/ensemble fairness eligibility so the first call agrees with cached
+  calls. Fairness tuning still requires independent test-set evaluation.
+- RC21 and stable 1.4.0 are not published on PyPI. No version bump or release tag
+  has been made as part of this preparation.
+
 ## mljar-supervised 1.4.0rc21 (local candidate)
 
 - In automatic Compete validation, use 8 outer folds and evaluate one seeded split

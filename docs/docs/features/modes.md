@@ -8,7 +8,7 @@ AutoML modes configure the model search for different training goals. Choose a
 mode and time budget, then use the [training steps guide](automl.md) to understand
 the work performed and the [model reports](reports.md) to compare results.
 
-From RC19, golden features are disabled by default in every mode. KMeans features,
+From RC19, golden features and feature selection are disabled by default in every mode. KMeans features,
 feature discovery, and boost-on-errors are disabled by default. You can enable
 them explicitly with `kmeans_features=True`, `feature_discovery=True`, or
 `boost_on_errors=True`, subject to their validation requirements.
@@ -33,7 +33,7 @@ outer-fold score (ordinary fold mean without nested CV).
 ## Automatic validation in Compete (RC21)
 
 With `mode="Compete"` and `validation_strategy="auto"`, validation depends on
-training row count after removing missing targets:
+training row count after removing missing targets, unless fairness is enabled:
 
 | Training rows | Validation |
 |---|---|
@@ -75,6 +75,11 @@ Nested classic and neural candidates average their outer-refitted models.
 refit parameters and outer scores. Historical sampled-inner policies, including
 the frozen RC20 benchmarks, keep their original sampled splits.
 
+## Historical policies for saved runs
+
+The RC21 rules above supersede these earlier defaults for new runs. Saved runs
+retain their recorded policy.
+
 RC20 uses Kumo Large/16 and TabICLv2/8 in the default stage, then Kumo
 Medium/8 and Small/8 in the first and second tuning rounds. Smaller checkpoints
 are independent candidates even when Large succeeds. Automatic estimator-count
@@ -112,14 +117,12 @@ before applying its retained-column mask; a dropped input can still be a formula
 dependency. Missing-value statistics and scaling remain fitted within each model's
 training partition, and are serialized for prediction/reload.
 
-Nested CV still disables stacking, feature discovery, KMeans features, boost on
-errors and pre-split rare-class oversampling. Existing
-algorithm execution order applies. New RC15 and later runs have no ensemble family limit:
-all eligible completed candidates enter the 30-round greedy selection, with no
-minimum admission improvement. Saved runs retain their saved policy. Completed models can
-be reloaded; interrupted partial candidates are retained and excluded rather than
-silently retrained. Explicit validation settings, saved runs, other modes and
-Compete datasets with at least 10,000 rows keep their existing validation path.
+RC15 introduced nested CV with stacking, feature discovery, KMeans features,
+boost-on-errors, and pre-split rare-class oversampling disabled. It removed the
+ensemble family limit and initially used 30 greedy rounds without an admission
+threshold. Later releases changed the threshold and row boundary as described
+above. Completed models can be reloaded; interrupted partial candidates are
+retained and excluded rather than silently retrained.
 
 ## Automatic validation for small datasets (RC14)
 

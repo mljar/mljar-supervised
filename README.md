@@ -18,8 +18,8 @@
 </p>
 
 <p align="center">
-  <a href="https://pypi.org/project/mljar-supervised/1.4.0rc6/"><img src="https://img.shields.io/badge/Release_candidate-1.4.0rc6-0099cc" alt="Release candidate: 1.4.0rc6 on PyPI" /></a>
-  <a href="https://supervised.mljar.com/install/"><img src="https://img.shields.io/badge/Python-3.11%2B-004666" alt="Python 3.11 or newer" /></a>
+  <a href="release.md"><img src="https://img.shields.io/badge/Development-1.4.0rc21-0099cc" alt="Development candidate: 1.4.0rc21" /></a>
+  <a href="https://supervised.mljar.com/install/"><img src="https://img.shields.io/badge/Python-3.11%2B-004666" alt="Package requires Python 3.11 or newer; see tested environments" /></a>
   <a href="https://github.com/mljar/mljar-supervised/actions/workflows/run-tests.yml"><img src="https://github.com/mljar/mljar-supervised/actions/workflows/run-tests.yml/badge.svg" alt="Tests: latest workflow status" /></a>
 </p>
 
@@ -35,9 +35,10 @@ interface and see their validation results in one leaderboard.
 | New neural architectures | RealMLP, TabM mini | Add the optional `[realmlp]` or `[tabm]` package extras |
 | Tabular foundation models (TFMs) | Kumo, TabICLv2 | Add `[tfm]`; pretrained models download on first use |
 
-Start with the published **1.4.0rc6 release candidate** below, or follow the
-[CPU and GPU installation guide](https://supervised.mljar.com/install/) to add
-the new models. Optional models run in **Compete** mode and depend on your
+This README describes the **RC21 development candidate for 1.4.0**, available
+from source. RC21 and stable 1.4.0 are not yet published on PyPI. Use the source
+installation below, or see the [installation guide](https://supervised.mljar.com/install/)
+for published packages and CPU/GPU setup. Optional models run in **Compete** mode and depend on your
 hardware and available memory.
 
 [See the model comparison example](#compare-classic-neural-and-foundation-models) ·
@@ -45,11 +46,19 @@ hardware and available memory.
 
 ## Quickstart
 
-Use Python 3.11 or newer. In a virtual environment, install the release candidate:
+In an activated Python virtual environment, install the reviewed RC21 source:
 
 ```bash
-python -m pip install 'mljar-supervised==1.4.0rc6'
+git clone https://github.com/mljar/mljar-supervised.git
+cd mljar-supervised
+git checkout d2aab47739d2621b27a874ab498c2974aa14fa79
+python -m pip install .
 ```
+
+The compatibility matrix tests Python 3.11, 3.12, 3.13, and 3.14.
+RC21 also passed isolated local Linux CPU checks on 3.13 and 3.14. Coverage varies
+by platform and optional backend; see [tested environments and CI results](tests/README.md#python-compatibility).
+Newer Python versions and free-threaded builds are not automatically covered.
 
 Predict the species of an Iris flower from four measurements. This small dataset
 comes with scikit-learn, so you can run the example without downloading data.
@@ -185,8 +194,10 @@ report = automl.report_structured(format="dict")
 values and categorical inputs, can construct numeric combinations with golden
 features, and can use feature discovery to propose additional sets of columns.
 Feature selection can also test models with fewer inputs.
-Compete enables golden features by default; feature discovery and KMeans features
-require explicit opt-in.
+Golden Features, feature selection, and feature discovery (`features-goldmine`)
+are **off by default**, including in Compete. Automatic nested validation also
+disables feature discovery. To experiment with discovery, explicitly choose
+ordinary shuffled cross-validation and keep a separate test set:
 
 ```python
 # Use your training data in X_train and y_train.
@@ -194,7 +205,12 @@ feature_search = AutoML(
     results_path="AutoML_Features",
     mode="Compete",
     total_time_limit=3600,
-    golden_features=True,
+    validation_strategy={
+        "validation_type": "kfold", "k_folds": 8, "repeats": 1,
+        "shuffle": True, "stratify": True, "random_seed": 1906,
+    },
+    golden_features=False,
+    features_selection=False,
     feature_discovery=True,
 )
 feature_search.fit(X_train, y_train)
@@ -211,9 +227,14 @@ The synthetic target includes a length × width interaction, so this illustrates
 how generated features can help a linear model. It is not a general benchmark.
 [Reproduce this example](examples/readme/README.md).*
 
-Transformations are fitted inside training folds and reused for prediction.
-Discovery currently supports shuffled split and K-fold validation; custom,
-grouped, and time-ordered validation need a different workflow.
+Feature discovery fits transformations inside training folds and reuses them
+for prediction. It currently supports shuffled split and ordinary K-fold
+validation; nested, custom, grouped, and time-ordered validation need a different
+workflow. Set `stratify=False` in the example for regression.
+
+Do not enable the legacy Golden Features or feature-selection stages to obtain
+leakage-free nested scores: they reuse target-selected features across outer
+folds. Separate fold-local experiments have not been enabled in the defaults.
 
 [Golden features](https://supervised.mljar.com/features/golden_features/) ·
 [Feature discovery](https://supervised.mljar.com/features/feature_discovery/) ·
@@ -276,6 +297,13 @@ improved this ratio but lowered accuracy, and the test ratio remained below 0.8.
 It does not establish fairness for a real application.
 [Recorded setup and results](examples/readme/README.md).*
 
+With `sensitive_features` and automatic validation, fairness runs use ordinary
+8-fold CV with one repeat, shuffled splits, and seed 1906 in every mode.
+Classification is stratified; fold counts decrease only when row or class counts
+require it. Explicit non-nested validation settings remain supported; nested
+fairness is rejected. Fairness tuning reuses validation results, so reserve an
+independent test set for final performance and group metrics.
+
 [Binary classification tutorial](https://supervised.mljar.com/tutorials/fairness-binary-classification/) ·
 [Multiclass](https://supervised.mljar.com/tutorials/fairness-multiclass-classification/) ·
 [Regression](https://supervised.mljar.com/tutorials/fairness-regression/)
@@ -295,7 +323,8 @@ automl.app(title="Iris species prediction")
 The base package generates the files. Install the optional runtime to run them:
 
 ```bash
-python -m pip install 'mljar-supervised[apps]==1.4.0rc6'
+# From the checked-out RC21 source directory:
+python -m pip install '.[apps]'
 ```
 
 ```python
@@ -321,12 +350,48 @@ algorithms, validation strategy, and metric for your problem.
 | --- | --- |
 | `Explain` | Exploring data and inspecting model explanations |
 | `Perform` | Training models with a balance of search and prediction cost |
-| `Compete` | A broader search with feature engineering, ensembles, and stacking |
+| `Compete` | A broader model search with sampled nested validation on smaller data and greedy ensembles |
 | `Optuna` | Hyperparameter search with a separate tuning budget per algorithm |
 
 Modes provide defaults; you can override individual settings. The quickstart
 uses `Explain`. See [modes](https://supervised.mljar.com/features/modes/) and
 [training stages](https://supervised.mljar.com/features/automl/) for details.
+
+### How Compete validates and predicts
+
+With automatic validation, the policy depends on the number of training rows:
+
+| Training rows | Validation |
+| --- | --- |
+| Fairness enabled (any size) | Ordinary 8-fold cross-validation |
+| Fewer than 20,000, without fairness | 8 outer folds; evaluate **one seeded split out of 8 inner splits** within each outer training partition |
+| 20,000 or more, without fairness | Ordinary 8-fold cross-validation |
+
+This is sampled nested validation, not a full 64-fit inner search. Splits are
+shuffled with seed 1906, and classification is stratified. Each candidate uses
+the same sampled splits. Fold counts decrease only when row or class counts
+require it; five minority-class rows mean five outer folds and four possible
+inner splits, of which one is evaluated per outer fold. Explicit validation
+settings override this automatic policy.
+
+For nested candidates, the reported validation score is the mean of the evaluated
+inner scores. Each outer partition selects its training duration using inner
+validation, refits on all outer-training rows, and predicts the held-out outer
+rows. Ensembles use these outer predictions and optimize the **mean outer-fold
+metric**, rather than a metric computed once on pooled predictions.
+
+Greedy ensembling runs up to 30 rounds. Adding a new member requires a 1% relative
+error reduction; for AUC, error is `1 - AUC`. Existing members can receive weight
+updates without that admission threshold, and ties prefer existing members.
+There is no per-family model cap. Outer scores also select the final standalone
+model versus ensemble. Keep a separate test set for the final evaluation.
+
+For new rows, classic and neural models average their outer refits. Kumo and
+TabICLv2 instead predict using a context containing all training rows. The
+default TFM search checks Kumo Large with 16 estimators, then Medium and Small
+with 8 each; TabICLv2 uses 8 estimators. Explicit configurations remain available,
+and hardware, memory, and the shared time budget constrain which candidates finish.
+Stacking is disabled on the nested path.
 
 ### Keep related rows together
 
@@ -395,18 +460,25 @@ historical split are not promises about another dataset or machine.
 
 ## Installation
 
-Use Python 3.11 or newer. We recommend Python 3.12.
-The install commands use RC6. Recorded tutorial results retain their original
-1.4.0b1 version and environment details.
+The source commands below describe RC21; they do not imply that RC21 or stable
+1.4.0 is published. Follow the [Quickstart](#quickstart) checkout first. An
+unpinned `pip install mljar-supervised` installs the published stable release,
+which may have different defaults. Recorded tutorial results retain their
+original 1.4.0b1 version and environment details.
 
-| Install option | Additional capabilities |
+| Install from the RC21 checkout | Additional capabilities |
 | --- | --- |
-| `mljar-supervised==1.4.0rc6` | Standard algorithms, reports, and feature discovery |
-| `mljar-supervised[realmlp]==1.4.0rc6` or `[tabm]` | Shared RealMLP/TabM backend dependencies |
-| `mljar-supervised[tfm]==1.4.0rc6` | Kumo/TabICLv2 backend; weights download on first use |
-| `mljar-supervised[apps]==1.4.0rc6` | Runtime for generated prediction apps |
-| `mljar-supervised[all]==1.4.0rc6` | All optional model backends |
-| `mljar-supervised[all,apps]==1.4.0rc6` | Optional model backends and app runtime |
+| `python -m pip install .` | Standard algorithms, reports, and feature discovery |
+| `python -m pip install '.[realmlp]'` or `'.[tabm]'` | Shared RealMLP/TabM backend dependencies |
+| `python -m pip install '.[tfm]'` | Kumo/TabICLv2 backend; weights download on first use |
+| `python -m pip install '.[apps]'` | Runtime for generated prediction apps |
+| `python -m pip install '.[all]'` | All optional model backends |
+| `python -m pip install '.[all,apps]'` | Optional model backends and app runtime |
+
+The package requires Python 3.11+. Local Linux CPU checks passed on 3.13 and
+3.14; that does not establish support for every platform, CUDA build, or
+free-threaded interpreter. See the [compatibility checks](tests/README.md#python-compatibility)
+and their CI results before choosing a release environment.
 
 For Torch-based extras, choose a compatible CPU or CUDA PyTorch build first.
 See the [installation guide](https://supervised.mljar.com/install/) for exact commands, aliases,

@@ -8,6 +8,32 @@ Install `mljar-supervised` with pip to train AutoML models in Python. Start with
 the base package, then add optional model backends or the prediction app runtime
 when your workflow needs them.
 
+## RC21 development source
+
+RC21 is the development candidate for 1.4.0; neither RC21 nor stable 1.4.0 is
+published on PyPI yet. To test its sampled nested validation and ensemble defaults,
+use a fresh virtual environment and install the reviewed source:
+
+```bash
+git clone https://github.com/mljar/mljar-supervised.git
+cd mljar-supervised
+git checkout d2aab47739d2621b27a874ab498c2974aa14fa79
+python -m pip install .
+# Optional model backends and app runtime:
+# python -m pip install '.[all,apps]'
+```
+
+RC21 passed local Linux x86-64 CPU checks on Python 3.13 and 3.14, including
+classic, neural, and foundation models and app execution. These local results
+do not establish Windows, macOS, CUDA, or free-threaded compatibility. The
+CI matrix checks Python 3.11–3.14 across the supported test scopes; see the
+[compatibility scopes and workflow results](https://github.com/mljar/mljar-supervised/blob/master/tests/README.md#python-compatibility).
+
+## Published packages
+
+The commands below remain pinned to the published RC6 package. They do not
+install the RC21 source described above.
+
 **Version 1.4.0rc6 requires Python 3.11+** for every installation option.
 It includes feature discovery (`features-goldmine>=1.1,<1.2`) in the base package.
 No extra tag is needed. Select the release candidate explicitly:
@@ -16,8 +42,9 @@ No extra tag is needed. Select the release candidate explicitly:
 python -m pip install "mljar-supervised==1.4.0rc6"
 ```
 
-An unpinned install selects the stable release. Python 3.11 and 3.12 are tested;
-newer interpreters are allowed by package metadata but are not yet validated.
+An unpinned install selects the stable release. The published RC6 examples
+were tested on Python 3.11 and 3.12; RC21 compatibility results above do not
+retroactively validate that older release on newer interpreters.
 
 The `[feature-discovery]` extra remains a compatibility alias and adds nothing.
 `[realmlp]`, `[tabm]`, `[tfm]`, and `[all]` still add optional model backends.
