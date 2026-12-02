@@ -1,4 +1,27 @@
-## 1.4.0 release preparation (unreleased)
+## mljar-supervised 1.4.0 — 2 December 2026
+
+- Add optional RealMLP, TabM mini, Kumo, and TabICLv2 models in Compete mode.
+  Kumo searches Large/16, Medium/8, and Small/8; TabICLv2 uses 8 estimators.
+  The base installation does not require PyTorch. TFM extras install the pinned
+  `structured-data-models==0.2.1` backend; pretrained weights download on first use.
+- Use sampled nested validation for automatic Compete runs below 20,000 training
+  rows: 8 outer folds, evaluating 1 of 8 seeded inner splits per outer fold.
+  Use ordinary 8-fold CV for larger datasets. Reduce folds when row/class counts
+  require it, and preserve explicit validation strategies.
+- Rank candidates using inner validation scores. Use mean outer-fold scores for
+  ensemble selection and reports. Classic models average outer refits at inference;
+  TFMs use the full training context for new predictions.
+- Build ensembles with 30 greedy rounds and a 1% new-member improvement threshold
+  in Compete mode. Preserve saved scoring policies and weights when reloading.
+- Refresh HTML reports with clickable leaderboards, summary cards, clearer model
+  settings and validation details, downloadable audits, and an embedded logo.
+  Fix confusion-matrix headings, model audit links, missing learning-curve links,
+  and structured-report score signs. Report refreshes do not retrain models.
+- Include feature discovery in the base installation. Golden Features, feature
+  selection, and feature discovery remain off by default in Compete; explicit
+  shared-feature nested experiments carry a validation-leakage notice.
+- Keep generated prediction-app dependencies optional through `[apps]`.
+  `[all,apps]` installs both optional model backends and the app runtime.
 
 - Expand CI to Python 3.11–3.14 across base, optional backend, app, and installation
   workflows. RC21 passed local Linux CPU checks on 3.13 and 3.14. Scope and
@@ -6,7 +29,7 @@
   are not covered by this compatibility matrix.
 - Normalize dependency names in installation assertions, skip optional neural
   refit tests in base-only environments, and verify app notebook kernel identity.
-- Document the RC21 defaults below; retain beta-era example provenance.
+- Retain recorded beta-era tutorial results with their original version provenance.
 - Fix progress output for explicit holdout/K-fold strategies with omitted optional
   fields. Align console assertions and nested-CV test budgets with RC21, and make
   offline SDM integration tests explicitly use the cached Kumo Small checkpoint.
@@ -15,8 +38,6 @@
   reject nested fairness instead of reusing globally tuned weights across outer folds.
 - Fix model/ensemble fairness eligibility so the first call agrees with cached
   calls. Fairness tuning still requires independent test-set evaluation.
-- RC21 and stable 1.4.0 are not published on PyPI. No version bump or release tag
-  has been made as part of this preparation.
 
 ## mljar-supervised 1.4.0rc21 (local candidate)
 

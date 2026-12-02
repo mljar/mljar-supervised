@@ -8,43 +8,20 @@ Install `mljar-supervised` with pip to train AutoML models in Python. Start with
 the base package, then add optional model backends or the prediction app runtime
 when your workflow needs them.
 
-## RC21 development source
+## Install 1.4.0
 
-RC21 is the development candidate for 1.4.0; neither RC21 nor stable 1.4.0 is
-published on PyPI yet. To test its sampled nested validation and ensemble defaults,
-use a fresh virtual environment and install the reviewed source:
-
-```bash
-git clone https://github.com/mljar/mljar-supervised.git
-cd mljar-supervised
-git checkout d2aab47739d2621b27a874ab498c2974aa14fa79
-python -m pip install .
-# Optional model backends and app runtime:
-# python -m pip install '.[all,apps]'
-```
-
-RC21 passed local Linux x86-64 CPU checks on Python 3.13 and 3.14, including
-classic, neural, and foundation models and app execution. These local results
-do not establish Windows, macOS, CUDA, or free-threaded compatibility. The
-CI matrix checks Python 3.11–3.14 across the supported test scopes; see the
-[compatibility scopes and workflow results](https://github.com/mljar/mljar-supervised/blob/master/tests/README.md#python-compatibility).
-
-## Published packages
-
-The commands below remain pinned to the published RC6 package. They do not
-install the RC21 source described above.
-
-**Version 1.4.0rc6 requires Python 3.11+** for every installation option.
+**Version 1.4.0 requires Python 3.11+** for every installation option.
 It includes feature discovery (`features-goldmine>=1.1,<1.2`) in the base package.
-No extra tag is needed. Select the release candidate explicitly:
 
 ```bash
-python -m pip install "mljar-supervised==1.4.0rc6"
+python -m pip install "mljar-supervised==1.4.0"
 ```
 
-An unpinned install selects the stable release. The published RC6 examples
-were tested on Python 3.11 and 3.12; RC21 compatibility results above do not
-retroactively validate that older release on newer interpreters.
+CI matrices cover Python 3.11, 3.12, 3.13, and 3.14. Coverage varies by platform
+and optional backend; see the
+[compatibility scopes and workflow results](https://github.com/mljar/mljar-supervised/blob/master/tests/README.md#python-compatibility).
+Newer versions, CUDA combinations, and free-threaded builds are not automatically
+covered by these CPU checks. Use a fresh virtual environment when upgrading.
 
 The `[feature-discovery]` extra remains a compatibility alias and adds nothing.
 `[realmlp]`, `[tabm]`, `[tfm]`, and `[all]` still add optional model backends.
@@ -52,13 +29,13 @@ A base install does not require PyTorch, SDM, or the Mercury app runtime.
 Feature discovery is disabled by default, including in Compete mode. Enable it
 with `feature_discovery=True` when using supported validation.
 
-For generated prediction apps, `python -m pip install "mljar-supervised[apps]==1.4.0rc6"` adds
-`mercury>=3.2.12,<4` in RC6. Use `mljar-supervised[all,apps]==1.4.0rc6` for all optional
+For generated prediction apps, `python -m pip install "mljar-supervised[apps]==1.4.0"` adds
+`mercury>=3.2.12,<4` in 1.4.0. Use `mljar-supervised[all,apps]==1.4.0` for all optional
 model backends plus the app runtime. `[all]` alone keeps the app server optional.
 See [apps](features/apps.md) for exported requirements and fresh-environment setup.
 
 For **Kumo and TabICLv2**, use Python 3.11+, `[tfm]` (or `[kumo]`, `[tabiclv2]`,
-`[all]`). RC6 installs `structured-data-models==0.2.1`
+`[all]`). Version 1.4.0 installs `structured-data-models==0.2.1`
 from PyPI through these extras. See the
 [Kumo/TabICLv2 instructions](features/sdm.md#installation). Weights download from
 Hugging Face on first use, not during package installation.
@@ -81,16 +58,10 @@ There are no separate CPU/GPU editions of MLJAR. The PyTorch build controls
 the available devices for RealMLP, TabM, Kumo, and TabICLv2. Other algorithms
 use their own device settings.
 
-!!! note "Release candidate"
-    Version `1.4.0rc6` includes optional RealMLP, TabM mini, Kumo and TabICLv2
-    support, plus [feature discovery](features/feature_discovery.md) in the base
-    package. Select the exact release candidate version in the commands below. The stable
-    `1.3.2` package does not include these integrations.
-
 ## Create an environment
 
-Use Python 3.11 or 3.12 for the RealMLP setup covered by our CI. Create a fresh
-virtual environment for your chosen CPU or GPU build.
+Use Python 3.11–3.14 with compatible wheels for your chosen dependencies.
+Create a fresh virtual environment for your chosen CPU or GPU build.
 
 === "Linux / macOS"
 
@@ -117,10 +88,10 @@ virtual environment for your chosen CPU or GPU build.
 python -m pip install mljar-supervised
 ```
 
-To test the release candidate:
+To install this exact release:
 
 ```bash
-python -m pip install "mljar-supervised==1.4.0rc6"
+python -m pip install "mljar-supervised==1.4.0"
 ```
 
 The existing sklearn `Neural Network` does not require PyTorch or pytabkit.
@@ -141,7 +112,7 @@ On the platforms using `xgboost-cpu`, migrate an existing MLJAR environment with
 
 ```bash
 python -m pip uninstall -y xgboost xgboost-cpu xgboost-cu12
-python -m pip install --upgrade "mljar-supervised==1.4.0rc6"
+python -m pip install --upgrade "mljar-supervised==1.4.0"
 python -m pip check
 ```
 
@@ -152,7 +123,7 @@ an isolated environment automatically and checks CPU multiclass evaluation.
 
 ## Kumo and TabICLv2 on CPU or NVIDIA GPU
 
-Use Python **3.11+**. In RC6, `[tfm]`, `[kumo]`,
+Use Python **3.11+**. In 1.4.0, `[tfm]`, `[kumo]`,
 `[tabiclv2]`, and `[all]` install the tested PyPI backend
 `structured-data-models==0.2.1` automatically.
 
@@ -176,13 +147,13 @@ Install your PyTorch build first:
     [PyTorch installation selector](https://pytorch.org/get-started/locally/).
     Keep PyTorch within `>=2.7,<3`.
 
-Then install the release candidate:
+Then install MLJAR with TFM support:
 
 ```bash
-python -m pip install "mljar-supervised[tfm]==1.4.0rc6"
+python -m pip install "mljar-supervised[tfm]==1.4.0"
 ```
 
-No separate SDM install or Git dependency is needed for RC6.
+No separate SDM install or Git dependency is needed for 1.4.0.
 
 !!! note "Published alpha 1.4.0a1"
     To reproduce the published alpha in a separate environment, use its original
@@ -193,7 +164,7 @@ No separate SDM install or Git dependency is needed for RC6.
     python -m pip install "git+https://github.com/NVIDIA/structured-data-models.git@b97cb914e2bdcf0d165fc2c83b5fdf795aad6a69"
     ```
 
-| Extra (1.4.0rc6) | Dependencies it adds |
+| Extra (1.4.0) | Dependencies it adds |
 |---|---|
 | `[kumo]`, `[tabiclv2]`, `[tfm]` | SDM 0.2.1, PyTorch, Hugging Face Hub, psutil |
 | `[all]` | Those dependencies plus pytabkit for RealMLP/TabM; feature discovery is already in base |
@@ -261,12 +232,12 @@ CUDA device, not multi-GPU training.
 
 ## Install the RealMLP extra
 
-After installing your chosen PyTorch build, install the release candidate:
+After installing your chosen PyTorch build, install the RealMLP extra:
 
 ```bash
-python -m pip install "mljar-supervised[realmlp]==1.4.0rc6"
+python -m pip install "mljar-supervised[realmlp]==1.4.0"
 # Or all optional model dependencies:
-python -m pip install "mljar-supervised[all]==1.4.0rc6"
+python -m pip install "mljar-supervised[all]==1.4.0"
 ```
 
 `[realmlp]` and `[tabm]` share pytabkit/PyTorch dependencies. `[all]` also adds

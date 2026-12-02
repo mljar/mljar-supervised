@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <a href="release.md"><img src="https://img.shields.io/badge/Development-1.4.0rc21-0099cc" alt="Development candidate: 1.4.0rc21" /></a>
+  <a href="release.md"><img src="https://img.shields.io/badge/Release-1.4.0-0099cc" alt="Release: 1.4.0" /></a>
   <a href="https://supervised.mljar.com/install/"><img src="https://img.shields.io/badge/Python-3.11%2B-004666" alt="Package requires Python 3.11 or newer; see tested environments" /></a>
   <a href="https://github.com/mljar/mljar-supervised/actions/workflows/run-tests.yml"><img src="https://github.com/mljar/mljar-supervised/actions/workflows/run-tests.yml/badge.svg" alt="Tests: latest workflow status" /></a>
 </p>
@@ -35,10 +35,9 @@ interface and see their validation results in one leaderboard.
 | New neural architectures | RealMLP, TabM mini | Add the optional `[realmlp]` or `[tabm]` package extras |
 | Tabular foundation models (TFMs) | Kumo, TabICLv2 | Add `[tfm]`; pretrained models download on first use |
 
-This README describes the **RC21 development candidate for 1.4.0**, available
-from source. RC21 and stable 1.4.0 are not yet published on PyPI. Use the source
-installation below, or see the [installation guide](https://supervised.mljar.com/install/)
-for published packages and CPU/GPU setup. Optional models run in **Compete** mode and depend on your
+This README describes **MLJAR AutoML 1.4.0**. See the
+[installation guide](https://supervised.mljar.com/install/)
+for CPU/GPU setup. Optional models run in **Compete** mode and depend on your
 hardware and available memory.
 
 [See the model comparison example](#compare-classic-neural-and-foundation-models) ·
@@ -46,13 +45,10 @@ hardware and available memory.
 
 ## Quickstart
 
-In an activated Python virtual environment, install the reviewed RC21 source:
+In an activated Python virtual environment, install version 1.4.0:
 
 ```bash
-git clone https://github.com/mljar/mljar-supervised.git
-cd mljar-supervised
-git checkout d2aab47739d2621b27a874ab498c2974aa14fa79
-python -m pip install .
+python -m pip install "mljar-supervised==1.4.0"
 ```
 
 The compatibility matrix tests Python 3.11, 3.12, 3.13, and 3.14.
@@ -323,8 +319,7 @@ automl.app(title="Iris species prediction")
 The base package generates the files. Install the optional runtime to run them:
 
 ```bash
-# From the checked-out RC21 source directory:
-python -m pip install '.[apps]'
+python -m pip install 'mljar-supervised[apps]==1.4.0'
 ```
 
 ```python
@@ -460,20 +455,17 @@ historical split are not promises about another dataset or machine.
 
 ## Installation
 
-The source commands below describe RC21; they do not imply that RC21 or stable
-1.4.0 is published. Follow the [Quickstart](#quickstart) checkout first. An
-unpinned `pip install mljar-supervised` installs the published stable release,
-which may have different defaults. Recorded tutorial results retain their
-original 1.4.0b1 version and environment details.
+Install the base package or add the extras needed for your workflow. Recorded
+tutorial results retain their original 1.4.0b1 version and environment details.
 
-| Install from the RC21 checkout | Additional capabilities |
+| Install 1.4.0 | Additional capabilities |
 | --- | --- |
-| `python -m pip install .` | Standard algorithms, reports, and feature discovery |
-| `python -m pip install '.[realmlp]'` or `'.[tabm]'` | Shared RealMLP/TabM backend dependencies |
-| `python -m pip install '.[tfm]'` | Kumo/TabICLv2 backend; weights download on first use |
-| `python -m pip install '.[apps]'` | Runtime for generated prediction apps |
-| `python -m pip install '.[all]'` | All optional model backends |
-| `python -m pip install '.[all,apps]'` | Optional model backends and app runtime |
+| `python -m pip install 'mljar-supervised==1.4.0'` | Standard algorithms, reports, and feature discovery |
+| `python -m pip install 'mljar-supervised[realmlp]==1.4.0'` or `'mljar-supervised[tabm]==1.4.0'` | Shared RealMLP/TabM backend dependencies |
+| `python -m pip install 'mljar-supervised[tfm]==1.4.0'` | Kumo/TabICLv2 backend; weights download on first use |
+| `python -m pip install 'mljar-supervised[apps]==1.4.0'` | Runtime for generated prediction apps |
+| `python -m pip install 'mljar-supervised[all]==1.4.0'` | All optional model backends |
+| `python -m pip install 'mljar-supervised[all,apps]==1.4.0'` | Optional model backends and app runtime |
 
 The package requires Python 3.11+. Local Linux CPU checks passed on 3.13 and
 3.14; that does not establish support for every platform, CUDA build, or

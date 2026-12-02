@@ -167,10 +167,10 @@ that reflect your data's groups and timing.
 
 ## Installation
 
-In a Python 3.11+ environment, install the release candidate:
+In a Python 3.11+ environment, install MLJAR AutoML 1.4.0:
 
 ```bash
-python -m pip install 'mljar-supervised==1.4.0rc6'
+python -m pip install 'mljar-supervised==1.4.0'
 ```
 
 The beginner workflows were tested on Python 3.11 and 3.12. See the

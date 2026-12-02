@@ -1,4 +1,4 @@
-__version__ = "1.4.0rc21"
+__version__ = "1.4.0"
 
 import numpy as np
 
