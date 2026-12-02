@@ -9,6 +9,7 @@ from tabulate import tabulate
 
 from supervised.fairness.certificate import build_certificate_info
 from supervised.utils.importance import load_model_importance
+from supervised.utils.metric import Metric
 
 AUTOMATION_DISCLOSURE_TEXT = (
     "Models in this report were generated and selected automatically by MLJAR "
@@ -41,6 +42,12 @@ def _to_float_or_none(value):
         return float(value)
     except Exception:
         return None
+
+
+def get_report_loss(model):
+    """Use outer-fold scores for nested reports, preserving the tuning loss."""
+    nested = getattr(model, "params", {}).get("nested_validation", {})
+    return nested.get("outer_mean_loss", model.get_final_loss())
 
 
 def _to_bool(value):
@@ -268,7 +275,7 @@ def _model_to_dict(automl, model):
         "name": model_name,
         "model_type": model.get_type(),
         "metric_type": automl._eval_metric,
-        "metric_value": _to_float_or_none(model.get_final_loss()),
+        "metric_value": _to_float_or_none(get_report_loss(model)),
         "train_time": _to_float_or_none(model.get_train_time()),
         "is_valid": _to_bool(model.is_valid()),
         "is_stacked": _to_bool(getattr(model, "_is_stacked", False)),
@@ -279,6 +286,8 @@ def _model_to_dict(automl, model):
             "readme_html": os.path.join(model_dir, "README.html"),
         },
     }
+    if model_dict["metric_value"] is not None and Metric.optimize_negative(automl._eval_metric):
+        model_dict["metric_value"] *= -1
     model_dict["hyperparameters"] = _extract_hyperparameters(model)
     model_dict["metrics"] = _extract_additional_metrics(model)
     model_dict["feature_importance"] = _compute_feature_importance_summary(model_dir)
@@ -315,7 +324,7 @@ def _model_to_dict(automl, model):
 
 
 def build_structured_report(automl):
-    leaderboard_df = automl.get_leaderboard(original_metric_values=True)
+    leaderboard_df = automl.get_leaderboard(original_metric_values=True, for_report=True)
     leaderboard = leaderboard_df.to_dict(orient="records")
 
     best_model = None
@@ -629,7 +638,8 @@ def to_markdown(payload, model_name=None):
     else:
         lines.append(f"# MLJAR AutoML report for {selected_model.get('name')}")
     lines.append("")
-    _append_automation_disclosure(lines)
+    if selected_model is not None:
+        _append_automation_disclosure(lines)
 
     compatibility = payload.get("native_compatibility") or {}
     if compatibility.get("skipped_algorithms"):
@@ -663,6 +673,7 @@ def to_markdown(payload, model_name=None):
         else:
             lines.append("_No models found._")
         lines.append("")
+        _append_automation_disclosure(lines)
 
         global_fi = payload.get("global_feature_importance") or {}
         if global_fi.get("available"):

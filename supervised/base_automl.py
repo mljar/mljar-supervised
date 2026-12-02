@@ -62,9 +62,11 @@ from supervised.utils.report_structured import (
     AUTOMATION_DISCLOSURE_TEXT,
     build_compact_view,
     build_structured_report,
+    get_report_loss,
     save_structured_report,
     to_markdown,
 )
+from supervised.utils.report_html import REPORT_STYLE, REPORT_BRAND_LOGO, style_report_content
 from supervised.utils.utils import Store, dump_data, load_data
 from supervised.utils import native_compatibility
 from supervised.utils.artifact_paths import resolve_artifact_path
@@ -285,7 +287,7 @@ class BaseAutoML(BaseEstimator, ABC):
             raise AutoMLException(f"Cannot load AutoML directory. {str(e)}")
 
     def get_leaderboard(
-        self, filter_random_feature=False, original_metric_values=False
+        self, filter_random_feature=False, original_metric_values=False, for_report=False
     ):
         ldb = {
             "name": [],
@@ -298,7 +300,7 @@ class BaseAutoML(BaseEstimator, ABC):
         if any(getattr(m, "params", {}).get("shared_boosting") for m in self._models):
             ldb["mean_fold_metric_value"] = []
             ldb["selected_boosting_rounds"] = []
-        if any(getattr(m, 'params', {}).get('nested_validation') for m in self._models):
+        if not for_report and any(getattr(m, 'params', {}).get('nested_validation') for m in self._models):
             ldb['validation_score_source'] = []
             ldb['outer_metric_value'] = []
         if self._max_single_prediction_time is not None:
@@ -320,7 +322,7 @@ class BaseAutoML(BaseEstimator, ABC):
             ldb["model_type"] += [m.get_type()]
             ldb["is_stacked"] += [bool(m._is_stacked)]
             ldb["metric_type"] += [self._eval_metric]
-            ldb["metric_value"] += [m.get_final_loss()]
+            ldb["metric_value"] += [get_report_loss(m) if for_report else m.get_final_loss()]
             ldb["train_time"] += [np.round(m.get_train_time(), 2)]
             if 'validation_score_source' in ldb:
                 nested = getattr(m, 'params', {}).get('nested_validation')
@@ -1964,8 +1966,15 @@ class BaseAutoML(BaseEstimator, ABC):
             if os.path.exists(html_path):
                 os.remove(html_path)
 
+        self._save_report(blueprint_models)
+
+    def _save_report(self, blueprint_models=None):
+        """Refresh report artifacts without changing fitted models or selection."""
         if self._models:
-            ldb = self.get_leaderboard(original_metric_values=True)
+            html_path = os.path.join(self._results_path, "README.html")
+            if os.path.exists(html_path):
+                os.remove(html_path)
+            ldb = self.get_leaderboard(original_metric_values=True, for_report=True)
             ldb.to_csv(os.path.join(self._results_path, "leaderboard.csv"), index=False)
 
             # save report
@@ -1977,7 +1986,6 @@ class BaseAutoML(BaseEstimator, ABC):
 
             with open(os.path.join(self._results_path, "README.md"), "w") as fout:
                 fout.write(f"# AutoML Leaderboard\n\n")
-                fout.write(f"> {AUTOMATION_DISCLOSURE_TEXT}\n\n")
                 if os.path.exists(os.path.join(self._results_path, 'shared_nested_features', 'golden.json')) or os.path.exists(os.path.join(self._results_path, 'shared_nested_features', 'selection.json')):
                     fout.write("Shared feature experiment: Golden Features/selection are learned from the first "
                                "sampled inner split and reused across outer folds. Validation scores are affected "
@@ -1990,21 +1998,8 @@ class BaseAutoML(BaseEstimator, ABC):
                         f"({reason}). Training used the remaining algorithms.\n\n"
                     )
                 fout.write(tabulate(ldb.values, ldb.columns, tablefmt="pipe"))
+                fout.write(f"\n\n> {AUTOMATION_DISCLOSURE_TEXT}\n\n")
                 policy = self._algorithm_early_stopping
-                if self._candidate_skip_records():
-                    fout.write(
-                        "\n\n## Candidate validation\n\n"
-                        f"Skipped {len(self._candidate_skip_records())} configurations "
-                        "that could not produce a usable fit on a training fold. "
-                        "[Reasons and parameters](candidate_skips.json).\n"
-                    )
-                if self._budget_skip_records():
-                    fout.write(
-                        "\n\n## Time budgets\n\n"
-                        f"Stopped or skipped {len(self._budget_skip_records())} candidates "
-                        "within time budgets. These are not training errors. "
-                        "[Reasons and timings](budget_skips.json).\n"
-                    )
                 if policy is not None and policy.enabled and policy.paused:
                     fout.write(
                         "\n\n## Algorithm early stopping\n\n"
@@ -2057,6 +2052,21 @@ class BaseAutoML(BaseEstimator, ABC):
 
                 if self._fit_level == "finished":
                     AutoMLPlots.add(self._results_path, self._models, fout)
+
+                if self._candidate_skip_records():
+                    fout.write(
+                        "\n\n## Candidate validation\n\n"
+                        f"Skipped {len(self._candidate_skip_records())} configurations "
+                        "that could not produce a usable fit on a training fold. "
+                        "[Reasons and parameters](candidate_skips.json).\n"
+                    )
+                if self._budget_skip_records():
+                    fout.write(
+                        "\n\n## Time budgets\n\n"
+                        f"Stopped or skipped {len(self._budget_skip_records())} candidates "
+                        "within time budgets. These are not training errors. "
+                        "[Reasons and timings](budget_skips.json).\n"
+                    )
 
     def get_ensemble_models(self, ensemble_name="Ensemble"):
         try:
@@ -3093,77 +3103,13 @@ class BaseAutoML(BaseEstimator, ABC):
 
         self._ml_task = json_data.get("ml_task")
 
-    _report_html_version = 2
+    _report_html_version = 13
 
-    report_style = f"""
-.mljar-automl-report .styled-table {{
-    border-collapse: collapse;
-    font-size: 0.9em;
-    font-family: Courier New;
-}}
-
-.mljar-automl-report .styled-table td, .mljar-automl-report .styled-table th {{
-    border: 1px solid #ddd;
-    padding: 8px;
-}}
-
-.mljar-automl-report .styled-table tr:nth-child(even){{background-color: #f2f2f2;}}
-
-.mljar-automl-report .styled-table tr:hover {{background-color: #e0ecf5;}}
-
-.mljar-automl-report .styled-table thead {{
-    padding-top: 6px;
-    padding-bottom: 6px;
-    text-align: left;
-    background-color: #0099cc;
-    color: white;
-}}
-
-.mljar-automl-report {{
-    font-family: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-    background-color: rgba(236, 243, 249, 0.15);
-}}
-
-.mljar-automl-report h1 {{
-    color: #004666;
-    border-bottom: 1px solid rgba(0,70,102,0.3)
-}}
-.mljar-automl-report h2 {{
-    color: #004666;
-    padding-bottom: 5px;
-    margin-bottom: 0px;
-}}
-
-.mljar-automl-report ul {{
-    margin-top: 0px;
-}}
-
-.mljar-automl-report p {{
-    margin-top: 5px;
-}}
-
-.mljar-automl-report h3 {{
-    color: #004666;
-    padding-bottom: 5px;
-    margin-bottom: 0px;
-}}
-.mljar-automl-report a {{
-    font-weight: bold;
-    color: #004666;
-}}
-
-.mljar-automl-report a:hover {{
-    color: #0099CC;
-}}
-
-.mljar-automl-report a[href], .mljar-automl-report a[onclick] {{
-    cursor: pointer;
-}}
-
-"""
+    report_style = REPORT_STYLE
 
     def _md_to_html(self, md_fname, page_type, dir_path, me=None):
         import base64
+        import re
 
         import markdown
 
@@ -3173,13 +3119,14 @@ class BaseAutoML(BaseEstimator, ABC):
         with open(md_fname) as fin:
             content = fin.read()
 
+        # Older reports can omit the blank line between a table and a chart heading.
+        content = re.sub(r"(?m)^(\|[^\n]*\|)\r?\n(?=#{1,6}\s)", r"\1\n\n", content)
         content = content.replace("README.md", "README.html")
         content_html = markdown.markdown(
             content, extensions=["markdown.extensions.tables"]
         )
-        content_html = content_html.replace("<img ", '<img style="width:750px" ')
+        content_html = content_html.replace("<img ", '<img class="mljar-figure" ')
         content_html = content_html.replace("<table>", '<table class="styled-table">')
-        content_html = content_html.replace("<tr>", '<tr style="text-align: right;">')
 
         # replace png figures to base64
         for f in os.listdir(dir_path):
@@ -3202,7 +3149,7 @@ class BaseAutoML(BaseEstimator, ABC):
                 new_content = []
                 for i in arr:
                     if f in i:
-                        new_content += [f"<p>{svg_plot}</p>"]
+                        new_content += [f'<div class="mljar-svg">{svg_plot}</div>']
                     else:
                         new_content += [i]
                 content_html = "\n".join(new_content)
@@ -3223,6 +3170,14 @@ class BaseAutoML(BaseEstimator, ABC):
             # Blueprint member links navigate between inline model reports.
             from urllib.parse import quote
 
+            # Inline model sections still link to files in their model directory.
+            for filename in os.listdir(dir_path):
+                if filename != "README.md" and os.path.isfile(os.path.join(dir_path, filename)):
+                    content_html = content_html.replace(
+                        f'href="{filename}"',
+                        f'href="{quote(me, safe="")}/{quote(filename, safe="")}"',
+                    )
+
             for model_name in self._model_subpaths:
                 old = f'href="../{quote(model_name, safe="")}/README.md"'
                 new = (
@@ -3231,11 +3186,17 @@ class BaseAutoML(BaseEstimator, ABC):
                 )
                 content_html = content_html.replace(old, new)
 
+        content_html = style_report_content(
+            content_html, main=page_type == f"automl-report-main-{self._id}"
+        )
         beginning = ""
 
         if page_type == f"automl-report-main-{self._id}":
-            beginning += """<img src="https://raw.githubusercontent.com/mljar/visual-identity/main/media/mljar_AutomatedML.png" style="height:128px; margin-left: auto;
-margin-right: auto;display: block;"/>\n\n"""
+            beginning += (
+                '<div class="mljar-report-brand">'
+                f'<img src="{REPORT_BRAND_LOGO}" alt="" width="28" height="28">'
+                '<span><b>MLJAR AutoML</b></span></div>\n'
+            )
             if os.path.exists(os.path.join(self._results_path, "optuna/README.md")):
                 beginning += f"<h2><a onclick=\"toggleShow('optuna-{self._id}');toggleShow('automl-report-main-{self._id}')\" >&#187; Optuna Params Tuning Report</a></h2>"
 
@@ -3302,7 +3263,9 @@ margin-right: auto;display: block;"/>\n\n"""
 <!DOCTYPE html>
 <html>
 <head>
+    <meta charset="utf-8">
     {report_version}
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <style>
     {self.report_style}
     </style>

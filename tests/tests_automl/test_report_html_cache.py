@@ -4,6 +4,7 @@ import pytest
 from IPython.display import HTML, IFrame
 
 from supervised import AutoML
+from supervised.utils.additional_metrics import AdditionalMetrics
 
 
 class ReportParser(HTMLParser):
@@ -33,8 +34,9 @@ def saved_report(tmp_path, monkeypatch):
     for name in ["1_Baseline", "optuna"]:
         (tmp_path / name).mkdir()
         (tmp_path / name / "README.md").write_text(
-            f"# {name}\n\n[Back](../README.md)\n"
+            f"# {name}\n\n[Back](../README.md)\n\n[Audit](nested-validation.json)\n"
         )
+        (tmp_path / name / "nested-validation.json").write_text("{}")
     monkeypatch.delenv("KAGGLE_KERNEL_RUN_TYPE", raising=False)
     return AutoML(results_path=str(tmp_path)), tmp_path / "README.html"
 
@@ -54,6 +56,7 @@ def test_report_navigation_and_wrapper(saved_report):
             assert targets
             assert all(target.split("'")[0] in parser.ids for target in targets)
     assert any(link.get("href") == "https://mljar.com/" for link in parser.links)
+    assert any(link.get("href") == "1_Baseline/nested-validation.json" for link in parser.links)
 
 
 @pytest.mark.parametrize("cached_version", [None, 1])
@@ -92,3 +95,33 @@ def test_kaggle_uses_upgraded_cached_report(saved_report, monkeypatch):
     assert report.width == 700
     assert report.height == 800
     assert "Old cache" not in path.read_text()
+
+
+def test_missing_learning_curves_are_not_linked(tmp_path):
+    import io
+
+    report = io.StringIO()
+    AdditionalMetrics.add_learning_curves(report, tmp_path)
+    assert report.getvalue() == ""
+    (tmp_path / "learning_curves.png").write_bytes(b"chart")
+    AdditionalMetrics.add_learning_curves(report, tmp_path)
+    assert "![Learning curves](learning_curves.png)" in report.getvalue()
+
+
+def test_legacy_confusion_matrix_heading_is_not_a_table_row(saved_report):
+    model, path = saved_report
+    markdown = path.parent / "1_Baseline" / "README.md"
+    markdown.write_text(
+        "## Confusion matrix (at threshold=0.5)\n\n"
+        "| | Predicted as 0 | Predicted as 1 |\n"
+        "|---|---:|---:|\n"
+        "| Labeled as 0 | 161 | 9 |\n"
+        "| Labeled as 1 | 25 | 260 |\n"
+        "## Confusion Matrix\n\nChart\n"
+    )
+    before = markdown.read_bytes()
+    html = model.report().data
+    assert '<h2>Confusion Matrix</h2>' in html
+    assert '## Confusion Matrix' not in html
+    assert html.count('<tr>') == 3
+    assert markdown.read_bytes() == before

@@ -9,6 +9,7 @@ import pytest
 
 from supervised import AutoML
 from supervised.utils.leaderboard_plots import LeaderboardPlots, markers
+from supervised.utils.report_structured import _model_to_dict
 
 
 def plot_snapshots(ldb, tmp_path, monkeypatch, fairness_threshold=None):
@@ -116,3 +117,51 @@ def test_leaderboard_exports_stacking_metadata_without_changing_types():
     assert ldb.model_type.tolist() == ["CatBoost", "CatBoost", "Ensemble"]
     assert ldb.is_stacked.tolist() == [False, True, True]
     assert ldb.metric_value.tolist() == [0.3, 0.3, 0.3]
+
+
+@pytest.mark.parametrize("metric,inner,outer,ensemble", [
+    ("auc", -0.91, -0.84, -0.86),
+    ("rmse", 2.0, 3.0, 2.8),
+    ("logloss", 0.2, 0.3, 0.28),
+])
+def test_nested_reports_use_outer_scores_without_changing_tuning(
+    tmp_path, monkeypatch, metric, inner, outer, ensemble
+):
+    automl = AutoML(results_path=str(tmp_path))
+    automl._results_path = str(tmp_path)
+    automl._eval_metric = metric
+    automl._models = []
+    for name, kind, loss, params in [
+        ("1_LightGBM", "LightGBM", inner,
+         {"nested_validation": {"outer_mean_loss": outer, "score_source": "sampled_inner_mean"}}),
+        ("Ensemble", "Ensemble", ensemble, {}),
+    ]:
+        automl._models.append(SimpleNamespace(
+            params=params, _is_stacked=False,
+            get_name=lambda name=name: name,
+            get_type=lambda kind=kind: kind,
+            get_final_loss=lambda loss=loss: loss,
+            get_train_time=lambda: 1.0,
+            is_valid=lambda: True,
+            involved_model_names=lambda name=name: [name],
+        ))
+    automl._best_model = automl._models[-1]
+    sign = -1 if metric == "auc" else 1
+    before = automl.get_leaderboard()
+    reported = automl.get_leaderboard(original_metric_values=True, for_report=True)
+    assert reported.metric_value.tolist() == [sign * outer, sign * ensemble]
+    assert "validation_score_source" not in reported
+    assert "outer_metric_value" not in reported
+    for model, value in zip(automl._models, reported.metric_value):
+        assert _model_to_dict(automl, model)["metric_value"] == value
+
+    plotted = []
+    monkeypatch.setattr(LeaderboardPlots, "compute", lambda ldb, *args: plotted.append(ldb.copy()))
+    automl._save_report()
+    assert plotted[0].metric_value.tolist() == reported.metric_value.tolist()
+    exported = pd.read_csv(tmp_path / "leaderboard.csv")
+    assert exported.metric_value.tolist() == reported.metric_value.tolist()
+    markdown = (tmp_path / "README.md").read_text()
+    assert "validation_score_source" not in markdown
+    assert "outer_metric_value" not in markdown
+    pd.testing.assert_frame_equal(automl.get_leaderboard(), before)

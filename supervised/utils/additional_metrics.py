@@ -451,7 +451,11 @@ class AdditionalMetrics:
             )
 
     @staticmethod
-    def add_learning_curves(fout):
+    def add_learning_curves(fout, model_path=None):
+        if model_path is not None and not os.path.exists(
+            os.path.join(model_path, LearningCurves.output_file_name)
+        ):
+            return
         fout.write("\n\n## Learning curves\n")
         fout.write(f"![Learning curves]({LearningCurves.output_file_name})")
 
@@ -499,7 +503,7 @@ class AdditionalMetrics:
                     is_multi=False,
                 )
 
-            AdditionalMetrics.add_learning_curves(fout)
+            AdditionalMetrics.add_learning_curves(fout, model_path)
             AdditionalMetrics.add_tree_viz(fout, model_path, fold_cnt, repeat_cnt)
             AdditionalMetrics.add_linear_coefs(fout, model_path, fold_cnt, repeat_cnt)
             AdditionalMetrics.add_permutation_importance(
@@ -551,7 +555,7 @@ class AdditionalMetrics:
                     is_multi=True,
                 )
 
-            AdditionalMetrics.add_learning_curves(fout)
+            AdditionalMetrics.add_learning_curves(fout, model_path)
             AdditionalMetrics.add_tree_viz(fout, model_path, fold_cnt, repeat_cnt)
             AdditionalMetrics.add_linear_coefs(fout, model_path, fold_cnt, repeat_cnt)
             AdditionalMetrics.add_permutation_importance(
@@ -602,7 +606,7 @@ class AdditionalMetrics:
                     is_fair,
                 )
 
-            AdditionalMetrics.add_learning_curves(fout)
+            AdditionalMetrics.add_learning_curves(fout, model_path)
             AdditionalMetrics.add_tree_viz(fout, model_path, fold_cnt, repeat_cnt)
             AdditionalMetrics.add_linear_coefs(fout, model_path, fold_cnt, repeat_cnt)
             AdditionalMetrics.add_permutation_importance(

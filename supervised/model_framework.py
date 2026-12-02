@@ -936,9 +936,7 @@ class ModelFramework:
         if self.params.get("nested_validation"):
             nested = self.params['nested_validation']
             sign = -1 if Metric.optimize_negative(metric_name) else 1
-            desc += (f"\nMean inner-CV {metric_name}: **{sign * self.get_final_loss():.6f}**.\n"
-                     f"\nMean outer-fold {metric_name}: **{sign * nested['outer_mean_loss']:.6f}** "
-                     "(ensemble selection only).\n"
+            desc += (f"\nMean outer-fold {metric_name}: **{sign * nested['outer_mean_loss']:.6f}**.\n"
                      "\nInner CV ranks candidates; untouched outer predictions determine ensemble weights. "
                      "Learning curves are retained under each outer fold's inner model.\n"
                      "\n[Split and refit audit](nested-validation.json).\n")

@@ -222,7 +222,7 @@ class AdditionalPlots:
                 fig = plot.get("figure")
                 title = plot.get("title", "")
                 fig.savefig(os.path.join(model_path, fname))
-                fout.write(f"\n## {title}\n\n")
+                fout.write(f"\n\n## {title}\n\n")
                 fout.write(f"![{title}]({fname})\n\n")
         except Exception as e:
             print(str(e))
