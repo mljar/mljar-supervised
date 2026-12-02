@@ -1,0 +1,34 @@
+{
+  "dataset": "California Housing (5,000-row subset)",
+  "version": "1.4.0",
+  "python": "3.14.4",
+  "commit": "7aa6ecc9236e4cadea74526ff710bb54ddc125a3",
+  "train_rows": 4000,
+  "test_rows": 1000,
+  "features": 8,
+  "cpu_threads": 2,
+  "training_budget_seconds": 120,
+  "test_rmse": 50962.63857491509,
+  "test_mae": 34270.28886994372,
+  "test_r2": 0.8023260844256466,
+  "validation_rmse": 53718.243341534224,
+  "best_model": "4_Default_LightGBM",
+  "reload_verified": true,
+  "script_sha256": "cb647bcd85025fdba05c4e07d01adc22bcce45e870e6fd51804e9e5e898117dc",
+  "training_seconds": 15.8,
+  "target_units": "US dollars",
+  "validation_strategy": {
+    "validation_type": "split",
+    "train_ratio": 0.75,
+    "random_seed": 1234
+  },
+  "split_seed": 42,
+  "dependencies": {
+    "mljar-supervised": "1.4.0",
+    "scikit-learn": "1.9.1",
+    "lightgbm": "4.7.0",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2"
+  },
+  "platform": "Linux"
+}

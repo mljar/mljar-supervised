@@ -8,6 +8,7 @@ on:
     paths:
       - README.md
       - examples/scripts/quickstart.py
+      - examples/scripts/getting_started_housing.py
       - examples/readme/**
       - docs/**
       - examples/scripts/concrete_strength.py
@@ -24,6 +25,7 @@ on:
     paths:
       - README.md
       - examples/scripts/quickstart.py
+      - examples/scripts/getting_started_housing.py
       - examples/readme/**
       - docs/**
       - examples/scripts/concrete_strength.py
@@ -68,6 +70,7 @@ jobs:
           python examples/notebooks/generate_concrete_strength.py --check
           python examples/notebooks/generate_customer_churn.py --check
           python examples/docs/generate_custom_validation.py --check
+          python examples/docs/generate_getting_started.py --check
 
       - name: Build docs
         run: mkdocs build --strict -f docs/mkdocs.yml

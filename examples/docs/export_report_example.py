@@ -36,9 +36,16 @@ def main():
     parser.add_argument("run", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--model", required=True)
+    parser.add_argument("--results-dir", default="AutoML")
+    parser.add_argument("--leaderboard-height", type=int, default=760)
+    parser.add_argument("--model-height", type=int, default=1030)
+    parser.add_argument(
+        "--description",
+        default="Saved RC21 run displayed with the report design shipped in 1.4.0; no retraining.",
+    )
     parser.add_argument("--chrome", default="google-chrome")
     args = parser.parse_args()
-    source = (args.run / "AutoML").resolve()
+    source = (args.run / args.results_dir).resolve()
     report = source / "README.html"
     html = report.read_text()
     model_label = f'aria-label="Open report for {args.model}"'
@@ -64,8 +71,8 @@ def main():
     with tempfile.TemporaryDirectory(prefix="mljar-docs-report-") as temporary:
         temporary = Path(temporary)
         for name, height, markup in [
-            ("leaderboard", 760, html),
-            ("model", 1030, html.replace("</body>", click + "</body>")),
+            ("leaderboard", args.leaderboard_height, html),
+            ("model", args.model_height, html.replace("</body>", click + "</body>")),
         ]:
             page = temporary / f"{name}.html"
             page.write_text(markup)
@@ -85,7 +92,7 @@ def main():
         "features", "cpu_threads", "training_budget_seconds",
     ]}
     evidence.update({
-        "description": "Saved RC21 run displayed with the report design shipped in 1.4.0; no retraining.",
+        "description": args.description,
         "model": args.model,
         "capture_browser": subprocess.check_output([args.chrome, "--version"], text=True).strip(),
         "report_sha256": hashlib.sha256(report.read_bytes()).hexdigest(),

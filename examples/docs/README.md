@@ -6,6 +6,7 @@ that code into docs downloads and fenced examples; they do not train models.
 ```bash
 python examples/docs/generate_custom_validation.py
 python examples/docs/generate_custom_validation.py --check
+python examples/docs/generate_getting_started.py --check
 ```
 
 Edit the grouped/time script for code changes and
@@ -17,6 +18,25 @@ logs, exact source copies, full models, reports, and split indices under
 do not present their scores as real-domain benchmarks.
 
 ## Report screenshots
+
+Getting started uses `examples/scripts/getting_started_housing.py`. Run it in
+a fresh directory with the published 1.4.0 package. Preserve the script, logs,
+complete models and evaluation evidence under `performance-results/`. The
+recorded 2026-12-02 run is `docs-housing-140-20261202`.
+
+`generate_getting_started.py` synchronizes the homepage code block, downloadable
+script and displayed results from `assets/getting-started/run-summary.json`.
+It does not train models or update the recorded results. After a new measured
+run, update that evidence and export the actual report:
+
+```bash
+python examples/docs/export_report_example.py \
+  performance-results/docs-housing-140-20261202 \
+  docs/docs/assets/getting-started --results-dir AutoML_Housing \
+  --model 4_Default_LightGBM --leaderboard-height 600 --model-height 820 \
+  --description 'California Housing example trained and reported with published MLJAR AutoML 1.4.0.'
+python examples/docs/generate_getting_started.py
+```
 
 The report guide uses a completed public-data example, not fabricated UI or a
 fresh benchmark. Export the saved HTML, its linked audit files, and screenshots:

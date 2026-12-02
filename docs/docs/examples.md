@@ -5,6 +5,10 @@ description: "Learn automated machine learning with Python regression and classi
 
 # Find an example for your data
 
+New to AutoML? [Train your first model with California Housing](index.md).
+The short Getting started example uses 1.4.0 and includes a downloadable script
+and an interactive report.
+
 Start with a question similar to yours. Each beginner tutorial includes the data
 source, a standalone Python script, a notebook, measured results, and real reports.
 Both use standard CPU models and a 120-second training budget. Total runtime
@@ -58,8 +62,9 @@ ten selected inputs.
 
 These workflows passed script and notebook execution on Python 3.11 and 3.12
 with published MLJAR AutoML 1.4.0b1. Their pages link to dataset attribution,
-recorded versions, resource measurements, and reload checks. Studio walkthroughs,
-laptop/8 GB measurements, and unassisted beginner reviews remain open.
+recorded versions, measured results, and reload checks. Their screenshots retain
+the appearance of those earlier runs. For a current 1.4.0 example, use
+[Getting started](index.md).
 
 ## Choose by learning goal
 
@@ -67,15 +72,15 @@ laptop/8 GB measurements, and unassisted beginner reviews remain open.
 | --- | --- |
 | Predict a number, such as a measurement | [Concrete strength](tutorials/concrete-strength.md) |
 | Predict a category and understand probabilities | [Customer churn](tutorials/customer-churn.md) |
-| Understand the leaderboard and individual reports | [Read the reports](tutorials/concrete-strength.md#read-the-reports) |
+| Understand the leaderboard and individual reports | [Read the reports](features/reports.md) |
 | Make predictions after closing Python | [Predict another CSV and reload](tutorials/customer-churn.md#predict-another-csv-and-reload) |
 | Use a conversational notebook | [MLJAR Studio](https://mljar.com/studio/) and a beginner notebook above |
 
 ## Advanced guides
 
 Once you have a first model, change one part of the workflow at a time. These
-links include existing reference guides and tutorials; they are not all newly
-validated 1.4.0b1 example packages. Check each page's dependencies and provenance.
+links include reference guides and tutorials. Check each page's dependencies and
+recorded version before comparing results.
 
 | Task | Guide | What to check |
 | --- | --- | --- |
