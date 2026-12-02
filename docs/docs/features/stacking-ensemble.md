@@ -1,112 +1,105 @@
 ---
-title: "Model Stacking and Ensemble Selection"
-description: "Understand how MLJAR AutoML combines model predictions through ensemble selection and stacking, including validation scores and ensemble weights."
+title: "Ensembles and Stacking"
+description: "Learn how MLJAR AutoML combines models, chooses ensemble weights, and applies the 1% improvement rule."
 ---
-# How does ensemble stacking work?
+# Combine models with an ensemble
 
+An ensemble combines predictions from several trained models. A model that is
+weaker on its own can still help if it makes different mistakes from the others.
+The model with the highest individual score does not necessarily receive the
+largest ensemble weight.
 
-MLJAR AutoML combines predictions from multiple models using ensemble selection
-and stacking. Ensemble selection assigns weights to existing model predictions;
-stacking trains additional models using predictions as inputs. Compare the
-resulting models in the [AutoML leaderboard and reports](reports.md).
+AutoML builds ensembles by default. Open the **Ensemble** row in the
+[report](reports.md) to see its members and weights.
 
+## How models are selected
 
+1. Start with the best eligible model on validation data.
+2. Try adding each eligible model and measure the combined predictions.
+3. Keep the best allowed addition. A model already selected can be picked again
+   to increase its weight.
+4. Repeat for up to **30 rounds**, retaining the best combination found.
 
-### 1. Ensemble
+A model's weight is its selection count divided by the total selections in the
+retained combination. Selecting a model again changes its weight; it does not
+train another copy. There is no per-family candidate cap for new 1.4.0 runs.
+Fairness and prediction-time constraints can limit which models are eligible.
 
-After all Level-0 models are trained step by step *(like simple_algorithms, default_algorithms, not_so_random, golden_features, insert_random_feature, feature_selection, etc.)*, it will start to process the **Ensemble** step.
+## The 1% improvement rule
 
-In this process, the weight values according to the all Level-0 model will be calculated and become Ensemble model. The final selected Level-0 model and their weight values will list in the ensemble.json under ensemble folder (example file showed as following , The “repeat” here means the weight value of each selected model)
+A **new member** must reduce validation error by at least **1%**. This rule applies
+at **every dataset size**, including datasets with 20,000 or more training rows.
+Changing the weights of existing members does not need to meet this threshold.
 
-![ensemble_json](../images/ensemble_json.png)
+| Metric | What counts as a 1% improvement? |
+| --- | --- |
+| RMSE | 100 → 99 or lower |
+| Log loss | 0.200 → 0.198 or lower |
+| AUC | 0.900 → 0.901 or higher: error is `1 − AUC` |
+| R² | 0.800 → 0.802 or higher: error is `1 − R²` |
 
-Ensemble selection runs for up to **30 rounds**, using saved validation or
-out-of-fold predictions. Each round can select any eligible candidate, including
-a previously selected model. Repeated selections increase that model's weight;
-they do not add prediction work. The best validation combination is retained,
-so the final ensemble can use fewer than 30 distinct members. This fixed internal
-limit applies to both ordinary and stacked ensembles and has no public setting.
-It does not cap the upstream models required by stacked members.
+The comparison is against the better of the best saved combination and the best
+available weight adjustment using existing members in that round. Numerical ties
+prefer existing members, then candidate order.
 
+The threshold and round limit are internal settings, not public `AutoML`
+arguments. Saved ensembles retain their original selection policy and weights.
 
-### 2. Stack
+## Which predictions are used?
 
-The **Stack** process flow showed as below:
+Ensemble selection uses **validation predictions**, never test-set predictions.
+For cross-validation, the metric is computed separately on each fold and then
+averaged, giving each fold/repeat equal weight. It does not optimize one metric
+computed after pooling all rows together. Holdout validation uses its single
+validation score.
 
-![stack process flow](../images/stack_process_flow.png)
+With nested CV, candidate tuning uses inner scores, while ensemble selection
+uses predictions on the held-out **outer** folds. The leaderboard and the final
+choice between a standalone model and an ensemble use mean outer-fold scores.
 
-The original input data is used to train several models of Level-0, and the prediction results of the models are added to the original data then generate new input data, which will be used to train the Stacked Model of Level-1 and obtain the final prediction result.
+Automatic Compete validation uses 8 outer folds with 1 sampled inner split out
+of 8 below 20,000 training rows, and ordinary 8-fold CV at 20,000 rows or more.
+Small class counts can reduce the number of folds. See
+[validation settings](modes.md#automatic-validation-in-compete) for fairness
+and explicit-split behavior.
 
-### 3. Ensemble stacking
+## Predictions on new rows
 
-**Ensemble stacking** means to ensemble the above-mentioned Level-0 and Level-1 models with different weight values and predict final results. The final selected Level-0 and Level-1 models and their weight values will list in the ensemble.json file which under the ensemble_stacked folder. (as shown in the figure below, repeat here means the weight value)
+The selected models predict the new rows, and their predictions are combined
+using the saved weights. Nested classic and neural models average their
+outer-refitted learners. Kumo and TabICLv2 use a saved context with all training
+rows for new-data prediction; their validation scores still come from held-out
+rows. Full-data TFM preprocessing is fitted separately. Oversized contexts are
+skipped rather than truncated.
 
-![](../images/ensemble_stack.png)
+Keep the complete saved results directory: an ensemble needs its member models
+and their preprocessing. See [save and load](save-and-load-models.md).
 
-## Selecting stacking inputs
+## How is stacking different?
 
-New stacks use at most **five models per algorithm**, ranked by internal validation
-loss. This is a fixed internal limit with no public setting; it is not a total
-limit across algorithms. Baseline, random-feature probes, existing stacked models
-and ensembles are excluded from these inputs. Excluding ensemble inputs prevents
-their full member lists from adding hidden prediction dependencies. Fairness constraints still
-apply when enabled. All trained models remain in the leaderboard; the final
-ensemble can still select ordinary and stacked models.
+**Ensembling** combines existing predictions. **Stacking** trains additional
+models using other models' predictions as extra inputs, so it requires more
+training and prediction work.
 
-For new classification training, stacking is disabled if any observed class has
-less than 15% of the training rows, even with `stack_models=True`. Exactly 15%
-is eligible if the other constraints allow stacking. Counts exclude missing
-targets and ignore sample weights. Regression and ordinary ensembles are
-unchanged. This heuristic does not guarantee that a model will avoid overfitting.
+Stacking is disabled for automatic nested Compete validation. Where stacking is
+eligible, new stacks use at most five inputs per algorithm, ranked by internal
+validation loss. Baselines, random-feature probes, ensembles and existing stacked
+models are excluded from those inputs. For classification, stacking is disabled
+when any observed class contains less than 15% of the training rows, even with
+`stack_models=True`.
 
-The selected input names and order are saved with the run. Loading an older run
-preserves its original stack, even if it contains more inputs. Reducing an
-existing stack requires training new stacked models.
+Kumo and TabICLv2 predictions can be inputs to other stacked learners, but AutoML
+does not train new TFM models on stacked data. RealMLP and TabM can be stacked
+learners. A final ensemble can combine eligible ordinary and stacked models.
 
-Starting in **1.4.0b4**, Kumo and TabICLv2 predictions remain eligible inputs for
-other stacked learners, and their ordinary models can enter ensembles. AutoML
-does not train new Kumo or TabICLv2 models on stacked data. RealMLP and TabM remain
-eligible stacked learners. Saved older TFM stacks can still be loaded for prediction.
+??? details "Saved weights, timing and older runs"
 
-For new Kumo and TabICLv2 cross-validation runs, validation and ensemble selection
-still use fold-based OOF predictions. Inference uses **one saved context containing
-all training rows**, with separately fitted full-data preprocessing. This also
-supplies TFM prediction columns to stacked models on new inputs. Full-data
-resource admission and preparation run within the training budget; oversized
-contexts are skipped, never truncated. `framework.json` retains the CV learners
-under `validation_models` and records `tfm_full_context`, while its ordinary
-`learners` and `saved` fields describe the single inference learner. Holdout runs
-and previously saved models retain their original prediction behavior.
+    Selection history, weights and the scoring policy are saved in
+    `Ensemble/ensemble.json`. Existing runs retain their recorded policies;
+    loading a report does not reconstruct the ensemble.
 
-With `validation_strategy="auto"`, cross-validation is capped at **five folds**
-when the training data has fewer than **5,000 rows**, or classification has fewer
-than **250 samples in its smallest observed class**. Otherwise Compete and Optuna
-can use ten folds. Perform retains its five-fold default; Explain retains its
-holdout default. Existing time-budget constraints can still reduce validation.
-Counts exclude missing targets, ignore sample weights and are taken before
-oversampling. Explicit validation strategies are preserved. The chosen strategy
-and `auto_cv_policy` are saved in `params.json`.
+    When `max_single_prediction_time` is set, shared prediction dependencies
+    are counted once. Timings are measured on the training machine.
 
-These are fixed heuristics. Five-fold CV enlarges each validation fold but trains
-each learner on 80% rather than 90% of the data; better test performance is not
-guaranteed. Pooled OOF model selection and the existing stacking constraints remain
-unchanged.
-
-When `max_single_prediction_time` is set, ensemble construction counts shared
-prediction dependencies once, including the inputs needed by stacked models.
-Repeated selection of a member changes its weight without adding another
-prediction cost. Timings are measurements on the training machine, not a
-hardware-independent latency guarantee.
-
-## Stacked models in performance plots
-
-The leaderboard includes an `is_stacked` boolean alongside `model_type`.
-Performance plots, performance boxplots, and fairness plots show ordinary and
-stacked variants as separate groups, for example `CatBoost` and
-`CatBoost (stacked)`. This applies to every algorithm and to ensembles, where
-`Ensemble (stacked)` can combine ordinary and stacked models.
-
-Stacked variants keep their algorithm color and use a different marker in
-scatter plots. Boxplots summarize each group separately. Scores, model selection,
-and the underlying `model_type` are unchanged. Older leaderboard tables without
-`is_stacked` retain their original grouping.
+    Reports distinguish ordinary and stacked models in performance plots.
+    Older saved stacks can still be loaded with their original inputs.

@@ -1,0 +1,487 @@
+[
+    {
+        "step": "not_so_random",
+        "name": "24_CatBoost",
+        "reason": "No affordable exploration allowance remains.",
+        "elapsed": 0.0003121839836239815,
+        "allowance": 0.0,
+        "phase": "admission",
+        "reason_code": "exploration_allowance_exhausted"
+    },
+    {
+        "step": "not_so_random",
+        "name": "16_LightGBM",
+        "reason": "No affordable exploration allowance remains.",
+        "elapsed": 0.00025620032101869583,
+        "allowance": 0.0,
+        "phase": "admission",
+        "reason_code": "exploration_allowance_exhausted"
+    },
+    {
+        "step": "not_so_random",
+        "name": "7_Xgboost",
+        "reason": "No affordable exploration allowance remains.",
+        "elapsed": 0.00023984815925359726,
+        "allowance": 0.0,
+        "phase": "admission",
+        "reason_code": "exploration_allowance_exhausted"
+    },
+    {
+        "step": "not_so_random",
+        "name": "34_RandomForest",
+        "reason": "No affordable exploration allowance remains.",
+        "elapsed": 0.00033578649163246155,
+        "allowance": 0.0,
+        "phase": "admission",
+        "reason_code": "exploration_allowance_exhausted"
+    },
+    {
+        "step": "not_so_random",
+        "name": "43_ExtraTrees",
+        "reason": "No affordable exploration allowance remains.",
+        "elapsed": 0.00026098359376192093,
+        "allowance": 0.0,
+        "phase": "admission",
+        "reason_code": "exploration_allowance_exhausted"
+    },
+    {
+        "step": "not_so_random",
+        "name": "25_CatBoost",
+        "reason": "No affordable exploration allowance remains.",
+        "elapsed": 0.00024417694658041,
+        "allowance": 0.0,
+        "phase": "admission",
+        "reason_code": "exploration_allowance_exhausted"
+    },
+    {
+        "step": "not_so_random",
+        "name": "17_LightGBM",
+        "reason": "No affordable exploration allowance remains.",
+        "elapsed": 0.00023062247782945633,
+        "allowance": 0.0,
+        "phase": "admission",
+        "reason_code": "exploration_allowance_exhausted"
+    },
+    {
+        "step": "not_so_random",
+        "name": "8_Xgboost",
+        "reason": "No affordable exploration allowance remains.",
+        "elapsed": 0.00030158553272485733,
+        "allowance": 0.0,
+        "phase": "admission",
+        "reason_code": "exploration_allowance_exhausted"
+    },
+    {
+        "step": "not_so_random",
+        "name": "35_RandomForest",
+        "reason": "No affordable exploration allowance remains.",
+        "elapsed": 0.0002632010728120804,
+        "allowance": 0.0,
+        "phase": "admission",
+        "reason_code": "exploration_allowance_exhausted"
+    },
+    {
+        "step": "not_so_random",
+        "name": "44_ExtraTrees",
+        "reason": "No affordable exploration allowance remains.",
+        "elapsed": 0.00024919677525758743,
+        "allowance": 0.0,
+        "phase": "admission",
+        "reason_code": "exploration_allowance_exhausted"
+    },
+    {
+        "step": "not_so_random",
+        "name": "26_CatBoost",
+        "reason": "No affordable exploration allowance remains.",
+        "elapsed": 0.0002974271774291992,
+        "allowance": 0.0,
+        "phase": "admission",
+        "reason_code": "exploration_allowance_exhausted"
+    },
+    {
+        "step": "not_so_random",
+        "name": "18_LightGBM",
+        "reason": "No affordable exploration allowance remains.",
+        "elapsed": 0.000232708640396595,
+        "allowance": 0.0,
+        "phase": "admission",
+        "reason_code": "exploration_allowance_exhausted"
+    },
+    {
+        "step": "not_so_random",
+        "name": "9_Xgboost",
+        "reason": "No affordable exploration allowance remains.",
+        "elapsed": 0.0001945318654179573,
+        "allowance": 0.0,
+        "phase": "admission",
+        "reason_code": "exploration_allowance_exhausted"
+    },
+    {
+        "step": "not_so_random",
+        "name": "36_RandomForest",
+        "reason": "No affordable exploration allowance remains.",
+        "elapsed": 0.00018051452934741974,
+        "allowance": 0.0,
+        "phase": "admission",
+        "reason_code": "exploration_allowance_exhausted"
+    },
+    {
+        "step": "not_so_random",
+        "name": "45_ExtraTrees",
+        "reason": "No affordable exploration allowance remains.",
+        "elapsed": 0.00019317958503961563,
+        "allowance": 0.0,
+        "phase": "admission",
+        "reason_code": "exploration_allowance_exhausted"
+    },
+    {
+        "step": "not_so_random",
+        "name": "27_CatBoost",
+        "reason": "No affordable exploration allowance remains.",
+        "elapsed": 0.00019540823996067047,
+        "allowance": 0.0,
+        "phase": "admission",
+        "reason_code": "exploration_allowance_exhausted"
+    },
+    {
+        "step": "not_so_random",
+        "name": "19_LightGBM",
+        "reason": "No affordable exploration allowance remains.",
+        "elapsed": 0.00018423516303300858,
+        "allowance": 0.0,
+        "phase": "admission",
+        "reason_code": "exploration_allowance_exhausted"
+    },
+    {
+        "step": "not_so_random",
+        "name": "10_Xgboost",
+        "reason": "No affordable exploration allowance remains.",
+        "elapsed": 0.0001826053485274315,
+        "allowance": 0.0,
+        "phase": "admission",
+        "reason_code": "exploration_allowance_exhausted"
+    },
+    {
+        "step": "not_so_random",
+        "name": "37_RandomForest",
+        "reason": "No affordable exploration allowance remains.",
+        "elapsed": 0.00017488747835159302,
+        "allowance": 0.0,
+        "phase": "admission",
+        "reason_code": "exploration_allowance_exhausted"
+    },
+    {
+        "step": "not_so_random",
+        "name": "46_ExtraTrees",
+        "reason": "No affordable exploration allowance remains.",
+        "elapsed": 0.000240265391767025,
+        "allowance": 0.0,
+        "phase": "admission",
+        "reason_code": "exploration_allowance_exhausted"
+    },
+    {
+        "step": "not_so_random",
+        "name": "28_CatBoost",
+        "reason": "No affordable exploration allowance remains.",
+        "elapsed": 0.00020498037338256836,
+        "allowance": 0.0,
+        "phase": "admission",
+        "reason_code": "exploration_allowance_exhausted"
+    },
+    {
+        "step": "not_so_random",
+        "name": "20_LightGBM",
+        "reason": "No affordable exploration allowance remains.",
+        "elapsed": 0.0001672925427556038,
+        "allowance": 0.0,
+        "phase": "admission",
+        "reason_code": "exploration_allowance_exhausted"
+    },
+    {
+        "step": "not_so_random",
+        "name": "11_Xgboost",
+        "reason": "No affordable exploration allowance remains.",
+        "elapsed": 0.0001840563490986824,
+        "allowance": 0.0,
+        "phase": "admission",
+        "reason_code": "exploration_allowance_exhausted"
+    },
+    {
+        "step": "not_so_random",
+        "name": "38_RandomForest",
+        "reason": "No affordable exploration allowance remains.",
+        "elapsed": 0.00015952344983816147,
+        "allowance": 0.0,
+        "phase": "admission",
+        "reason_code": "exploration_allowance_exhausted"
+    },
+    {
+        "step": "not_so_random",
+        "name": "47_ExtraTrees",
+        "reason": "No affordable exploration allowance remains.",
+        "elapsed": 0.00018712319433689117,
+        "allowance": 0.0,
+        "phase": "admission",
+        "reason_code": "exploration_allowance_exhausted"
+    },
+    {
+        "step": "not_so_random",
+        "name": "29_CatBoost",
+        "reason": "No affordable exploration allowance remains.",
+        "elapsed": 0.00016983691602945328,
+        "allowance": 0.0,
+        "phase": "admission",
+        "reason_code": "exploration_allowance_exhausted"
+    },
+    {
+        "step": "not_so_random",
+        "name": "21_LightGBM",
+        "reason": "No affordable exploration allowance remains.",
+        "elapsed": 0.00017835944890975952,
+        "allowance": 0.0,
+        "phase": "admission",
+        "reason_code": "exploration_allowance_exhausted"
+    },
+    {
+        "step": "not_so_random",
+        "name": "12_Xgboost",
+        "reason": "No affordable exploration allowance remains.",
+        "elapsed": 0.00018437113612890244,
+        "allowance": 0.0,
+        "phase": "admission",
+        "reason_code": "exploration_allowance_exhausted"
+    },
+    {
+        "step": "not_so_random",
+        "name": "39_RandomForest",
+        "reason": "No affordable exploration allowance remains.",
+        "elapsed": 0.000250495970249176,
+        "allowance": 0.0,
+        "phase": "admission",
+        "reason_code": "exploration_allowance_exhausted"
+    },
+    {
+        "step": "not_so_random",
+        "name": "48_ExtraTrees",
+        "reason": "No affordable exploration allowance remains.",
+        "elapsed": 0.0002125101163983345,
+        "allowance": 0.0,
+        "phase": "admission",
+        "reason_code": "exploration_allowance_exhausted"
+    },
+    {
+        "step": "not_so_random",
+        "name": "30_CatBoost",
+        "reason": "No affordable exploration allowance remains.",
+        "elapsed": 0.00017749611288309097,
+        "allowance": 0.0,
+        "phase": "admission",
+        "reason_code": "exploration_allowance_exhausted"
+    },
+    {
+        "step": "not_so_random",
+        "name": "22_LightGBM",
+        "reason": "No affordable exploration allowance remains.",
+        "elapsed": 0.00016653817147016525,
+        "allowance": 0.0,
+        "phase": "admission",
+        "reason_code": "exploration_allowance_exhausted"
+    },
+    {
+        "step": "not_so_random",
+        "name": "13_Xgboost",
+        "reason": "No affordable exploration allowance remains.",
+        "elapsed": 0.000209026038646698,
+        "allowance": 0.0,
+        "phase": "admission",
+        "reason_code": "exploration_allowance_exhausted"
+    },
+    {
+        "step": "not_so_random",
+        "name": "40_RandomForest",
+        "reason": "No affordable exploration allowance remains.",
+        "elapsed": 0.00016968976706266403,
+        "allowance": 0.0,
+        "phase": "admission",
+        "reason_code": "exploration_allowance_exhausted"
+    },
+    {
+        "step": "not_so_random",
+        "name": "49_ExtraTrees",
+        "reason": "No affordable exploration allowance remains.",
+        "elapsed": 0.0001633167266845703,
+        "allowance": 0.0,
+        "phase": "admission",
+        "reason_code": "exploration_allowance_exhausted"
+    },
+    {
+        "step": "not_so_random",
+        "name": "31_CatBoost",
+        "reason": "No affordable exploration allowance remains.",
+        "elapsed": 0.00018115900456905365,
+        "allowance": 0.0,
+        "phase": "admission",
+        "reason_code": "exploration_allowance_exhausted"
+    },
+    {
+        "step": "not_so_random",
+        "name": "23_LightGBM",
+        "reason": "No affordable exploration allowance remains.",
+        "elapsed": 0.00029010605067014694,
+        "allowance": 0.0,
+        "phase": "admission",
+        "reason_code": "exploration_allowance_exhausted"
+    },
+    {
+        "step": "not_so_random",
+        "name": "14_Xgboost",
+        "reason": "No affordable exploration allowance remains.",
+        "elapsed": 0.00018727965652942657,
+        "allowance": 0.0,
+        "phase": "admission",
+        "reason_code": "exploration_allowance_exhausted"
+    },
+    {
+        "step": "not_so_random",
+        "name": "41_RandomForest",
+        "reason": "No affordable exploration allowance remains.",
+        "elapsed": 0.00019274652004241943,
+        "allowance": 0.0,
+        "phase": "admission",
+        "reason_code": "exploration_allowance_exhausted"
+    },
+    {
+        "step": "not_so_random",
+        "name": "50_ExtraTrees",
+        "reason": "No affordable exploration allowance remains.",
+        "elapsed": 0.00017711427062749863,
+        "allowance": 0.0,
+        "phase": "admission",
+        "reason_code": "exploration_allowance_exhausted"
+    },
+    {
+        "step": "not_so_random",
+        "name": "32_CatBoost",
+        "reason": "No affordable exploration allowance remains.",
+        "elapsed": 0.00029511377215385437,
+        "allowance": 0.0,
+        "phase": "admission",
+        "reason_code": "exploration_allowance_exhausted"
+    },
+    {
+        "step": "hill_climbing_1",
+        "name": "43_LightGBM",
+        "reason": "Not trained: completed 1/8 folds; estimated remaining work 22.7s exceeds available time 20.1s.",
+        "elapsed": 2.703702977858484,
+        "allowance": 2.6527129236389655,
+        "phase": "between_folds",
+        "completed_folds": 1,
+        "expected_folds": 8,
+        "estimated_remaining": 22.717652033455668,
+        "estimated_total": 25.42135501131415,
+        "available_remaining": 20.083425470627844,
+        "finishing_reserve": false
+    },
+    {
+        "step": "hill_climbing_1",
+        "name": "44_LightGBM",
+        "reason": "No affordable exploration allowance remains.",
+        "elapsed": 0.00029822904616594315,
+        "allowance": 0.0,
+        "phase": "admission",
+        "reason_code": "exploration_allowance_exhausted"
+    },
+    {
+        "step": "hill_climbing_1",
+        "name": "45_ExtraTrees",
+        "reason": "Not trained: completed 1/8 folds; estimated remaining work 21.3s exceeds available time 17.5s.",
+        "elapsed": 2.558564128354192,
+        "allowance": 3.536950564851954,
+        "phase": "between_folds",
+        "completed_folds": 1,
+        "expected_folds": 8,
+        "estimated_remaining": 21.254029802046716,
+        "estimated_total": 23.812593930400908,
+        "available_remaining": 17.51778226904571,
+        "finishing_reserve": false
+    },
+    {
+        "step": "hill_climbing_1",
+        "name": "46_RandomForest",
+        "reason": "Not trained: completed 1/8 folds; estimated remaining work 20.5s exceeds available time 15.0s.",
+        "elapsed": 2.5026024198159575,
+        "allowance": 5.305425847277931,
+        "phase": "between_folds",
+        "completed_folds": 1,
+        "expected_folds": 8,
+        "estimated_remaining": 20.528152020275595,
+        "estimated_total": 23.030754440091552,
+        "available_remaining": 15.010514893569052,
+        "finishing_reserve": false
+    },
+    {
+        "step": "hill_climbing_1",
+        "name": "47_DecisionTree",
+        "reason": "Not trained: completed 1/8 folds; estimated remaining work 14.0s exceeds available time 13.2s.",
+        "elapsed": 1.8215559059754014,
+        "allowance": 2.829744745703323,
+        "phase": "between_folds",
+        "completed_folds": 1,
+        "expected_folds": 8,
+        "estimated_remaining": 13.960698406770826,
+        "estimated_total": 15.782254312746227,
+        "available_remaining": 13.183844513259828,
+        "finishing_reserve": false
+    },
+    {
+        "step": "hill_climbing_1",
+        "name": "48_DecisionTree",
+        "reason": "Not trained: completed 1/8 folds; estimated remaining work 13.7s exceeds available time 11.4s.",
+        "elapsed": 1.8090423429384828,
+        "allowance": 1.0032591118532252,
+        "phase": "between_folds",
+        "completed_folds": 1,
+        "expected_folds": 8,
+        "estimated_remaining": 13.7132626010105,
+        "estimated_total": 15.522304943948983,
+        "available_remaining": 11.370486608706415,
+        "finishing_reserve": false
+    },
+    {
+        "step": "hill_climbing_1",
+        "name": "49_DecisionTree",
+        "reason": "Two unaffordable first-fold pilots; deferring this algorithm for this stage.",
+        "elapsed": 0.00015644263476133347,
+        "allowance": null,
+        "phase": "pilot_admission",
+        "completed_folds": 0
+    },
+    {
+        "step": "hill_climbing_2",
+        "name": "44_LightGBM",
+        "reason": "Not trained: completed 1/8 folds; estimated remaining work 22.2s exceeds available time 8.6s.",
+        "elapsed": 2.728619440458715,
+        "allowance": 5.086368653923273,
+        "phase": "between_folds",
+        "completed_folds": 1,
+        "expected_folds": 8,
+        "estimated_remaining": 22.214375694282353,
+        "estimated_total": 24.942995134741068,
+        "available_remaining": 8.620793477632105,
+        "finishing_reserve": false
+    },
+    {
+        "step": "hill_climbing_2",
+        "name": "49_DecisionTree",
+        "reason": "Not trained: completed 1/8 folds; estimated remaining work 17.6s exceeds available time 6.3s.",
+        "elapsed": 2.245345243252814,
+        "allowance": 17.595105171203613,
+        "phase": "between_folds",
+        "completed_folds": 1,
+        "expected_folds": 8,
+        "estimated_remaining": 17.576554407924416,
+        "estimated_total": 19.82189965117723,
+        "available_remaining": 6.349582544527948,
+        "finishing_reserve": false
+    }
+]

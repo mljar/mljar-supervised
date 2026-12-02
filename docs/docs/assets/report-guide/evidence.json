@@ -1,0 +1,15 @@
+{
+  "dataset": "Breast cancer (scikit-learn)",
+  "version": "1.4.0rc21",
+  "commit": "8db4e980dd94e9ba969a0ad404ad68af4401f536",
+  "train_rows": 455,
+  "test_rows": 114,
+  "features": 30,
+  "cpu_threads": 4,
+  "training_budget_seconds": 180,
+  "description": "Saved RC21 run displayed with the report design shipped in 1.4.0; no retraining.",
+  "model": "15_LightGBM",
+  "capture_browser": "Google Chrome 143.0.7499.146",
+  "report_sha256": "e7b8627323f5f0d771bd9cf923af14f4a85acddffd2c2956529065e350265d4f",
+  "capture_width": 840
+}

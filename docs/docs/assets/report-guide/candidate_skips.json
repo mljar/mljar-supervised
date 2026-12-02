@@ -1,0 +1,25 @@
+[
+    {
+        "step": "not_so_random",
+        "name": "6_Xgboost",
+        "message": "Xgboost min_child_weight=50 requires at least 100 Hessian weight for two children, but this training fold can provide at most 87; skipping candidate.",
+        "reason": "insufficient_split_hessian",
+        "phase": "before_fit",
+        "min_child_weight": 50.0,
+        "hessian_upper_bound": 87.0,
+        "training_rows": 348,
+        "learner": {
+            "model_type": "Xgboost",
+            "ml_task": "binary_classification",
+            "n_jobs": 4,
+            "seed": 1907,
+            "objective": "binary:logistic",
+            "eta": 0.1,
+            "max_depth": 4,
+            "min_child_weight": 50,
+            "subsample": 0.5,
+            "colsample_bytree": 0.7,
+            "eval_metric": "auc"
+        }
+    }
+]
