@@ -46,18 +46,22 @@ class AutoMLStackModelsConstraintsTest(unittest.TestCase):
         self.assertFalse(automl.tuner._stack_models)
         self.assertFalse(automl._time_ctrl._is_stacking)
 
-    def test_disable_stack_models_adjusted_validation(self):
+    def test_disable_stack_models_nested_validation(self):
         X = np.random.uniform(size=(100, 2))
         y = np.random.randint(0, 2, size=(100,))
         X[:, 0] = y
         X[:, 1] = -y
 
         automl = AutoML(
-            results_path=self.automl_dir, total_time_limit=5, mode="Compete"
+            results_path=self.automl_dir, total_time_limit=120, mode="Compete",
+            algorithms=["Decision Tree"], start_random_models=1, hill_climbing_steps=0,
+            n_jobs=2
         )
         automl.fit(X, y)
+        self.assertIn("nested_cv", automl._validation_strategy)
+        self.assertFalse(automl._adjust_validation)
         # the stacking should be disabled
-        # because of small time limit
+        # because automatic validation is nested
         self.assertFalse(automl._stack_models)
         self.assertFalse(automl.tuner._stack_models)
         self.assertFalse(automl._time_ctrl._is_stacking)

@@ -68,7 +68,7 @@ def test_generated_data_fit_skips_queued_trials_and_preserves_prediction(tmp_pat
     assert any(m.get_type() == "Ensemble" for m in automl._models)
     assert "algorithm_early_stopping.json" in (root / "README.md").read_text()
     assert json.loads((root / "algorithm_early_stopping.json").read_text()) == policy
-    assert capsys.readouterr().out.count("Algorithm early stopping: Nearest Neighbors") == 1
+    assert capsys.readouterr().out.count("Nearest Neighbors: stopping tuning on the original features") == 1
     expected = automl.predict(X[:7])
     loaded = AutoML(results_path=str(root))
     np.testing.assert_allclose(loaded.predict(X[:7]), expected)

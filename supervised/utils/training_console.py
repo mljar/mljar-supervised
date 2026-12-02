@@ -96,10 +96,10 @@ def validation_label(strategy):
     stratified = "stratified " if strategy.get("stratify") else ""
     if kind == "kfold":
         repeats = strategy.get("repeats", 1)
-        return (f"{stratified}{strategy['k_folds']}-fold CV, "
+        return (f"{stratified}{strategy.get('k_folds', 5)}-fold CV, "
                 f"{repeats} repeat" + ("s" if repeats != 1 else ""))
     if kind == "split":
-        ratio = strategy["train_ratio"]
+        ratio = strategy.get("train_ratio", 0.8)
         return f"{stratified}holdout ({ratio:.0%} training / {1-ratio:.0%} validation)"
     return "custom splits" if kind == "custom" else kind
 

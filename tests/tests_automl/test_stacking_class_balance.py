@@ -1,4 +1,5 @@
 import json
+import logging
 from unittest.mock import Mock
 
 import numpy as np
@@ -17,7 +18,8 @@ from supervised.algorithms.registry import BINARY_CLASSIFICATION, MULTICLASS_CLA
     ([70, 15, 15], MULTICLASS_CLASSIFICATION, True),
     ([86, 14], REGRESSION, True),
 ])
-def test_class_share_boundary(counts, task, expected):
+def test_class_share_boundary(counts, task, expected, caplog):
+    caplog.set_level(logging.DEBUG, logger="supervised.base_automl")
     model = AutoML()
     model._ml_task = task
     model._stack_models = True
@@ -26,7 +28,7 @@ def test_class_share_boundary(counts, task, expected):
     model._apply_class_balance_stacking_constraint(y)
     assert model._stack_models is expected
     if not expected:
-        assert 'below 15%' in model.verbose_print.call_args.args[0]
+        assert 'below 15%' in caplog.text
     else:
         model.verbose_print.assert_not_called()
 
@@ -50,7 +52,8 @@ def test_disabled_stacking_is_not_reenabled():
 
 @pytest.mark.parametrize('validation', ['auto', {'validation_type': 'kfold', 'k_folds': 2}])
 @pytest.mark.parametrize('stack_models', ['auto', True])
-def test_fit_disables_stacking_but_keeps_plain_ensemble(tmp_path, capsys, validation, stack_models):
+def test_fit_disables_stacking_but_keeps_plain_ensemble(tmp_path, caplog, validation, stack_models):
+    caplog.set_level(logging.DEBUG, logger="supervised.base_automl")
     # >500 rows isolates the class-balance policy from the old small-data rule.
     y = np.array(['majority'] * 516 + ['minority'] * 84)
     rng = np.random.default_rng(42)
@@ -72,7 +75,12 @@ def test_fit_disables_stacking_but_keeps_plain_ensemble(tmp_path, capsys, valida
     assert all(not m._is_stacked for m in model._models)
     params = json.loads((tmp_path / 'run/params.json').read_text())
     assert params['stack_models'] is False
-    assert '84/600 training rows (14.00%), below 15%' in capsys.readouterr().out
+    if validation == 'auto':
+        # Nested validation disables stacking before the class-balance check.
+        assert 'nested_cv' in model._validation_strategy
+        assert model._stacking_disabled_reason == 'small dataset'
+    else:
+        assert '84/600 training rows (14.00%), below 15%' in caplog.text
     assert len(model.predict(X[:3])) == 3
 
 

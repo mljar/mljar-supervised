@@ -19,7 +19,8 @@ class AutoMLAdjustValidationTest(unittest.TestCase):
 
         automl = AutoML(
             results_path=self.automl_dir,
-            model_time_limit=10,
+            model_time_limit=120,
+            n_jobs=2,
             algorithms=["Xgboost"],
             mode="Compete",
             explain_level=0,
@@ -33,6 +34,9 @@ class AutoMLAdjustValidationTest(unittest.TestCase):
         )
         automl.fit(X, y)
 
+        self.assertEqual(automl._validation_strategy["k_folds"], 8)
+        self.assertIn("nested_cv", automl._validation_strategy)
+        self.assertFalse(automl._adjust_validation)
         self.assertFalse(
             os.path.exists(os.path.join(self.automl_dir, "1_DecisionTree"))
         )

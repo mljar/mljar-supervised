@@ -14,7 +14,6 @@ from sklearn.pipeline import make_pipeline
 
 from supervised import AutoML
 from supervised.exceptions import AutoMLException
-from supervised.utils.report_structured import AUTOMATION_CONSOLE_TEXT
 
 iris = datasets.load_iris()
 housing = datasets.make_regression(
@@ -130,7 +129,7 @@ class AutoMLTest(unittest.TestCase):
         # Assert before and after params are equal
         self.assertEqual(params_before_fit, params_after_fit)
 
-    def test_fit_prints_automation_notice(self):
+    def test_fit_prints_training_plan(self):
         model = AutoML(
             algorithms=["Baseline"],
             explain_level=0,
@@ -143,7 +142,8 @@ class AutoMLTest(unittest.TestCase):
         with patch("sys.stdout", new_callable=StringIO) as stdout:
             model.fit(X, y)
 
-        self.assertIn(AUTOMATION_CONSOLE_TEXT, stdout.getvalue())
+        self.assertIn("Planned steps:", stdout.getvalue())
+        self.assertIn("Models and steps may be skipped if time runs out.", stdout.getvalue())
 
     def test_scikit_learn_pipeline_integration(self):
         """

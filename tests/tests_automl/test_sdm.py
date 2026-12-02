@@ -101,6 +101,7 @@ def test_weights_rejected(algorithm, tmp_path):
     os.environ.get("MLJAR_TEST_SDM") != "1", reason="opt-in checkpoint integration"
 )
 def test_compete_both_algorithms_and_reload(tmp_path):
+    # The CPU CI cache contains Small; production Compete defaults to Large.
     X, y = make_classification(n_samples=300, n_features=8, random_state=42)
     path = str(tmp_path / "automl")
     model = AutoML(
@@ -130,6 +131,7 @@ def test_compete_both_algorithms_and_reload(tmp_path):
                 "device": os.environ.get("MLJAR_TEST_SDM_DEVICE", "cpu"),
                 "num_estimators": 2,
                 "local_files_only": True,
+                **({"size": "small"} if name == "kumo" else {}),
             }
             for name in ["kumo", "tabiclv2"]
         },
@@ -137,6 +139,7 @@ def test_compete_both_algorithms_and_reload(tmp_path):
     model.fit(X, y)
     types = {m.get_type() for m in model._models}
     assert {"Kumo", "TabICLv2"} <= types
+    assert all(m.params["learner"]["size"] == "small" for m in model._models if m.get_type() == "Kumo")
     p = model.predict_proba(X[:30])
     reloaded = AutoML(results_path=path)
     np.testing.assert_allclose(p, reloaded.predict_proba(X[:30]), atol=1e-6)
@@ -187,6 +190,7 @@ def test_compete_fixed_precision_and_saved_reports(tmp_path, monkeypatch):
                 "device": device,
                 "num_estimators": 1,
                 "local_files_only": True,
+                **({"size": "small"} if name == "kumo" else {}),
             }
             for name in ["kumo", "tabiclv2"]
         },
