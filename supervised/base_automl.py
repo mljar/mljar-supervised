@@ -808,9 +808,11 @@ class BaseAutoML(BaseEstimator, ABC):
             min_samples_per_class = max(
                 min_samples_per_class, self._validation_strategy.get("k_folds", 0)
             )
+        added_per_class = {}
         for i in range(len(classes)):
             if cnts[i] < min_samples_per_class:
                 append_samples = min_samples_per_class - cnts[i]
+                added_per_class[classes[i]] = int(append_samples)
                 new_X = (
                     X[y == classes[i]]
                     .sample(n=append_samples, replace=True, random_state=1)
@@ -839,6 +841,19 @@ class BaseAutoML(BaseEstimator, ABC):
                         sensitive_features.loc[
                             sensitive_features.shape[0]
                         ] = new_sensitive_features.loc[j]
+
+        if added_per_class:
+            total_added = sum(added_per_class.values())
+            details = ", ".join(
+                f"class {c}: {n}" for c, n in added_per_class.items()
+            )
+            warnings.warn(
+                f"Added {total_added} duplicated samples for validation because "
+                f"some classes have fewer than {min_samples_per_class} samples "
+                f"({details}). Validation indices and out-of-folds predictions "
+                f"will contain more rows than the original data.",
+                UserWarning,
+            )
 
     def _save_data_info(self, X, y, sample_weight=None, sensitive_features=None):
         target_is_numeric = pd.api.types.is_numeric_dtype(y)
