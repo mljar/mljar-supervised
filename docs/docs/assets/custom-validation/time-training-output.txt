@@ -1,0 +1,66 @@
+Synthetic daily example. Calendar and planned load are known before prediction.
+Fold 1: train days 0–165, gap 7, validate days 173–212.
+Fold 2: train days 0–205, gap 7, validate days 213–252.
+Fold 3: train days 0–245, gap 7, validate days 253–292.
+Development: 293 days; gap: 7; final test: 60 days.
+   ______________
+  [______________]
+  /              \      mljar automl
+ |     mljar      |     Automated Machine Learning
+ |     automl     |     v1.4.0
+  \______________/
+
+Mode: Explain
+Training budget: 1m
+CPU thread limit: 2
+GPU availability: could not be checked
+Results directory:
+  /home/piotr/sandbox/mljar-supervised/performance-results/docs-validation-140-20261203T112130Z/time/run/automl
+
+Task: regression
+Model selection metric: MAE (lower is better)
+
+Validation: custom splits
+Stacking: disabled
+Ensembling: disabled
+
+Planned steps:
+  1. Simple models
+  2. Default models
+
+Algorithms to try:
+  Simple models: Baseline, Decision Tree, Linear
+
+Models and steps may be skipped if time runs out.
+
+[1/2] Simple models...
+  Up to 3 models to check.
+Custom validation strategy
+Split 0.
+Train 166 samples.
+Validation 40 samples.
+Split 1.
+Train 206 samples.
+Validation 40 samples.
+Split 2.
+Train 246 samples.
+Validation 40 samples.
+  1_Baseline                             MAE 3.791797   0.52s
+  2_DecisionTree                         MAE 1.626984   5.58s
+  3_Linear                               MAE 0.415607   0.69s
+
+[2/2] Default models...
+  Skipped default models: no new candidates.
+
+Training finished in 9.39s
+Models trained: 3 (excluding ensembles)
+Selected model: 3_Linear
+Validation MAE: 0.415607
+
+Report:
+  /home/piotr/sandbox/mljar-supervised/performance-results/docs-validation-140-20261203T112130Z/time/run/automl/README.md
+Baseline test MAE: 5.4866
+AutoML test MAE: 0.4226
+Fresh-process reload agrees with the original predictions.
+Split diagram: /home/piotr/sandbox/mljar-supervised/performance-results/docs-validation-140-20261203T112130Z/time/run/splits.png
+Open report: file:///home/piotr/sandbox/mljar-supervised/performance-results/docs-validation-140-20261203T112130Z/time/run/automl/README.html

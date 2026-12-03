@@ -1,0 +1,7 @@
+Synthetic example: 60 machines, 8 measurements each. IDs are not model inputs.
+Development: 384 rows / 48 machines; test: 96 rows / 12 machines.
+Baseline test MAE: 3.3604
+AutoML test MAE: 1.1930
+Fresh-process reload agrees with the original predictions.
+Split diagram: /home/piotr/sandbox/mljar-supervised/performance-results/docs-validation-140-20261203T112130Z/grouped/run/splits.png
+Open report: file:///home/piotr/sandbox/mljar-supervised/performance-results/docs-validation-140-20261203T112130Z/grouped/run/automl/README.html

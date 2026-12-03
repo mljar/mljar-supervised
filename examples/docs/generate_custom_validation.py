@@ -3,6 +3,8 @@
 Run from any directory. --check verifies generated files without writing them.
 """
 import argparse
+import hashlib
+import json
 import textwrap
 from pathlib import Path
 
@@ -20,15 +22,22 @@ def replace(page, key, code):
 
 def main(check):
     page = PAGE.read_text()
+    evidence = json.loads((ASSETS / 'evidence.json').read_text())
+    for name, metadata in evidence['files'].items():
+        if hashlib.sha256((ASSETS / name).read_bytes()).hexdigest() != metadata['sha256']:
+            raise SystemExit('Recorded validation asset changed: ' + name)
     files = {}
     for kind in ('grouped', 'time'):
         source = (ROOT / f'examples/scripts/custom_validation_{kind}.py').read_text()
         compile(source, kind, 'exec')
+        expected = evidence['runs'][kind]['current_script_sha256']
+        if hashlib.sha256(source.encode()).hexdigest() != expected:
+            raise SystemExit('Validate the changed ' + kind + ' script and update its evidence first.')
         files[ASSETS / f'custom_validation_{kind}.py'] = source
         split = source.split('# docs:split:start\n', 1)[1].split('    # docs:split:end', 1)[0]
         page = replace(page, kind, split)
         if kind == 'grouped':
-            fit = source.split('    # Step 4.', 1)[1].split('\n', 1)[1].split('    # Step 5.', 1)[0]
+            fit = source.split('# docs:fit:start\n', 1)[1].split('        # docs:fit:end', 1)[0]
             page = replace(page, 'fit', fit)
     files[PAGE] = page
     stale = []

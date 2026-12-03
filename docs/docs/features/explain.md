@@ -52,43 +52,50 @@ More illustrative diagrams and a regeneration script are available in
 
 ## Learning curves
 
-The learning curves show the evaluation metric values in each iteration of the training. The learning curves are plotted for training and validation datasets. The vertical line is used to show the optimal iteration number, which will be later used for computing predictions. Learning curves are always created.
+Learning curves show training and validation scores during fitting. For iterative
+models, the vertical line marks the selected iteration. Non-iterative models
+have fewer points. The example below is LightGBM from the published **1.4.0**
+[California Housing run](../index.md). Its legend calls the validation partition
+“test”; this is internal validation, not the separate final test set.
 
-![Learning curves for Xgboost](https://raw.githubusercontent.com/mljar/mljar-examples/master/Titanic_Classification/AutoML_3/5_Default_Xgboost/learning_curves.png)
+![LightGBM training and validation RMSE during the recorded California Housing run.](../assets/explainability/learning_curves.png)
 
 ## `Decision Tree` Visualization
 
 The visualization of the `Decision Tree` is created if `explain_level >= 1`. The [`dtreeviz`](https://github.com/parrt/dtreeviz) is used to plot the tree.
 
-![Decision Tree visualization](https://raw.githubusercontent.com/mljar/mljar-examples/1295c77b6ac617b8d91ea7d8fffc6cd4c2605701/Income_classification/AutoML_1/2_DecisionTree/learner_1_tree.svg)
+The diagram below comes from the published **1.4.0** [Iris quickstart report](../assets/readme/iris-report/report.html).
+Tree diagrams require a working Graphviz installation. Saved text rules are also
+available as `learner_*_rules.txt` when extraction succeeds.
+
+![Decision Tree splitting Iris flowers using petal measurements.](../assets/explainability/iris-tree.svg)
 
 ## `Linear` model coefficients
 
-For the `explain_level >= 1` the coefficents of the `Linear` model are saved in the Markdown report. The example of cofficents is presented below.
+With `explain_level >= 1`, the report includes coefficients for linear models.
+This table is from the published **1.4.0** [Titanic run](../tutorials/titanic.md).
+Each learner uses a different grouped validation fold. Values describe the
+preprocessed inputs, including scaling and categorical encoding; they are not
+changes per original unit or causal effects.
 
-| feature        |   Learner_1 |
-|:---------------|------------:|
-| capital-gain   |  2.28219    |
-| education-num  |  0.843846   |
-| age            |  0.468591   |
-| sex            |  0.468299   |
-| hours-per-week |  0.369091   |
-| capital-loss   |  0.279562   |
-| race           |  0.104163   |
-| education      |  0.0546121  |
-| fnlwgt         |  0.0545988  |
-| native-country |  0.0173909  |
-| occupation     | -0.00958272 |
-| workclass      | -0.102386   |
-| relationship   | -0.154081   |
-| marital-status | -0.358737   |
-| intercept      | -1.51172    |
+| feature   |   Learner_1 |   Learner_2 |   Learner_3 |
+|:----------|------------:|------------:|------------:|
+| Fare      |    0.215973 |    0.246344 |  0.00725229 |
+| Parch     |   -0.184475 |   -0.201252 |  0.0246144  |
+| Embarked  |   -0.119185 |   -0.335342 | -0.0975737  |
+| SibSp     |   -0.268152 |   -0.372451 | -0.338166   |
+| Age       |   -0.551291 |   -0.588018 | -0.548006   |
+| intercept |   -0.537187 |   -0.546873 | -0.672665   |
+| Pclass    |   -0.757357 |   -0.661167 | -0.884106   |
+| Sex       |   -1.20423  |   -1.26324  | -1.37579    |
 
 ## Features Importance
 
 The features importance is computed with permutation-based method (using scikit-learn [`permutation_importance`](https://scikit-learn.org/stable/modules/generated/sklearn.inspection.permutation_importance.html)). It is available for algorithms other than `Baseline`, subject to the kNN size limit below. The importance is presented in the plot (top-25 importance features) and saved to the file `learner_*_importance.csv` for all features. It needs `explain_level >= 1`.
 
-![Permutation Importance](https://raw.githubusercontent.com/mljar/mljar-examples/master/Income_classification/AutoML_1/5_Default_Xgboost/permutation_importance.png)
+This plot uses the same California Housing LightGBM model as the learning curve.
+
+![LightGBM permutation importance on California Housing validation rows.](../assets/explainability/permutation_importance.png)
 
 ### Retrieve feature importance in Python
 
@@ -220,30 +227,46 @@ internal constant, not a public AutoML parameter.
 
 ## SHAP plots
 
-The SHAP explanations are computed if `explain_level = 2`. To compute SHAP explanations the [`shap` package](https://github.com/slundberg/shap) is used.
+Use `explain_level=2` to request SHAP explanations. They describe how the fitted
+model uses features; they do not establish causal effects. Availability depends
+on the algorithm, data size, and a working SHAP installation.
 
-The SHAP explanations are not available for `Baseline`, `Neural Network`, `CatBoost`, or `Nearest Neighbors`.
+SHAP is not enabled for `Baseline`, `Neural Network`, `RealMLP`, `TabM`, `Kumo`,
+`TabICLv2`, `CatBoost`, or `Nearest Neighbors`. Xgboost with `booster="gblinear"`
+is also excluded. Explanations are skipped with more than 500 preprocessed input
+columns, fewer than 20 training rows, or more than 100 classes. At most 1,000
+validation rows are sampled for these plots.
+
+The following plots are from the published **1.4.0** California Housing LightGBM
+run. They use the learner's model-output scale, including its target scaling,
+so the axes are not dollar amounts.
 
 ### SHAP importance
 
-The SHAP importance example:
+Longer bars mean a larger average absolute contribution to model output across
+the explained validation rows. This is a different calculation from permutation
+importance, so the rankings can differ.
 
-![SHAP importance](https://raw.githubusercontent.com/mljar/mljar-examples/master/Income_classification/AutoML_1/5_Default_Xgboost/learner_1_shap_summary.png)
+![LightGBM SHAP importance: median income has the largest average absolute contribution.](../assets/explainability/shap_importance.png)
 
 ### SHAP dependence plots
 
-The SHAP dependence plots example:
+Each point represents a validation row. The horizontal axis shows a feature's
+value; the vertical axis shows its SHAP contribution. Color shows the other
+feature named beside the plot.
 
-![SHAP dependence plots](https://raw.githubusercontent.com/mljar/mljar-examples/master/Income_classification/AutoML_1/5_Default_Xgboost/learner_1_shap_dependence.png)
+![SHAP dependence plots for the eight California Housing inputs.](../assets/explainability/learner_fold_0_shap_dependence.png)
 
 ### SHAP decision plots
 
-For SHAP decisions plots there are created the top-10 worst and best predictions.
+The report illustrates up to ten best and ten worst predictions, ranked by their
+prediction errors on the explained validation sample. Each line shows how feature
+contributions move a prediction from the expected output to its final value.
+Inspect both groups to see where the model behaves differently.
 
-The SHAP decision plots example for the best predictions:
+![SHAP decision paths for the ten smallest-error housing predictions.](../assets/explainability/learner_fold_0_shap_best_decisions.png)
 
-![SHAP best decision plots](https://raw.githubusercontent.com/mljar/mljar-examples/master/Income_classification/AutoML_1/5_Default_Xgboost/learner_1_shap_class_1_best_decisions.png)
+![SHAP decision paths for the ten largest-error housing predictions.](../assets/explainability/learner_fold_0_shap_worst_decisions.png)
 
-The SHAP decision plots example for the worst predictions:
-
-![SHAP best decision plots](https://raw.githubusercontent.com/mljar/mljar-examples/master/Income_classification/AutoML_1/5_Default_Xgboost/learner_1_shap_class_1_worst_decisions.png)
+[Image provenance and checksums](../assets/explainability/evidence.json) identify
+the saved runs used on this page. No models were retrained to refresh these plots.

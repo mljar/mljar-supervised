@@ -650,8 +650,8 @@ tabiclv2_default_params = {
 ```
 
 Both algorithms require Python 3.11+ and an optional extra (`[tfm]`, `[kumo]`,
-`[tabiclv2]`, or `[all]`). In `1.4.0b1`, these extras install the SDM 0.2.1 backend from PyPI.
-Select the exact beta version when installing; see the installation guide. Both algorithms reject sample weights and sparse input. Permutation importance is supported; SHAP is
+`[tabiclv2]`, or `[all]`). In **1.4.0**, these extras install the SDM 0.2.1 backend from PyPI.
+See the installation guide for the version-specific commands. Both algorithms reject sample weights and sparse input. Permutation importance is supported; SHAP is
 not enabled. See [installation](../install.md#kumo-and-tabiclv2-on-cpu-or-nvidia-gpu)
 and the [full model guide](sdm.md) for CPU/GPU behavior, input limits, downloads,
 and portable saves.
@@ -669,7 +669,7 @@ The stacked algorithms are built with predictions from previous (unstacked) mode
 
 - New stacks use up to five models per algorithm as inputs. Baseline, ensembles, random-feature probes, and already stacked models are excluded.
 - Out-of-fold predictions extend the training data. Stacking uses non-repeated K-fold validation, configured with `validation_strategy={"validation_type": "kfold", "k_folds": 5}`.
-- Eligible stacked learners include boosting models, forests, Neural Network, RealMLP and TabM. Starting in 1.4.0b4, Kumo and TabICLv2 remain eligible as stacking inputs and ensemble members, but are not trained on stacked features. AutoML reuses parent hyperparameters and preprocessing; backend compatibility and remaining time still apply. See [stacking and ensembles](stacking-ensemble.md).
+- Eligible stacked learners include boosting models, forests, Neural Network, RealMLP and TabM. Kumo and TabICLv2 are eligible as stacking inputs and ensemble members, but are not trained on stacked features. AutoML reuses parent hyperparameters and preprocessing; backend compatibility and remaining time still apply. See [stacking and ensembles](stacking-ensemble.md).
 
 ## Ensemble
 

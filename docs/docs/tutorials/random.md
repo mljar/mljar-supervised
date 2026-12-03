@@ -7,14 +7,14 @@ social:
 
 # Run AutoML on random data - seeking signal in the data
 
-!!! note "Historical example — not a 1.4.0b1 benchmark"
+!!! note "Historical example — not a 1.4.0 benchmark"
     The tables, screenshots, and console output below reproduce an earlier run
     from the [archived examples repository](https://github.com/mljar/mljar-examples/tree/3035b1e39208e71efa979b002b044e923a82bc40/Random_Data).
     Report links are pinned to snapshot `3035b1e`. The original training
     date, exact package versions, and hardware are not established here. These
-    results have not been rerun with `1.4.0b1`; use them to learn how to read a
+    results have not been rerun with `1.4.0`; use them to learn how to read a
     report, not to predict current accuracy or runtime. For a new run, use the
-    [beta installation instructions](../install.md) and record your environment.
+    [installation instructions](../install.md) and record your environment.
 
 
 This historical experiment trains AutoML on independently generated random features and labels. It illustrates why a validation leaderboard can show small improvements even when the data-generating process contains no predictive relationship.

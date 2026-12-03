@@ -74,6 +74,7 @@ jobs:
           python examples/notebooks/generate_concrete_strength.py --check
           python examples/notebooks/generate_customer_churn.py --check
           python examples/docs/generate_custom_validation.py --check
+          python examples/docs/check_explainability.py
           python examples/docs/generate_getting_started.py --check
           python examples/docs/generate_fairness.py --check
           python examples/docs/generate_titanic.py --check

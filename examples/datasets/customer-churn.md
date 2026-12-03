@@ -67,9 +67,11 @@ benefit from contacting a customer is established by this one historical split.
 
 ## Installation and outputs
 
-Base `mljar-supervised==1.4.0b1`, explicit CPU algorithms, 120-second training
+The refreshed tutorial uses published `mljar-supervised==1.4.0`, explicit CPU algorithms, 120-second training
 budget, two threads. Grouped validation disables feature discovery. Save logs,
 splits, predictions, chart, report, metrics, versions, and fresh-process reload
 comparison. Measured results and resource records live under
-`performance-results/customer-churn-b1/`; docs publish selected recorded evidence.
+`performance-results/docs-tutorials-140-20261203T095344Z/customer_churn/`;
+docs publish selected recorded evidence. The dataset review above retains its
+original retrieval date; the new run used the same checksum-verified CSV.
 Laptop/8 GB measurements and the Studio route remain unvalidated.

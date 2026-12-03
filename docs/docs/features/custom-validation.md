@@ -29,10 +29,10 @@ do not repeatedly tune against that result.
 
 ## Run the examples
 
-Use Python 3.11 or 3.12 in a virtual environment:
+Use a supported Python version (3.11–3.14) in a virtual environment:
 
 ```bash
-python -m pip install 'mljar-supervised==1.4.0b1'
+python -m pip install 'mljar-supervised==1.4.0'
 ```
 
 [ :material-office-building-outline: Download grouped script](../assets/custom-validation/custom_validation_grouped.py){ .md-button .md-button--primary download="custom_validation_grouped.py" }
@@ -183,12 +183,12 @@ automl = AutoML(
     features_selection=False, train_ensemble=False, stack_models=False,
     explain_level=1, n_jobs=2, random_state=SEED,
 )
-automl.fit(X_train, y_train, cv=cv)
+automl.fit(X_train.copy(), y_train.copy(), cv=cv)
 ```
 <!-- validation-fit:end -->
 
 `feature_discovery=False` is explicit because feature discovery does not support
-custom validation in this beta. It is still included in the base installation.
+custom validation in 1.4.0. It is still included in the base installation.
 Golden features, k-means features, feature selection, stacking, and ensembling are
 also disabled here to keep these recipes focused. This is the tested configuration,
 not a claim that every disabled option is incompatible with custom validation.
@@ -216,9 +216,29 @@ final test rows. Scores on these synthetic data are implementation checks, not
 claims of general predictive quality. Keep the entire `automl` directory to reuse
 the model; the HTML report alone cannot make predictions.
 
-Both scripts passed with published MLJAR AutoML 1.4.0b1 on Python 3.11 and 3.12,
-including exact fresh-process prediction agreement. See the
+Both scripts passed with published MLJAR AutoML **1.4.0** on Python **3.11.10**,
+including exact fresh-process prediction agreement. This example run does not
+exercise every supported Python version. See the
 [recorded validation evidence](../assets/custom-validation/evidence.json).
+
+The recorded test MAE values (lower is better) are:
+
+| Recipe | Development rows | Final test rows | Median baseline | AutoML |
+| --- | ---: | ---: | ---: | ---: |
+| Grouped | 384 | 96 | 3.3604 | 1.1930 |
+| Time-ordered | 293 | 60 | 5.4866 | 0.4226 |
+
+To repeat evaluation from the saved model without retraining:
+
+```bash
+python custom_validation_grouped.py --output AutoML_GroupedValidation --evaluate-only
+python custom_validation_time.py --output AutoML_TimeValidation --evaluate-only
+```
+
+The scripts verify that the saved data and split indices match before loading
+the models. Prediction uses a copy of the input, and exported targets are aligned
+by row position. Both runs passed a separate audit of saved fold indices,
+validation scores, test MAE, and reload predictions.
 
 ## Adapt the scripts to your data
 

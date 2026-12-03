@@ -1,12 +1,16 @@
 {
-  "recorded_on": "2026-10-27",
+  "recorded_on": "2026-12-03",
   "synthetic": true,
   "purpose": "Validation API recipes, not real-domain performance benchmarks.",
-  "source": "Published PyPI mljar-supervised==1.4.0b1, executed outside source import path.",
+  "source": "Published PyPI mljar-supervised==1.4.0, executed outside source import path.",
+  "wheel_sha256": "f70eb94575fa283691ce750db2f71599b1d9dc61adabd769275b97057cdeb822",
   "training_budget_seconds": 60,
   "n_jobs": 2,
+  "local_run": "performance-results/docs-validation-140-20261203T112130Z",
+  "previous_evidence": "evidence-1.4.0b1.json",
+  "evaluation_repair": "Prediction CSV targets were misaligned after predict reset the input index. Scripts now predict on copies and assign targets positionally. Exports were regenerated from saved models with AutoML.fit blocked; all model artifact hashes were unchanged. Original exports remain in the local run.",
   "runs": {
-    "grouped-311": {
+    "grouped": {
       "metrics": {
         "synthetic": true,
         "seed": 42,
@@ -16,41 +20,29 @@
         "baseline_mae": 3.360390616019887,
         "automl_mae": 1.193034626077063,
         "reload_max_absolute_difference": 0.0,
-        "python": "3.11.15",
+        "python": "3.11.10",
         "package_versions": {
-          "mljar-supervised": "1.4.0b1",
+          "mljar-supervised": "1.4.0",
           "scikit-learn": "1.9.1",
           "numpy": "2.4.6",
-          "pandas": "3.1.0"
+          "pandas": "3.1.2"
         }
       },
-      "script_sha256": "9057c9b5c114179894d4156727dc0a0defc9c4a75c5eb064e30a7bee76ee786e",
-      "log_sha256": "f3a028bda72c250b528faad5ff0181705ffce41d53913566b75ff098a73f1451",
-      "splits_sha256": "fd7d2191009f3d49aeb981c238c8f3953b1fad89df58f97f211795f906d45efb"
-    },
-    "grouped-312": {
-      "metrics": {
-        "synthetic": true,
-        "seed": 42,
-        "train_rows": 384,
-        "test_rows": 96,
-        "folds": 3,
-        "baseline_mae": 3.360390616019887,
-        "automl_mae": 1.193034626077063,
-        "reload_max_absolute_difference": 0.0,
-        "python": "3.12.3",
-        "package_versions": {
-          "mljar-supervised": "1.4.0b1",
-          "scikit-learn": "1.9.1",
-          "numpy": "2.5.4",
-          "pandas": "3.1.0"
-        }
+      "execution": {
+        "exit_code": 0,
+        "wall_seconds": 12.772297707999314
       },
-      "script_sha256": "9057c9b5c114179894d4156727dc0a0defc9c4a75c5eb064e30a7bee76ee786e",
-      "log_sha256": "e731ca3182e4bac81ad44e113cf702b85fbe75724ff204654a41891d3f0bbb0c",
-      "splits_sha256": "fd7d2191009f3d49aeb981c238c8f3953b1fad89df58f97f211795f906d45efb"
+      "training_script_sha256": "976bd70a22c2dddf08bd7a9f0d2f37639558643a59b7b0cd5b785db7d44001d5",
+      "current_script_sha256": "478c5135a5d1c316a86398cd59c6a044df0d927b86756c9b056ff3dd22b6093a",
+      "recovery": {
+        "evaluation_only": true,
+        "fit_blocked": true,
+        "model_artifact_hashes_unchanged": true,
+        "file_count": 79
+      },
+      "audit": "run: verified split isolation, saved fold indices, 3 validation scores, test MAE and saved fresh-process reload predictions."
     },
-    "time-311": {
+    "time": {
       "metrics": {
         "synthetic": true,
         "seed": 42,
@@ -60,49 +52,65 @@
         "baseline_mae": 5.486581660451336,
         "automl_mae": 0.422572825563258,
         "reload_max_absolute_difference": 0.0,
-        "python": "3.11.15",
+        "python": "3.11.10",
         "package_versions": {
-          "mljar-supervised": "1.4.0b1",
+          "mljar-supervised": "1.4.0",
           "scikit-learn": "1.9.1",
           "numpy": "2.4.6",
-          "pandas": "3.1.0"
+          "pandas": "3.1.2"
         }
       },
-      "script_sha256": "bfddd404b9608720dcc67148b13e3e48debfbcd48c883692fba3a2fcada01115",
-      "log_sha256": "5c64d3f0cbb70298e8148dd0272408a21f9b094d37e1c93bba93d0fb0410a691",
-      "splits_sha256": "0dd54d1fda098398cea15552c8767cc0c0419e493b13e186b857c5003142bfcf"
-    },
-    "time-312": {
-      "metrics": {
-        "synthetic": true,
-        "seed": 42,
-        "train_rows": 293,
-        "test_rows": 60,
-        "folds": 3,
-        "baseline_mae": 5.486581660451336,
-        "automl_mae": 0.422572825563258,
-        "reload_max_absolute_difference": 0.0,
-        "python": "3.12.3",
-        "package_versions": {
-          "mljar-supervised": "1.4.0b1",
-          "scikit-learn": "1.9.1",
-          "numpy": "2.5.4",
-          "pandas": "3.1.0"
-        }
+      "execution": {
+        "exit_code": 0,
+        "wall_seconds": 15.576887397999599
       },
-      "script_sha256": "bfddd404b9608720dcc67148b13e3e48debfbcd48c883692fba3a2fcada01115",
-      "log_sha256": "843740de166ff9bb00e832b655b7f00dd1a7ae17674efd84d9570a140f206c51",
-      "splits_sha256": "0dd54d1fda098398cea15552c8767cc0c0419e493b13e186b857c5003142bfcf"
+      "training_script_sha256": "082b1418676327d550f8dded1fae0665f768ab2e70529c3870bb45481141bbf1",
+      "current_script_sha256": "58f5c55175ea83c3ecfe8ba1da2388b826b8ffcbe500844817b12741537e3802",
+      "recovery": {
+        "evaluation_only": true,
+        "fit_blocked": true,
+        "model_artifact_hashes_unchanged": true,
+        "file_count": 85
+      },
+      "audit": "run: verified split isolation, saved fold indices, 3 validation scores, test MAE and saved fresh-process reload predictions."
     }
   },
-  "diagrams": {
+  "files": {
     "grouped-splits.png": {
-      "source_run": "grouped-312",
       "sha256": "331743b7e35cf4c172549541c2d0316f6b21374220818e0d502e1a25e2d56e69"
     },
+    "grouped-splits.json": {
+      "sha256": "fd7d2191009f3d49aeb981c238c8f3953b1fad89df58f97f211795f906d45efb"
+    },
+    "grouped-test-predictions.csv": {
+      "sha256": "84855e6645e6a875ecd0494092b86a5cfb77de175a5844c576eca3d3962bac7e"
+    },
+    "grouped-training-output.txt": {
+      "sha256": "911931db70e0e84358e51ec2a2f9375cfec6635de9ee95cbf6271044ff24edb1"
+    },
+    "grouped-evaluation-output.txt": {
+      "sha256": "a24802573eb3a5a52abced4a147c2e798b8469a2bf76430177c8c60c97fc449d"
+    },
+    "grouped-audit-output.txt": {
+      "sha256": "9b2eec5f414ae96b41867abca5f86d59e2eb66bac57dd67d21e640a75042e7c2"
+    },
     "time-splits.png": {
-      "source_run": "time-312",
       "sha256": "d31551bf353d271e38b47c1858b3f1877cbad2e8976644f76548c71fa99b3d44"
+    },
+    "time-splits.json": {
+      "sha256": "0dd54d1fda098398cea15552c8767cc0c0419e493b13e186b857c5003142bfcf"
+    },
+    "time-test-predictions.csv": {
+      "sha256": "69d154ff0f25c83df97792946e2b553ab91d067089066dba258cebb7ddc7a596"
+    },
+    "time-training-output.txt": {
+      "sha256": "03406f296a91c0339aa0a64b6db4a94a05fdb0422893146a88dea4bd64d14606"
+    },
+    "time-evaluation-output.txt": {
+      "sha256": "3697cc8bc2b4b8e569216c78dd834f953db7cbadfa25a32a86571cc9b519c9a9"
+    },
+    "time-audit-output.txt": {
+      "sha256": "9b2eec5f414ae96b41867abca5f86d59e2eb66bac57dd67d21e640a75042e7c2"
     }
   }
 }

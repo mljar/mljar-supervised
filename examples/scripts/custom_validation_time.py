@@ -1,10 +1,11 @@
 """Train on earlier daily rows and validate on later rows.
 
 Synthetic regression recipe, not a measured industry dataset or forecast benchmark.
-Install: python -m pip install 'mljar-supervised==1.4.0b1'
+Install: python -m pip install 'mljar-supervised==1.4.0'
 Run: python custom_validation_time.py --output AutoML_TimeValidation
 Uses CPU models, 60-second training budget, two threads, and no downloads.
-Use a fresh output directory. Follow the numbered steps in run().
+Use a fresh output directory for training. Use --evaluate-only with an existing
+output directory to repeat evaluation without training. Follow run() step by step.
 """
 
 import argparse
@@ -32,8 +33,12 @@ SEED = 42
 GAP = 7  # Seven daily rows, not an automatic choice for other datasets.
 
 
-def run(output):
-    output.mkdir(parents=True, exist_ok=False)
+def run(output, evaluate_only=False):
+    if evaluate_only:
+        if not (output / "automl/params.json").is_file():
+            raise FileNotFoundError("Evaluation requires an existing completed run.")
+    else:
+        output.mkdir(parents=True, exist_ok=False)
     # Step 1. Generate a daily synthetic process, with inputs known in advance.
     rng = np.random.default_rng(SEED)
     day = np.arange(360)
@@ -44,7 +49,14 @@ def run(output):
                          "planned_load": planned_load})
     data["response"] = 20 + .03 * day + 5 * weekend + 3 * planned_load + rng.normal(scale=.5, size=len(day))
     data = data.sort_values("date").reset_index(drop=True)
-    data.to_csv(output / "synthetic_data.csv", index=False)
+    if evaluate_only:
+        saved = pd.read_csv(output / "synthetic_data.csv")
+        current = data.copy()
+        if "date" in current:
+            current["date"] = current.date.dt.strftime("%Y-%m-%d")
+        pd.testing.assert_frame_equal(saved, current, check_dtype=False)
+    else:
+        data.to_csv(output / "synthetic_data.csv", index=False)
     X, y = data[["day", "weekend", "planned_load"]], data.response
     print("Synthetic daily example. Calendar and planned load are known before prediction.", flush=True)
 
@@ -70,7 +82,10 @@ def run(output):
               "gap_rows": GAP, "dates": data.date.dt.strftime("%Y-%m-%d").tolist(),
               "cv_indices_relative_to_train": [
                   {"train": a.tolist(), "validation": b.tolist()} for a, b in cv]}
-    (output / "splits.json").write_text(json.dumps(record, indent=2) + "\n")
+    if evaluate_only:
+        assert json.loads((output / "splits.json").read_text()) == record
+    else:
+        (output / "splits.json").write_text(json.dumps(record, indent=2) + "\n")
     from matplotlib.patches import Patch
     fig, ax = plt.subplots(figsize=(10, 3.2), layout="constrained")
     ax.broken_barh([(0, len(train))], (-.3, .6), facecolors="#0099cc")
@@ -91,22 +106,27 @@ def run(output):
     print(f"Development: {len(train)} days; gap: {GAP}; final test: {len(test)} days.", flush=True)
 
     # Step 4. Train using only the supplied development-data folds.
-    automl = AutoML(
-        results_path=str(output / "automl"), mode="Explain",
-        algorithms=["Baseline", "Linear", "Decision Tree"],
-        ml_task="regression", eval_metric="mae", total_time_limit=60,
-        validation_strategy={"validation_type": "custom"},
-        feature_discovery=False, golden_features=False, kmeans_features=False,
-        features_selection=False, train_ensemble=False, stack_models=False,
-        explain_level=1, n_jobs=2, random_state=SEED,
-    )
-    automl.fit(X_train, y_train, cv=cv)
+    if evaluate_only:
+        automl = AutoML(results_path=str(output / "automl"))
+    else:
+        # docs:fit:start
+        automl = AutoML(
+            results_path=str(output / "automl"), mode="Explain",
+            algorithms=["Baseline", "Linear", "Decision Tree"],
+            ml_task="regression", eval_metric="mae", total_time_limit=60,
+            validation_strategy={"validation_type": "custom"},
+            feature_discovery=False, golden_features=False, kmeans_features=False,
+            features_selection=False, train_ensemble=False, stack_models=False,
+            explain_level=1, n_jobs=2, random_state=SEED,
+        )
+        automl.fit(X_train.copy(), y_train.copy(), cv=cv)
+        # docs:fit:end
 
     # Step 5. Evaluate once on the reserved test rows.
     baseline = DummyRegressor(strategy="median").fit(X_train, y_train)
-    predictions = automl.predict(X_test)
+    predictions = automl.predict(X_test.copy())
     baseline_predictions = baseline.predict(X_test)
-    X_test.assign(actual=y_test, predicted=predictions,
+    X_test.assign(actual=y_test.to_numpy(), predicted=predictions,
                   baseline=baseline_predictions).to_csv(output / "test_predictions.csv", index=False)
     X_test.to_csv(output / "test_inputs.csv", index=False)
     print(f"Baseline test MAE: {mean_absolute_error(y_test, baseline_predictions):.4f}", flush=True)
@@ -126,7 +146,8 @@ def run(output):
     ], check=True)
     reloaded = np.load(output / "reloaded_predictions.npy")
     np.testing.assert_allclose(predictions, reloaded, rtol=1e-7, atol=1e-7)
-    automl.report()
+    if not evaluate_only:
+        automl.report()
     metrics = {
         "synthetic": True, "seed": SEED, "train_rows": len(X_train),
         "test_rows": len(X_test), "folds": len(cv),
@@ -146,6 +167,7 @@ def run(output):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=Path("AutoML_TimeValidation"))
+    parser.add_argument("--evaluate-only", action="store_true", help="Use the saved models; do not train.")
     args = parser.parse_args()
     with threadpool_limits(limits=2):
-        run(args.output.resolve())
+        run(args.output.resolve(), args.evaluate_only)

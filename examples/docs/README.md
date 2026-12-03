@@ -177,3 +177,30 @@ The Iris and Getting started interactive reports received a separate navigation
 cleanup: only the redundant top-level “Model blueprints” link list was removed.
 Their evidence records both report hashes and the change; model diagrams,
 leaderboard navigation and scores remain from their original runs.
+
+## Validation and explainability refresh (1.4.0)
+
+The grouped and time-ordered scripts were checked with published 1.4.0 in
+`performance-results/docs-validation-140-20261203T112130Z/`. Each used two CPU
+threads and a 60-second budget. `audit_custom_validation.py RUN_DIRECTORY`
+verifies the exact saved fold indices, group/time isolation, all validation MAEs,
+test metrics and recorded fresh-process reload predictions without fitting.
+
+The audit exposed target misalignment in the prediction CSV export after
+`predict()` reset its input index. The scripts now pass copies and assign targets
+positionally. The final exports were recovered with `--evaluate-only`, with
+`AutoML.fit` blocked and every saved model artifact hash checked unchanged.
+The original training scripts/logs and erroneous exports remain in the local run.
+The prior beta evidence is retained as `evidence-1.4.0b1.json`.
+
+`generate_custom_validation.py --check` also verifies the measured asset hashes
+and the current audited scripts. Update evidence deliberately after a new run or
+an audited evaluation-only correction; do not relabel old training as a new run.
+
+The explainability guide uses unchanged saved plots from the published 1.4.0
+Housing and Iris examples, plus coefficients from Titanic. The image provenance
+is in `assets/explainability/evidence.json`; run
+`python examples/docs/check_explainability.py` to verify its checksums.
+All seven images were visually inspected. The model-level SHAP importance image
+is used because the individual Housing learner summary has overlapping bars;
+that separate plotting issue is recorded in `REVIEW.md`.

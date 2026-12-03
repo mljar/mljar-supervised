@@ -1,0 +1,63 @@
+Synthetic example: 60 machines, 8 measurements each. IDs are not model inputs.
+Development: 384 rows / 48 machines; test: 96 rows / 12 machines.
+   ______________
+  [______________]
+  /              \      mljar automl
+ |     mljar      |     Automated Machine Learning
+ |     automl     |     v1.4.0
+  \______________/
+
+Mode: Explain
+Training budget: 1m
+CPU thread limit: 2
+GPU availability: could not be checked
+Results directory:
+  /home/piotr/sandbox/mljar-supervised/performance-results/docs-validation-140-20261203T112130Z/grouped/run/automl
+
+Task: regression
+Model selection metric: MAE (lower is better)
+
+Validation: custom splits
+Stacking: disabled
+Ensembling: disabled
+
+Planned steps:
+  1. Simple models
+  2. Default models
+
+Algorithms to try:
+  Simple models: Baseline, Decision Tree, Linear
+
+Models and steps may be skipped if time runs out.
+
+[1/2] Simple models...
+  Up to 3 models to check.
+Custom validation strategy
+Split 0.
+Train 256 samples.
+Validation 128 samples.
+Split 1.
+Train 256 samples.
+Validation 128 samples.
+Split 2.
+Train 256 samples.
+Validation 128 samples.
+  1_Baseline                             MAE 3.776823   0.5s
+  2_DecisionTree                         MAE 2.105630   2.75s
+  3_Linear                               MAE 1.861361   0.67s
+
+[2/2] Default models...
+  Skipped default models: no new candidates.
+
+Training finished in 6.58s
+Models trained: 3 (excluding ensembles)
+Selected model: 3_Linear
+Validation MAE: 1.861361
+
+Report:
+  /home/piotr/sandbox/mljar-supervised/performance-results/docs-validation-140-20261203T112130Z/grouped/run/automl/README.md
+Baseline test MAE: 3.3604
+AutoML test MAE: 1.1930
+Fresh-process reload agrees with the original predictions.
+Split diagram: /home/piotr/sandbox/mljar-supervised/performance-results/docs-validation-140-20261203T112130Z/grouped/run/splits.png
+Open report: file:///home/piotr/sandbox/mljar-supervised/performance-results/docs-validation-140-20261203T112130Z/grouped/run/automl/README.html

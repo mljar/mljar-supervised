@@ -103,5 +103,5 @@ including preprocessing and ensemble dependencies. See
 
 For complete training examples, follow the
 [concrete-strength](../tutorials/concrete-strength.md) or
-[customer-churn](../tutorials/customer-churn.md) tutorial. Their recorded beta-run
-screenshots retain their original results and appearance.
+[customer-churn](../tutorials/customer-churn.md) tutorial. Both include measured **1.4.0** runs, current report screenshots,
+and separate held-out test results.

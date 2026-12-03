@@ -1,0 +1,10 @@
+Synthetic daily example. Calendar and planned load are known before prediction.
+Fold 1: train days 0–165, gap 7, validate days 173–212.
+Fold 2: train days 0–205, gap 7, validate days 213–252.
+Fold 3: train days 0–245, gap 7, validate days 253–292.
+Development: 293 days; gap: 7; final test: 60 days.
+Baseline test MAE: 5.4866
+AutoML test MAE: 0.4226
+Fresh-process reload agrees with the original predictions.
+Split diagram: /home/piotr/sandbox/mljar-supervised/performance-results/docs-validation-140-20261203T112130Z/time/run/splits.png
+Open report: file:///home/piotr/sandbox/mljar-supervised/performance-results/docs-validation-140-20261203T112130Z/time/run/automl/README.html
