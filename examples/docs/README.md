@@ -267,3 +267,23 @@ measured tables, script download and self-contained notebook from committed
 evidence; its `--check` mode runs in docs CI and does not train. Refresh
 `assets/random/evidence.json` only from a measured, audited run. The separate
 `media-evidence.json` records actual report captures.
+
+## IP addresses (1.4.0)
+
+`examples/scripts/binary_classifier_ip_addresses.py` runs a tiny synthetic
+Decision Tree example with one CPU thread and a 30-second budget. The measured
+run, exact script, model and logs are preserved under
+`performance-results/docs-ip-140-20261203T121900Z/`. The script saves predictions
+and a fresh-process reload comparison inside `AutoML_IP/example/`.
+
+Run `examples/docs/audit_ip_addresses.py RESULTS_PATH` using the installed 1.4.0
+package, outside the checkout's import path. It inspects saved preprocessing,
+checks the numeric feature table and input edge cases, and never trains another
+model. Its use of preprocessing internals is for documentation verification,
+not a user-facing API recommendation.
+
+`generate_ip_addresses.py` syncs the downloadable script, code snippet, measured
+predictions and feature table from `assets/ip-addresses/evidence.json`. Use its
+`--check` mode in CI. Refresh evidence deliberately after changing the example;
+do not relabel an old run. This example teaches preprocessing, not test accuracy
+on network traffic. No report screenshot is needed for its numeric feature table.

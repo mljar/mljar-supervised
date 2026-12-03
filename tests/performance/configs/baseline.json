@@ -1,0 +1,26 @@
+{
+  "repeats": 3,
+  "defaults": {
+    "rows": 1000,
+    "features": 20,
+    "automl_seconds": 30,
+    "timeout_seconds": 90,
+    "jobs": 2,
+    "memory_gib": 4
+  },
+  "groups": [
+    {
+      "matrix": {
+        "task": [
+          "regression",
+          "binary_classification",
+          "multiclass_classification"
+        ],
+        "algorithm": [
+          "Decision Tree",
+          "LightGBM"
+        ]
+      }
+    }
+  ]
+}

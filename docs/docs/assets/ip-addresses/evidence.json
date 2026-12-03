@@ -1,0 +1,95 @@
+{
+  "recorded_on": "2026-12-03",
+  "run_directory": "performance-results/docs-ip-140-20261203T121900Z",
+  "release_commit": "41e3aa70c45c7f927fe68b11311ab72c0d718c62",
+  "source_script_sha256": "e34f1f93ba8a4d01d75b6ba3333e9e78d5b8bea63d4edda56ff6262db13f8930",
+  "summary": {
+    "version": "1.4.0",
+    "python": "3.11.10",
+    "platform": "Linux-6.8.0-79-generic-x86_64-with-glibc2.39",
+    "training_rows": 128,
+    "prediction_rows": 3,
+    "selected_model": "1_DecisionTree",
+    "cpu_threads": 1,
+    "training_budget_seconds": 30,
+    "prediction_labels_match_after_reload": true,
+    "probability_max_absolute_difference": 0.0,
+    "packages": {
+      "mljar-supervised": "1.4.0",
+      "numpy": "2.4.6",
+      "pandas": "3.1.2",
+      "scikit-learn": "1.9.1"
+    }
+  },
+  "audit": {
+    "passed": true,
+    "runtime_import": "/tmp/mljar-readme-140-runtime/lib/python3.11/site-packages/supervised/__init__.py",
+    "version": "1.4.0",
+    "fitting_rows": 96,
+    "validation_rows": 32,
+    "model_input_columns": [
+      "request_count",
+      "client_ip_IP_Version",
+      "client_ip_IP_IPv4_1",
+      "client_ip_IP_IPv4_3",
+      "client_ip_IP_IPv4_4",
+      "client_ip_IP_IPv6_1",
+      "client_ip_IP_IPv6_2",
+      "client_ip_IP_IPv6_8",
+      "client_ip_IP_Missing"
+    ],
+    "ip_schema": {
+      "version": 2,
+      "old_column": "client_ip",
+      "new_columns": [
+        "client_ip_IP_Version",
+        "client_ip_IP_IPv4_1",
+        "client_ip_IP_IPv4_3",
+        "client_ip_IP_IPv4_4",
+        "client_ip_IP_IPv6_1",
+        "client_ip_IP_IPv6_2",
+        "client_ip_IP_IPv6_8",
+        "client_ip_IP_Missing"
+      ],
+      "active_indices": [
+        0,
+        1,
+        3,
+        4,
+        5,
+        6,
+        12,
+        13
+      ]
+    },
+    "saved_threshold": 0.0,
+    "invalid_prediction_errors": {
+      "invalid": "Invalid IP address in column 'client_ip', row 0: 'invalid'",
+      "192.0.2.0/24": "Invalid IP address in column 'client_ip', row 0: '192.0.2.0/24'",
+      "192.0.2.1:80": "Invalid IP address in column 'client_ip', row 0: '192.0.2.1:80'",
+      "fe80::1%eth0": "Invalid IP address in column 'client_ip', row 0: 'fe80::1%eth0'"
+    },
+    "training_artifacts_unchanged": 4,
+    "checks": [
+      "Exact values of all nine model inputs",
+      "Schema fitted on the saved 96-row fitting split",
+      "Constant IP columns omitted",
+      "Single-row batches retain the schema",
+      "Equivalent IPv6 and surrounding whitespace",
+      "Labels and probabilities after reload",
+      "Malformed prediction values rejected",
+      "Categorical opt-out and mixed training values",
+      "IPv4-only schema handles new IPv6/missing inputs without adding columns"
+    ]
+  },
+  "asset_sha256": {
+    "predictions.csv": "109df5772918bdef95002ff71d7685bc0a40dd05d81b9989a4083197c70bc694",
+    "transformed-input.csv": "efaaf1893c1b72254134988e8982042434b77c24fe0d5a87f5eed87270a28265",
+    "run-output.txt": "7a670d682d661168f2eaf9bd655990795085d0e502d6308f8b3165fc38d41142"
+  },
+  "recovery_audit": {
+    "passed": true,
+    "fit_blocked": true,
+    "training_artifacts_unchanged": 4
+  }
+}

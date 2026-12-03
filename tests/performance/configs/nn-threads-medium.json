@@ -1,0 +1,33 @@
+{
+  "defaults": {
+    "seed": 1234,
+    "numpy_global_seed": 1234,
+    "jobs": 2,
+    "automl_seconds": 120,
+    "timeout_seconds": 300,
+    "memory_gib": 8,
+    "sample_seconds": 0.1,
+    "instrument": true,
+    "debug": true,
+    "algorithm": "Neural Network",
+    "predict_repeats": 1,
+    "record_nn_threads": true,
+    "save_predictions": true
+  },
+  "repeats": 1,
+  "groups": [
+    {
+      "case": {
+        "rows": 10000,
+        "features": 100
+      },
+      "matrix": {
+        "task": [
+          "regression",
+          "binary_classification",
+          "multiclass_classification"
+        ]
+      }
+    }
+  ]
+}

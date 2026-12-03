@@ -99,11 +99,11 @@ recorded version before comparing results.
 | Try tabular foundation models | [Kumo and TabICLv2](features/sdm.md) | Compatible hardware, first-use model downloads, and saved artifacts |
 | Choose a search strategy | [AutoML modes](features/modes.md) and [training stages](features/automl.md) | Budget, validation, and the work each mode performs |
 
-## More existing examples
+## More examples
 
-These entry points remain available while the collection is reviewed and refreshed.
-The random-data tutorial now uses a seeded 1.4.0 run with separate validation
-and test data.
+These focused examples have been checked with the released 1.4.0 package.
+The random-data tutorial separates validation from independent test data; the
+IP-address tutorial verifies preprocessing and saved-model predictions.
 
 - [Train with IP addresses](tutorials/ip-addresses.md).
 - [Understand validation noise on random data](tutorials/random.md).

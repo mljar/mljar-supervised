@@ -1,0 +1,105 @@
+{
+  "defaults": {
+    "automl_seconds": 120,
+    "timeout_seconds": 240,
+    "memory_gib": 32,
+    "optuna_seconds": 10
+  },
+  "groups": [
+    {
+      "case": {
+        "rows": 1000,
+        "features": 20
+      },
+      "matrix": {
+        "task": [
+          "regression",
+          "binary_classification",
+          "multiclass_classification"
+        ],
+        "mode": [
+          "Explain",
+          "Perform",
+          "Compete",
+          "Optuna"
+        ]
+      }
+    },
+    {
+      "case": {
+        "rows": 10000,
+        "features": 100
+      },
+      "matrix": {
+        "task": [
+          "regression",
+          "binary_classification",
+          "multiclass_classification"
+        ],
+        "mode": [
+          "Explain",
+          "Perform",
+          "Compete",
+          "Optuna"
+        ]
+      }
+    },
+    {
+      "case": {
+        "rows": 100000,
+        "features": 20
+      },
+      "matrix": {
+        "task": [
+          "regression",
+          "binary_classification",
+          "multiclass_classification"
+        ],
+        "mode": [
+          "Explain",
+          "Perform",
+          "Compete",
+          "Optuna"
+        ]
+      }
+    },
+    {
+      "case": {
+        "rows": 10000,
+        "features": 1000
+      },
+      "matrix": {
+        "task": [
+          "regression",
+          "binary_classification",
+          "multiclass_classification"
+        ],
+        "mode": [
+          "Explain",
+          "Perform",
+          "Compete",
+          "Optuna"
+        ]
+      }
+    },
+    {
+      "case": {
+        "rows": 500000,
+        "features": 1000
+      },
+      "matrix": {
+        "task": [
+          "regression",
+          "binary_classification",
+          "multiclass_classification"
+        ],
+        "mode": [
+          "Explain",
+          "Perform",
+          "Compete",
+          "Optuna"
+        ]
+      }
+    }
+  ]
+}

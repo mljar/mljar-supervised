@@ -1,0 +1,4 @@
+# Install into an environment with the project's training dependencies.
+psutil>=5.9
+pytest>=8
+# Optional: memray (native allocation diagnostics on selected cases).

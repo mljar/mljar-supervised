@@ -1,0 +1,45 @@
+{
+  "defaults": {
+    "rows": 10000,
+    "features": 100,
+    "automl_seconds": 60,
+    "timeout_seconds": 300,
+    "fit_cycles": 3,
+    "predict_repeats": 5,
+    "regenerate_each_fit": true
+  },
+  "groups": [
+    {
+      "case": {
+        "mixed": true,
+        "missing": 0.05,
+        "cardinality": 1000
+      },
+      "matrix": {
+        "task": [
+          "regression",
+          "binary_classification",
+          "multiclass_classification"
+        ],
+        "algorithm": [
+          "Linear",
+          "LightGBM"
+        ]
+      }
+    },
+    {
+      "case": {
+        "task": "binary_classification",
+        "imbalanced": true,
+        "algorithm": "LightGBM"
+      }
+    },
+    {
+      "case": {
+        "task": "multiclass_classification",
+        "classes": 50,
+        "algorithm": "LightGBM"
+      }
+    }
+  ]
+}

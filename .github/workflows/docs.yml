@@ -13,6 +13,7 @@ on:
       - docs/**
       - examples/scripts/concrete_strength.py
       - examples/scripts/customer_churn.py
+      - examples/scripts/binary_classifier_ip_addresses.py
       - examples/scripts/binary_classifier_random.py
       - examples/scripts/binary_classifier_Titanic.py
       - examples/scripts/binary_classifier_Titanic_app.py
@@ -35,6 +36,7 @@ on:
       - docs/**
       - examples/scripts/concrete_strength.py
       - examples/scripts/customer_churn.py
+      - examples/scripts/binary_classifier_ip_addresses.py
       - examples/scripts/binary_classifier_random.py
       - examples/scripts/binary_classifier_Titanic.py
       - examples/scripts/binary_classifier_Titanic_app.py
@@ -86,6 +88,7 @@ jobs:
           python examples/docs/generate_titanic.py --check
           python examples/docs/generate_prediction_apps.py --check
           python examples/docs/generate_random.py --check
+          python examples/docs/generate_ip_addresses.py --check
 
       - name: Build docs
         run: mkdocs build --strict -f docs/mkdocs.yml

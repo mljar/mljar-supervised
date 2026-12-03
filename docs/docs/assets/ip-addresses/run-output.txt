@@ -1,0 +1,22 @@
+Training input (first 10 rows, with target):
+  client_ip  request_count  target
+2001:db8::1              8       0
+  192.0.2.2             15       0
+2001:db8::3             22       0
+  192.0.2.4             29       0
+2001:db8::5             36       0
+  192.0.2.6             43       0
+2001:db8::7             50       0
+  192.0.2.8              7       0
+2001:db8::9             14       0
+  <missing>             21       0
+Prediction input:
+   client_ip  request_count
+ 192.0.2.200             12
+2001:db8::c8              7
+   <missing>              3
+   client_ip  request_count  prediction  probability_1
+ 192.0.2.200             12           1            1.0
+2001:db8::c8              7           1            1.0
+   <missing>              3           1            0.5
+Labels and probabilities match after fresh-process reload.

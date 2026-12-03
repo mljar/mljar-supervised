@@ -1,0 +1,24 @@
+{
+  "defaults": {
+    "automl_seconds": 30,
+    "timeout_seconds": 90,
+    "jobs": 2,
+    "memory_gib": 4
+  },
+  "groups": [
+    {
+      "case": {
+        "rows": 1000,
+        "features": 20,
+        "algorithm": "Decision Tree"
+      },
+      "matrix": {
+        "task": [
+          "regression",
+          "binary_classification",
+          "multiclass_classification"
+        ]
+      }
+    }
+  ]
+}

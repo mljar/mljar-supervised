@@ -1,0 +1,4 @@
+request_count,client_ip_IP_Version,client_ip_IP_IPv4_1,client_ip_IP_IPv4_3,client_ip_IP_IPv4_4,client_ip_IP_IPv6_1,client_ip_IP_IPv6_2,client_ip_IP_IPv6_8,client_ip_IP_Missing
+12,4.0,192.0,2.0,200.0,0.0,0.0,0.0,0.0
+7,6.0,0.0,0.0,0.0,8193.0,3512.0,200.0,0.0
+3,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0

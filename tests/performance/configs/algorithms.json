@@ -1,0 +1,41 @@
+{
+  "defaults": {
+    "automl_seconds": 300,
+    "timeout_seconds": 420,
+    "memory_gib": 32
+  },
+  "groups": [
+    {
+      "matrix": {
+        "rows": [
+          1000,
+          10000,
+          100000,
+          500000
+        ],
+        "features": [
+          20,
+          100,
+          1000
+        ],
+        "task": [
+          "regression",
+          "binary_classification",
+          "multiclass_classification"
+        ],
+        "algorithm": [
+          "Baseline",
+          "Linear",
+          "Decision Tree",
+          "Random Forest",
+          "Extra Trees",
+          "LightGBM",
+          "Xgboost",
+          "CatBoost",
+          "Neural Network",
+          "Nearest Neighbors"
+        ]
+      }
+    }
+  ]
+}

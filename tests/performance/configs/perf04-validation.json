@@ -1,0 +1,26 @@
+{
+  "defaults": {
+    "seed": 1234,
+    "jobs": 2,
+    "automl_seconds": 300,
+    "timeout_seconds": 600,
+    "memory_gib": 24,
+    "sample_seconds": 0.1,
+    "instrument": true,
+    "debug": true,
+    "features": 1000,
+    "task": "regression",
+    "algorithm": "Baseline",
+    "predict_repeats": 1,
+    "validation_only": true,
+    "validation_kind": "split"
+  },
+  "repeats": 3,
+  "groups": [
+    {
+      "case": {
+        "rows": 500000
+      }
+    }
+  ]
+}

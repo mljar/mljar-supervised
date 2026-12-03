@@ -1,35 +1,58 @@
 ---
 title: "Train Machine Learning Models with IP Addresses"
-description: "Use raw IPv4 and IPv6 addresses in MLJAR AutoML. Follow a synthetic Python example of automatic IP detection, preprocessing, and model training."
+description: "Pass raw IPv4 and IPv6 addresses to MLJAR AutoML. See verified 1.4.0 feature transformations, predictions, and saved-model reload behavior."
 ---
+
 # Train with IP addresses
 
-Pass raw IPv4/IPv6 strings directly to `AutoML.fit()`. IP detection and numeric
-transformation are automatic; no additional configuration is needed.
+Pass IPv4 and IPv6 strings directly to `AutoML.fit()`. AutoML recognizes the
+addresses, turns their components into numeric features, and saves that
+transformation with the model. You still pass raw strings when predicting.
 
-This example uses synthetic data with labels based on address components. It
-demonstrates the preprocessing workflow rather than a real-world prediction task.
+This small example uses invented labels based on address components. It teaches
+preprocessing and model persistence; it does not measure performance on real
+network traffic or detect malicious addresses.
 
+## Run the example
+
+Install into a fresh environment using [the installation guide](../install.md):
+
+```bash
+python -m pip install "mljar-supervised==1.4.0"
+python binary_classifier_ip_addresses.py --results-path AutoML_IP
+```
+
+Download the [complete script](../assets/ip-addresses/binary_classifier_ip_addresses.py).
+It uses one CPU thread, no GPU, and a 30-second training budget. Use a new results
+directory for training. The script checks labels and probabilities again in a
+fresh Python process after loading the saved model.
+
+The main steps below use the same data and training configuration as the script:
+
+<!-- ip-code:start -->
 ```python
-import numpy as np
+from pathlib import Path
 import pandas as pd
 from supervised import AutoML
 
-X = pd.DataFrame({
-    "client_ip": [
-        f"192.0.2.{i}" if i % 2 == 0 else f"2001:db8::{i:x}"
-        for i in range(1, 129)
-    ],
-    "request_count": [(i * 7) % 50 + 1 for i in range(1, 129)],
-})
-y = pd.Series([int(i > 64) for i in range(1, 129)])
+results_path = Path("AutoML_IP")
+
+# Synthetic labels depend on address components, purely for demonstration.
+rows = 128
+X = pd.DataFrame(
+    {
+        "client_ip": [
+            f"192.0.2.{i}" if i % 2 == 0 else f"2001:db8::{i:x}"
+            for i in range(1, rows + 1)
+        ],
+        "request_count": [(i * 7) % 50 + 1 for i in range(1, rows + 1)],
+    }
+)
+y = pd.Series([int(i > rows // 2) for i in range(1, rows + 1)])
 X.loc[[9, 89], "client_ip"] = None
 
-print("Training input (first 10 rows, with target):")
-print(X.assign(target=y).head(10).fillna("<missing>").to_string(index=False))
-
 automl = AutoML(
-    results_path="AutoML_IP",
+    results_path=str(results_path),
     algorithms=["Decision Tree"],
     total_time_limit=30,
     train_ensemble=False,
@@ -43,160 +66,142 @@ automl = AutoML(
     n_jobs=1,
     verbose=0,
 )
-automl.fit(X, y)
+automl.fit(X.copy(), y.copy())
 
-new_data = pd.DataFrame({
-    "client_ip": ["192.0.2.200", "2001:db8::c8", None],
-    "request_count": [12, 7, 3],
-})
-print("Prediction input:")
-print(new_data.fillna("<missing>").to_string(index=False))
-predictions = automl.predict(new_data.copy())
-
-restored = AutoML(results_path="AutoML_IP")
-np.testing.assert_array_equal(
-    predictions, restored.predict(new_data.copy())
+new_data = pd.DataFrame(
+    {
+        "client_ip": ["192.0.2.200", "2001:db8::c8", None],
+        "request_count": [12, 7, 3],
+    }
 )
-print(new_data.assign(prediction=predictions))
+print(automl.predict(new_data.copy()))
 ```
+<!-- ip-code:end -->
 
-Both training and prediction use raw strings. The model stores the generated
-feature schema and reuses it after reload, including for addresses absent during
-training and missing values that first appear during prediction.
+The data contain **128 rows** with two inputs: `client_ip` and `request_count`.
+The target is 1 for row numbers above 64 and 0 otherwise. Two IP values are
+missing. The target is passed separately as `y`, not included in the inputs.
 
-## Inspect the input
+This uses the default **Explain** mode and one shuffled, stratified 75%/25%
+validation split: **96 fitting rows and 32 validation rows**. The three prediction
+examples are new inputs, not an independently labeled test set. No test accuracy
+is claimed.
 
-The training input printout begins with:
+## Recorded predictions
 
-```text
-Training input (first 10 rows, with target):
-  client_ip  request_count  target
-2001:db8::1              8       0
-  192.0.2.2             15       0
-2001:db8::3             22       0
-  192.0.2.4             29       0
-2001:db8::5             36       0
-  192.0.2.6             43       0
-2001:db8::7             50       0
-  192.0.2.8              7       0
-2001:db8::9             14       0
-  <missing>             21       0
-```
+<!-- ip-results:start -->
+Recorded on **2026-12-03**, using released **MLJAR AutoML 1.4.0** and Python **3.11.10** on Linux.
 
-`target` is shown alongside the input for inspection; it is passed separately as
-`y` and is not an input feature. `<missing>` is a display label only: the data
-passed to AutoML still contains a missing value.
+| client_ip | request_count | Predicted class | probability_1 |
+| --- | ---: | ---: | ---: |
+| `192.0.2.200` | 12 | 1 | 1.0000 |
+| `2001:db8::c8` | 7 | 1 | 1.0000 |
+| `<missing>` | 3 | 1 | 0.5000 |
 
-The raw prediction input is:
+All three labels and probabilities matched after fresh-process reload. The saved feature values, fitting split, unchanged model files and input edge cases also passed the audit. [Measurement record](../assets/ip-addresses/evidence.json) · [Raw output](../assets/ip-addresses/run-output.txt).
+<!-- ip-results:end -->
 
-```text
-Prediction input:
-   client_ip  request_count
- 192.0.2.200             12
-2001:db8::c8              7
-   <missing>              3
-```
+`probability_1` is the predicted probability for class 1. `predict()` turns
+probabilities into labels using a threshold chosen from validation data. These
+outputs belong to this toy model; even a probability of 1.0 does not establish
+certainty on new real-world data.
 
-## What features are constructed?
+`<missing>` is only a display label. The actual input contains `None` or a pandas
+missing value, not that literal string.
 
-The input has two columns: `client_ip` and `request_count`. AutoML replaces
-`client_ip` with numeric features, keeping only those that vary in training.
-There are **14 candidate IP columns**. For this training input, six are always
-zero and are omitted, leaving **8 IP columns**. The nonconstant numeric
-`request_count` column stays unchanged with the Decision Tree configuration used
-here, giving **9 model input columns**. Components are ordered from left to right
-in the address:
+## What reaches the model?
 
-| Candidate columns | Maximum count | Meaning |
-| --- | --- | --- |
-| `client_ip_IP_Version` | 1 | `4` for IPv4, `6` for IPv6, `0` for missing |
-| `client_ip_IP_IPv4_1` through `client_ip_IP_IPv4_4` | 4 | Decimal IPv4 octets, each between `0` and `255` |
-| `client_ip_IP_IPv6_1` through `client_ip_IP_IPv6_8` | 8 | Expanded IPv6 groups converted from hexadecimal to decimal, each between `0` and `65535` |
-| `client_ip_IP_Missing` | 1 | `1` for missing, otherwise `0` |
+An IP column can produce up to **14 numeric features**:
 
-The table below shows the exact numeric values constructed for the three
-prediction rows after omitting constant training features. It is transposed for
-readability: **each row names a separate
-model input column**, and every value is a scalar number.
+| Feature group | Count | Values |
+| --- | ---: | --- |
+| Address version | 1 | 4 for IPv4, 6 for IPv6, 0 for missing |
+| IPv4 components | 4 | Four decimal numbers from 0 to 255 |
+| IPv6 components | 8 | Eight expanded groups, converted from hexadecimal to decimal |
+| Missing indicator | 1 | 1 for missing, otherwise 0 |
 
-| Source input column | Model input column | IPv4 row: `192.0.2.200` | IPv6 row: `2001:db8::c8` | Missing IP row |
-| --- | --- | ---: | ---: | ---: |
-| `client_ip` | `client_ip_IP_Version` | 4 | 6 | 0 |
-| `client_ip` | `client_ip_IP_IPv4_1` | 192 | 0 | 0 |
-| `client_ip` | `client_ip_IP_IPv4_3` | 2 | 0 | 0 |
-| `client_ip` | `client_ip_IP_IPv4_4` | 200 | 0 | 0 |
-| `client_ip` | `client_ip_IP_IPv6_1` | 0 | 8193 | 0 |
-| `client_ip` | `client_ip_IP_IPv6_2` | 0 | 3512 | 0 |
-| `client_ip` | `client_ip_IP_IPv6_8` | 0 | 200 | 0 |
-| `client_ip` | `client_ip_IP_Missing` | 0 | 0 | 1 |
-| `request_count` | `request_count` (unchanged) | 12 | 7 | 3 |
+For IPv6, `::` expands to zero groups. For example, `2001:db8::c8` contains the
+decimal values **8193**, **3512**, and **200**. IPv4 components are zero for IPv6
+addresses, and vice versa. A missing address has zero components and a missing
+indicator of 1.
+
+The original string column is removed. Generated features that are constant
+in the learner's **fitting rows** are also removed. In this recorded run, six IP
+features are always zero, leaving **8 IP features**. Together with the unchanged
+`request_count`, that gives **9 model inputs**.
+
+These are the actual values recovered from the saved preprocessing pipeline.
+The table is transposed: each row is one numeric feature, not a list stored in a
+cell. Feature suffixes number components from left to right.
+
+<!-- ip-features:start -->
+| Model input column | IPv4: `192.0.2.200` | IPv6: `2001:db8::c8` | Missing IP |
+| --- | ---: | ---: | ---: |
+| `request_count` | 12 | 7 | 3 |
+| `client_ip_IP_Version` | 4 | 6 | 0 |
+| `client_ip_IP_IPv4_1` | 192 | 0 | 0 |
+| `client_ip_IP_IPv4_3` | 2 | 0 | 0 |
+| `client_ip_IP_IPv4_4` | 200 | 0 | 0 |
+| `client_ip_IP_IPv6_1` | 0 | 8193 | 0 |
+| `client_ip_IP_IPv6_2` | 0 | 3512 | 0 |
+| `client_ip_IP_IPv6_8` | 0 | 200 | 0 |
+| `client_ip_IP_Missing` | 0 | 0 | 1 |
+<!-- ip-features:end -->
 
 `client_ip_IP_IPv4_2` and `client_ip_IP_IPv6_3` through
-`client_ip_IP_IPv6_7` are omitted because they are zero for every training row.
-The original `client_ip` string column is removed from model inputs. No feature
-contains a list, and `request_count` remains a single numeric column. Its values
-are independent of whether the IP address is IPv4, IPv6, or missing.
+`client_ip_IP_IPv6_7` were omitted because they were constant. The Decision Tree
+uses the remaining numbers directly. Algorithms that need scaling learn it
+from their fitting data.
 
-For IPv6, `::` expands to the omitted zero groups. The hexadecimal groups `2001`,
-`db8`, and `c8` become decimal values `8193`, `3512`, and `200` respectively.
-Unused components for the other address version are zero-filled. The missing
-indicator, when retained, distinguishes missing addresses from valid all-zero addresses such as
-`0.0.0.0` and `::`.
+### New inputs reuse the saved columns
 
-### Constant columns are dropped after transformation
+Each learner saves the columns chosen from its own fitting data. Validation,
+prediction and reload reuse that same set. A new prediction batch cannot add
+columns that were dropped or remove retained columns that happen to be constant
+in the batch.
 
-After expanding an IP column, AutoML keeps only generated columns with at least
-two distinct values in the learner's training data. Constant columns are dropped
-before scaling. This includes version, individual components, and the missing
-indicator; none of them is always kept.
+For example, fitting the IP transformer on only `192.0.2.1`, `192.0.2.2` and
+`192.0.2.3` keeps just `client_ip_IP_IPv4_4`. The version, other components and
+missing indicator are all constant and are dropped. A later IPv6 or missing
+address is accepted, but both have zero in that one retained column. The model
+cannot distinguish them using this IP feature alone.
 
-For example, if training contains only `192.0.2.1`, `192.0.2.2`, and `192.0.2.3`:
+## Reload without training
 
-| Candidate feature | Training values | Outcome |
-| --- | --- | --- |
-| `client_ip_IP_Version` | Always `4` | Dropped |
-| `client_ip_IP_IPv4_1` | Always `192` | Dropped |
-| `client_ip_IP_IPv4_2` | Always `0` | Dropped |
-| `client_ip_IP_IPv4_3` | Always `2` | Dropped |
-| `client_ip_IP_IPv4_4` | `1`, `2`, `3` | Kept |
-| All eight IPv6 components | Always `0` | Dropped |
-| `client_ip_IP_Missing` | Always `0` | Dropped |
+Keep the entire `AutoML_IP` directory. Load it in another Python process and
+pass the same input column names:
 
-Each learner saves its selection from its training fold. Validation, prediction,
-and reload reuse exactly those columns. Dropped columns are never added back,
-even if new data would make them vary. Retained columns are not dropped when a
-prediction batch happens to contain constant values.
+```python
+from supervised import AutoML
 
-A new IPv6 or missing address is accepted, but only the retained features reach
-the model. In this IPv4-only example, no version, IPv6, or missing-indicator
-feature is available to distinguish those cases.
-
-The Decision Tree in this example uses these values directly. Algorithms that
-require scaling use scaling learned from the training data. You continue to pass
-raw addresses to `predict()`; AutoML constructs the numeric columns internally.
-
-## Run the script
-
-From a repository checkout with `mljar-supervised` installed:
-
-```bash
-python examples/scripts/binary_classifier_ip_addresses.py --results-path AutoML_IP
+restored = AutoML(results_path="AutoML_IP")
+predictions = restored.predict(new_data.copy())
+probabilities = restored.predict_proba(new_data.copy())[:, 1]
 ```
 
-The [complete script](https://github.com/mljar/mljar-supervised/blob/master/examples/scripts/binary_classifier_ip_addresses.py)
-checks prediction equality after reload. Use a fresh results directory for a new
-training run.
+To repeat the script's three-row prediction and reload check on a completed run:
+
+```bash
+python binary_classifier_ip_addresses.py --results-path AutoML_IP --evaluate-only
+```
+
+The script saves inputs, predictions, reload outputs and environment details in
+`AutoML_IP/example/`. Evaluation-only mode does not call `fit()`.
 
 ## Supported inputs
 
-- Every non-missing training value must be a valid plain IPv4 or IPv6 string.
-- Surrounding whitespace is ignored; equivalent IPv6 spellings are accepted.
-- Explicit pandas `category` columns retain categorical handling. To use that
-  behavior, assign `X["client_ip"] = X["client_ip"].astype("category")` before fit.
-- Mixed IP/non-IP training columns follow existing categorical/text handling.
-- Once detected as IP, malformed prediction values raise a column/row error.
-- CIDR notation, ports, and IPv6 zone identifiers are excluded.
+- Every non-missing value in a detected training IP column must be a valid plain
+  IPv4 or IPv6 string. Mixed IP/non-IP columns use categorical or text handling.
+- Surrounding whitespace is ignored. Equivalent IPv6 spellings produce the same
+  numeric values.
+- Explicit pandas `category` columns keep categorical handling. Use
+  `X["client_ip"] = X["client_ip"].astype("category")` to request that behavior.
+- Once a column is detected as IP, malformed prediction values raise an error
+  identifying the column and row. They are not silently treated as missing.
+- CIDR notation, addresses with ports, and IPv6 zone identifiers are not supported.
+- Empty or constant input columns can be removed before IP expansion, just like
+  other empty or constant features.
 
-See [Preprocessing](../features/preprocessing.md#ip-address-features) for generated
-features and missing-value behavior, and [Save and Load models](../features/save-and-load-models.md)
-for model persistence.
+See [Preprocessing](../features/preprocessing.md#ip-address-features) for the
+reference and [Save and Load models](../features/save-and-load-models.md) for
+model persistence.

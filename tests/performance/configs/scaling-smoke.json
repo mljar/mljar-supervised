@@ -1,0 +1,34 @@
+{
+  "defaults": {
+    "automl_seconds": 90,
+    "timeout_seconds": 180,
+    "memory_gib": 24,
+    "jobs": 2
+  },
+  "groups": [
+    {
+      "case": {
+        "task": "regression",
+        "algorithm": "Baseline",
+        "rows": 500000,
+        "features": 1000
+      }
+    },
+    {
+      "case": {
+        "task": "binary_classification",
+        "algorithm": "LightGBM",
+        "rows": 10000,
+        "features": 1000
+      }
+    },
+    {
+      "case": {
+        "task": "multiclass_classification",
+        "algorithm": "Decision Tree",
+        "rows": 100000,
+        "features": 100
+      }
+    }
+  ]
+}

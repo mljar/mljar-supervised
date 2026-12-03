@@ -1,0 +1,28 @@
+{
+  "defaults": {
+    "rows": 1000,
+    "features": 20,
+    "automl_seconds": 20,
+    "timeout_seconds": 75,
+    "memory_gib": 4,
+    "jobs": 2,
+    "optuna_seconds": 1
+  },
+  "groups": [
+    {
+      "matrix": {
+        "task": [
+          "regression",
+          "binary_classification",
+          "multiclass_classification"
+        ],
+        "mode": [
+          "Explain",
+          "Perform",
+          "Compete",
+          "Optuna"
+        ]
+      }
+    }
+  ]
+}

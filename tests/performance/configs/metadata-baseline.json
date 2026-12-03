@@ -1,0 +1,123 @@
+{
+  "threads": 2,
+  "defaults": {
+    "seed": 1234,
+    "dtype": "float64",
+    "order": "C",
+    "task": "regression",
+    "timeout_seconds": 600,
+    "memory_gib": 24,
+    "sample_seconds": 0.05
+  },
+  "groups": [
+    {
+      "case": {
+        "rows": 10000,
+        "features": 100
+      },
+      "repeats": 5
+    },
+    {
+      "case": {
+        "rows": 10000,
+        "features": 1000
+      },
+      "repeats": 5
+    },
+    {
+      "case": {
+        "rows": 10000,
+        "features": 1000,
+        "order": "F"
+      },
+      "repeats": 5
+    },
+    {
+      "case": {
+        "rows": 100000,
+        "features": 100
+      },
+      "repeats": 5
+    },
+    {
+      "case": {
+        "rows": 400000,
+        "features": 1000
+      },
+      "repeats": 3
+    },
+    {
+      "case": {
+        "rows": 400000,
+        "features": 1000,
+        "order": "F"
+      },
+      "repeats": 3
+    },
+    {
+      "case": {
+        "rows": 500000,
+        "features": 1000
+      },
+      "repeats": 3
+    },
+    {
+      "case": {
+        "rows": 400000,
+        "features": 1000,
+        "dtype": "float32"
+      },
+      "repeats": 3
+    },
+    {
+      "case": {
+        "rows": 10000,
+        "features": 1000,
+        "missing": 0.1
+      },
+      "repeats": 5
+    },
+    {
+      "case": {
+        "rows": 10000,
+        "features": 100,
+        "mixed": true
+      },
+      "repeats": 5
+    },
+    {
+      "case": {
+        "rows": 100000,
+        "features": 100,
+        "mixed": true
+      },
+      "repeats": 3
+    },
+    {
+      "case": {
+        "rows": 10000,
+        "features": 100,
+        "mixed": true,
+        "task": "binary_classification"
+      },
+      "repeats": 3
+    },
+    {
+      "case": {
+        "rows": 10000,
+        "features": 100,
+        "mixed": true,
+        "task": "multiclass_classification"
+      },
+      "repeats": 3
+    },
+    {
+      "case": {
+        "rows": 10000,
+        "features": 1000,
+        "profile": true
+      },
+      "repeats": 1
+    }
+  ]
+}
