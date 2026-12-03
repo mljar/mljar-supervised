@@ -1,0 +1,164 @@
+{
+  "recorded_on": "2026-12-03",
+  "metrics": {
+    "dataset": "Drug consumption (Cannabis)",
+    "version": "1.4.0",
+    "commit": "41e3aa70c45c7f927fe68b11311ab72c0d718c62",
+    "python": "3.11.10",
+    "platform": "Linux-6.8.0-79-generic-x86_64-with-glibc2.39",
+    "dataset_sha256": "145a0af23d90744950c77d3283ba02a44494cfd839d503eb2ae000f6986cd9e5",
+    "train_rows": 1508,
+    "test_rows": 377,
+    "features": [
+      "age",
+      "education",
+      "country",
+      "ethnicity",
+      "nscore",
+      "escore",
+      "oscore",
+      "ascore",
+      "cscore",
+      "impuslive",
+      "ss"
+    ],
+    "cpu_threads": 2,
+    "training_budget_seconds": 120,
+    "fit_wall_seconds": 123.01089174000117,
+    "validation_strategy": {
+      "validation_type": "kfold",
+      "k_folds": 8,
+      "repeats": 1,
+      "shuffle": true,
+      "stratify": true,
+      "random_seed": 1906,
+      "X_path": "/home/piotr/sandbox/mljar-supervised/performance-results/docs-fairness-140-20261203T103635Z/multi_class_drug_fairness/run/automl/X.data",
+      "y_path": "/home/piotr/sandbox/mljar-supervised/performance-results/docs-fairness-140-20261203T103635Z/multi_class_drug_fairness/run/automl/y.data",
+      "results_path": "/home/piotr/sandbox/mljar-supervised/performance-results/docs-fairness-140-20261203T103635Z/multi_class_drug_fairness/run/automl",
+      "sensitive_features_path": "/home/piotr/sandbox/mljar-supervised/performance-results/docs-fairness-140-20261203T103635Z/multi_class_drug_fairness/run/automl/sensitive_features.data"
+    },
+    "auto_cv_policy": {
+      "max_folds": 8,
+      "repeats": 1,
+      "fixed_folds": true,
+      "fairness_cv": true,
+      "small_data": true,
+      "training_rows": 1508,
+      "smallest_class_count": 331,
+      "reason": "ordinary 8-fold CV for fairness"
+    },
+    "selected_validation_row": {
+      "name": "1_Linear_SampleWeigthing_Update_3",
+      "model_type": "Linear",
+      "is_stacked": false,
+      "metric_type": "logloss",
+      "metric_value": 0.746251277625561,
+      "train_time": 6.65,
+      "mean_fold_metric_value": null,
+      "selected_boosting_rounds": null,
+      "fairness_metric": "demographic_parity_ratio",
+      "fairness_gender__never_used": 0.5709,
+      "fairness_gender__not_in_last_year": 0.9975,
+      "fairness_gender__used_in_last_year": 0.7551,
+      "is_fair": false
+    },
+    "prediction_threshold": null,
+    "held_out": {
+      "groups": [
+        {
+          "group": "Female",
+          "rows": 189,
+          "selection_rate_never_used": 0.381,
+          "selection_rate_not_in_last_year": 0.0423,
+          "selection_rate_used_in_last_year": 0.5767
+        },
+        {
+          "group": "Male",
+          "rows": 188,
+          "selection_rate_never_used": 0.2074,
+          "selection_rate_not_in_last_year": 0.0266,
+          "selection_rate_used_in_last_year": 0.766
+        }
+      ],
+      "ratios": {
+        "never_used": 0.5444,
+        "not_in_last_year": 0.6288,
+        "used_in_last_year": 0.7529
+      },
+      "log_loss": 0.7637356176111814,
+      "accuracy": 0.6392572944297082
+    },
+    "reload_max_absolute_difference": 0.0,
+    "packages": {
+      "mljar-supervised": "1.4.0",
+      "numpy": "2.4.6",
+      "pandas": "3.1.2",
+      "scikit-learn": "1.9.1",
+      "lightgbm": "4.7.0"
+    }
+  },
+  "audit": {
+    "passed": true,
+    "checks": [
+      "disjoint train/test source rows",
+      "source targets and groups match saved OOF rows",
+      "8 ordinary CV folds",
+      "one out-of-fold prediction per training row",
+      "mean-fold validation task score",
+      "pooled validation fairness ratios",
+      "held-out group counts and metrics",
+      "fresh-process reload comparison recorded by example"
+    ],
+    "validation_groups": [
+      {
+        "group": "Female",
+        "rows": 753,
+        "never_used": 0.413,
+        "not_in_last_year": 0.0398,
+        "used_in_last_year": 0.5471
+      },
+      {
+        "group": "Male",
+        "rows": 755,
+        "never_used": 0.2358,
+        "not_in_last_year": 0.0397,
+        "used_in_last_year": 0.7245
+      }
+    ],
+    "validation_ratios": {
+      "never_used": 0.5709,
+      "not_in_last_year": 0.9975,
+      "used_in_last_year": 0.7551
+    },
+    "validation_fold_scores": [
+      0.7488285444360253,
+      0.6984235690451404,
+      0.7475235406435147,
+      0.7781196437383332,
+      0.7596690576822316,
+      0.7407915754498268,
+      0.7407188688306164,
+      0.7559355389563073
+    ],
+    "file_sha256": {
+      "summary.json": "6435cd3cb6216d5c7592dcd77e04086f68f31f3955f0e8f044f3fc9e9388f5a4",
+      "split.json": "2b8c7d533c76662671d49726f5f6c51c923d62ecca1bb4141fc211c7bb9ae7b3",
+      "test_predictions.csv": "3f9dde8567a558d279309a4f81329264df59d1761c60cecb7504100653b286c5",
+      "automl/1_Linear_SampleWeigthing_Update_3/framework.json": "ecfffcd6006c9c6fcb60c5b99cce093e40caff5968d09c6054f390ad04c653e6",
+      "automl/1_Linear_SampleWeigthing_Update_3/predictions_validation_folds.csv": "387a537d459ef806484c325bd23f2bb837b0d8c10ddb0be49a150051138d1220",
+      "automl/1_Linear_SampleWeigthing_Update_3/predictions_out_of_folds.csv": "dec96b9e7c29b8773027f7401345a7a9ad48150f52ca284418c1475f1892da33"
+    }
+  },
+  "resources": {
+    "exit_code": 0,
+    "total_process_wall_seconds": 131.3080470190016,
+    "sampled_peak_parent_plus_children_rss_bytes": 1806381056,
+    "rss_sampling_interval_seconds": 0.1,
+    "host_ram_bytes": 269944496128,
+    "logical_cpus": 36,
+    "platform": "Linux-6.8.0-79-generic-x86_64-with-glibc2.39"
+  },
+  "wheel_sha256": "f70eb94575fa283691ce750db2f71599b1d9dc61adabd769275b97057cdeb822",
+  "evaluation_note": "Evaluation reused saved models to correct source-row bookkeeping and match 1.4.0 classification rate rounding. No retraining. The training log contains the training output; evaluation-log.txt and evidence.json contain the audited final evaluation.",
+  "source_script_sha256": "426b168c587ed416731ea8d26b0234312b6e5e4582013a90731a28ce5bed6b8d"
+}

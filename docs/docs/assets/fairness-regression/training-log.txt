@@ -1,0 +1,89 @@
+   ______________
+  [______________]
+  /              \      mljar automl
+ |     mljar      |     Automated Machine Learning
+ |     automl     |     v1.4.0
+  \______________/
+
+Mode: Explain
+Training budget: 2m
+CPU thread limit: 2
+GPU availability: could not be checked
+Results directory:
+  /home/piotr/sandbox/mljar-supervised/performance-results/docs-fairness-140-20261203T103635Z/regression_housing_fairness/run/automl
+
+Task: regression
+Model selection metric: MAE (lower is better)
+
+Validation: 8-fold CV, 1 repeat
+Stacking: disabled (small dataset)
+Ensembling: disabled
+
+Planned steps:
+  1. Simple models
+  2. Default models
+  3. Fairness tuning
+  4. Fairness tuning: round 1
+  5. Fairness tuning: round 2
+  6. Fairness tuning: round 3
+  7. Fairness tuning: round 4
+  8. Fairness tuning: round 5
+  9. Fairness tuning: round 6
+  10. Fairness tuning: round 7
+  11. Fairness tuning: round 8
+  12. Fairness tuning: round 9
+  13. Fairness tuning: round 10
+
+Algorithms to try:
+  Simple models: Linear
+  Default models: LightGBM
+
+Models and steps may be skipped if time runs out.
+
+[1/13] Simple models...
+  Up to 1 model to check.
+  1_Linear                               MAE 56085.084694   5.05s
+
+[2/13] Default models...
+  Up to 1 model to check.
+  2_Default_LightGBM                     MAE 34471.052898   16.91s
+
+[3/13] Fairness tuning...
+  Up to 1 model to check.
+  1_Linear_SampleWeigthing               MAE 56232.560549   2.35s
+
+[4/13] Fairness tuning: round 1...
+  Up to 1 model to check.
+  1_Linear_SampleWeigthing_Update_1      MAE 56185.325551   2.5s
+
+[5/13] Fairness tuning: round 2...
+  Up to 1 model to check.
+  1_Linear_SampleWeigthing_Update_2      MAE 56117.912427   2.57s
+
+[6/13] Fairness tuning: round 3...
+  Up to 1 model to check.
+  1_Linear_SampleWeigthing_Update_3      MAE 56021.191034   2.64s
+
+[7/13] Fairness tuning: round 4...
+  Up to 1 model to check.
+  1_Linear_SampleWeigthing_Update_4      MAE 57128.472325   2.78s
+
+[8/13] Fairness tuning: round 5...
+
+[9/13] Fairness tuning: round 6...
+
+[10/13] Fairness tuning: round 7...
+
+[11/13] Fairness tuning: round 8...
+
+[12/13] Fairness tuning: round 9...
+
+[13/13] Fairness tuning: round 10...
+
+Training finished in 44.97s
+Models trained: 7 (excluding ensembles)
+Selected model: 2_Default_LightGBM
+Validation MAE: 34471.052898
+
+Report:
+  /home/piotr/sandbox/mljar-supervised/performance-results/docs-fairness-140-20261203T103635Z/regression_housing_fairness/run/automl/README.md

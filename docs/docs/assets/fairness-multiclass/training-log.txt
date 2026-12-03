@@ -1,0 +1,110 @@
+   ______________
+  [______________]
+  /              \      mljar automl
+ |     mljar      |     Automated Machine Learning
+ |     automl     |     v1.4.0
+  \______________/
+
+Mode: Explain
+Training budget: 2m
+CPU thread limit: 2
+GPU availability: could not be checked
+Results directory:
+  /home/piotr/sandbox/mljar-supervised/performance-results/docs-fairness-140-20261203T103635Z/multi_class_drug_fairness/run/automl
+
+Task: multiclass classification
+Model selection metric: log loss (lower is better)
+
+Validation: stratified 8-fold CV, 1 repeat
+Stacking: disabled (small dataset)
+Ensembling: disabled
+
+Planned steps:
+  1. Simple models
+  2. Default models
+  3. Fairness tuning
+  4. Fairness tuning: round 1
+  5. Fairness tuning: round 2
+  6. Fairness tuning: round 3
+  7. Fairness tuning: round 4
+  8. Fairness tuning: round 5
+  9. Fairness tuning: round 6
+  10. Fairness tuning: round 7
+  11. Fairness tuning: round 8
+  12. Fairness tuning: round 9
+  13. Fairness tuning: round 10
+
+Algorithms to try:
+  Simple models: Linear
+  Default models: LightGBM
+
+Models and steps may be skipped if time runs out.
+
+[1/13] Simple models...
+  Up to 1 model to check.
+  1_Linear                               log loss 0.715643   5.97s
+
+[2/13] Default models...
+  Up to 1 model to check.
+  2_Default_LightGBM                     log loss 0.750580   14.39s
+
+[3/13] Fairness tuning...
+  Up to 2 models to check.
+  2_Default_LightGBM_SampleWeigthing     log loss 0.764158   14.42s
+  1_Linear_SampleWeigthing               log loss 0.719830   3.87s
+
+[4/13] Fairness tuning: round 1...
+  Up to 2 models to check.
+  1_Linear_SampleWeigthing_Update_1      log loss 0.726302   4.27s
+  2_Default_LightGBM_SampleWeigthing_Update_1 log loss 0.766622   15.64s
+
+[5/13] Fairness tuning: round 2...
+  Up to 2 models to check.
+  1_Linear_SampleWeigthing_Update_2      log loss 0.735738   4.79s
+  2_Default_LightGBM_SampleWeigthing_Update_2 log loss 0.768821   15.71s
+
+[6/13] Fairness tuning: round 3...
+  Up to 2 models to check.
+  1_Linear_SampleWeigthing_Update_3      log loss 0.746251   5.23s
+Skip 2_Default_LightGBM_SampleWeigthing_Update_3: Not trained: completed 1/8 folds; estimated remaining work 14.9s exceeds available time 13.9s.
+
+[7/13] Fairness tuning: round 4...
+  Up to 2 models to check.
+  1_Linear_SampleWeigthing_Update_4      log loss 0.757214   5.45s
+Skip 2_Default_LightGBM_SampleWeigthing_Update_3: Not trained: completed 1/8 folds; estimated remaining work 15.7s exceeds available time 4.5s.
+
+[8/13] Fairness tuning: round 5...
+  Up to 2 models to check.
+Skip 1_Linear_SampleWeigthing_Update_5: Not trained: completed 1/8 folds; estimated remaining work 6.3s exceeds available time 3.7s.
+Skip 2_Default_LightGBM_SampleWeigthing_Update_3: Not trained: completed 1/8 folds; estimated remaining work 16.0s exceeds available time 2.0s.
+
+[9/13] Fairness tuning: round 6...
+  Up to 2 models to check.
+Skip 1_Linear_SampleWeigthing_Update_5: Not trained: completed 1/8 folds; estimated remaining work 6.4s exceeds available time 1.3s.
+Skip 2_Default_LightGBM_SampleWeigthing_Update_3: Not trained: completed 1/8 folds; estimated remaining work 16.3s exceeds available time 0.0s.
+
+[10/13] Fairness tuning: round 7...
+  Skipped fairness tuning: round 7: time limit reached.
+
+[11/13] Fairness tuning: round 8...
+  Skipped fairness tuning: round 8: time limit reached.
+
+[12/13] Fairness tuning: round 9...
+  Skipped fairness tuning: round 9: time limit reached.
+
+[13/13] Fairness tuning: round 10...
+  Skipped fairness tuning: round 10: time limit reached.
+Stopped or skipped 6 candidates within time budgets. Details: budget_skips.json
+
+Training finished in 2m 3s
+Models trained: 10 (excluding ensembles)
+Selected model: 1_Linear_SampleWeigthing_Update_3
+Validation log loss: 0.746251
+
+Report:
+  /home/piotr/sandbox/mljar-supervised/performance-results/docs-fairness-140-20261203T103635Z/multi_class_drug_fairness/run/automl/README.md
+AutoML can't construct model that meets your fairness criteria.
+What you can do?
+1. Please include more samples that are not biased.
+2. Please examine the most unfairly treated samples.
+3. Please change fairness threshold.

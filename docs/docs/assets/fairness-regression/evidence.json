@@ -1,0 +1,145 @@
+{
+  "recorded_on": "2026-12-03",
+  "metrics": {
+    "dataset": "California Housing (geographic groups)",
+    "version": "1.4.0",
+    "commit": "41e3aa70c45c7f927fe68b11311ab72c0d718c62",
+    "python": "3.11.10",
+    "platform": "Linux-6.8.0-79-generic-x86_64-with-glibc2.39",
+    "dataset_sha256": "94ef369b909f5c725340b512b7c9a05c1550a554b6592d29303990e3ba521a1f",
+    "train_rows": 4000,
+    "test_rows": 1000,
+    "features": [
+      "MedInc",
+      "HouseAge",
+      "AveRooms",
+      "AveBedrms",
+      "Population",
+      "AveOccup",
+      "Latitude",
+      "Longitude"
+    ],
+    "cpu_threads": 2,
+    "training_budget_seconds": 120,
+    "fit_wall_seconds": 45.02554545000021,
+    "validation_strategy": {
+      "validation_type": "kfold",
+      "k_folds": 8,
+      "repeats": 1,
+      "shuffle": true,
+      "random_seed": 1906,
+      "X_path": "/home/piotr/sandbox/mljar-supervised/performance-results/docs-fairness-140-20261203T103635Z/regression_housing_fairness/run/automl/X.data",
+      "y_path": "/home/piotr/sandbox/mljar-supervised/performance-results/docs-fairness-140-20261203T103635Z/regression_housing_fairness/run/automl/y.data",
+      "results_path": "/home/piotr/sandbox/mljar-supervised/performance-results/docs-fairness-140-20261203T103635Z/regression_housing_fairness/run/automl",
+      "sensitive_features_path": "/home/piotr/sandbox/mljar-supervised/performance-results/docs-fairness-140-20261203T103635Z/regression_housing_fairness/run/automl/sensitive_features.data"
+    },
+    "auto_cv_policy": {
+      "max_folds": 8,
+      "repeats": 1,
+      "fixed_folds": true,
+      "fairness_cv": true,
+      "small_data": true,
+      "training_rows": 4000,
+      "smallest_class_count": null,
+      "reason": "ordinary 8-fold CV for fairness"
+    },
+    "selected_validation_row": {
+      "name": "2_Default_LightGBM",
+      "model_type": "LightGBM",
+      "is_stacked": false,
+      "metric_type": "mae",
+      "metric_value": 34471.052897535694,
+      "train_time": 17.69,
+      "mean_fold_metric_value": 34471.052897535694,
+      "selected_boosting_rounds": 320.0,
+      "fairness_metric": "group_loss_ratio",
+      "fairness_region": 0.9749,
+      "is_fair": true
+    },
+    "prediction_threshold": null,
+    "held_out": {
+      "groups": [
+        {
+          "group": "North",
+          "rows": 372,
+          "mae": 31064.731632218376
+        },
+        {
+          "group": "South",
+          "rows": 628,
+          "mae": 35136.25856750767
+        }
+      ],
+      "ratios": {
+        "group_loss_ratio": 0.8841
+      },
+      "mae": 33621.65054758005
+    },
+    "reload_max_absolute_difference": 0.0,
+    "packages": {
+      "mljar-supervised": "1.4.0",
+      "numpy": "2.4.6",
+      "pandas": "3.1.2",
+      "scikit-learn": "1.9.1",
+      "lightgbm": "4.7.0"
+    }
+  },
+  "audit": {
+    "passed": true,
+    "checks": [
+      "disjoint train/test source rows",
+      "source targets and groups match saved OOF rows",
+      "8 ordinary CV folds",
+      "one out-of-fold prediction per training row",
+      "mean-fold validation task score",
+      "pooled validation fairness ratios",
+      "held-out group counts and metrics",
+      "fresh-process reload comparison recorded by example"
+    ],
+    "validation_groups": [
+      {
+        "group": "North",
+        "rows": 1486,
+        "mae": 33922.01884269955
+      },
+      {
+        "group": "South",
+        "rows": 2514,
+        "mae": 34795.58138022723
+      }
+    ],
+    "validation_ratios": {
+      "mae": 0.9749
+    },
+    "validation_fold_scores": [
+      34338.30781759125,
+      33267.98592299974,
+      37454.253499444334,
+      34007.51083256402,
+      35035.45000518229,
+      32141.23547357802,
+      34848.11103131804,
+      34675.56859760787
+    ],
+    "file_sha256": {
+      "summary.json": "52866b2025c7ccf22c737adf2985d5eda7f6e71dd106d9353200187c47957a45",
+      "split.json": "dec1dbef08565aec7bce4ac155593c2d9084339a92c00613f2fa88484fabb573",
+      "test_predictions.csv": "eaf983c41dee8e932d6d2fb490e9bdd5394314cdbea3f23f464bdcf020bec3d6",
+      "automl/2_Default_LightGBM/framework.json": "0aa54a93845fc018fd8b153f2d8ccfcd64ff6d8b367d7adfc56e0c4ee21d5541",
+      "automl/2_Default_LightGBM/predictions_validation_folds.csv": "c4e299c50aed6c7f379b7c6b0d1f7838ffad18ad5842019093ed13b71739f99e",
+      "automl/2_Default_LightGBM/predictions_out_of_folds.csv": "e52f8e84c801dc7a5be0c3e2c0fc022a75113fe6b5ca6682071b5f73cb226e70"
+    }
+  },
+  "resources": {
+    "exit_code": 0,
+    "total_process_wall_seconds": 53.03515310799958,
+    "sampled_peak_parent_plus_children_rss_bytes": 1531617280,
+    "rss_sampling_interval_seconds": 0.1,
+    "host_ram_bytes": 269944496128,
+    "logical_cpus": 36,
+    "platform": "Linux-6.8.0-79-generic-x86_64-with-glibc2.39"
+  },
+  "wheel_sha256": "f70eb94575fa283691ce750db2f71599b1d9dc61adabd769275b97057cdeb822",
+  "evaluation_note": "Evaluation reused saved models to correct source-row bookkeeping and match 1.4.0 classification rate rounding. No retraining. The training log contains the training output; evaluation-log.txt and evidence.json contain the audited final evaluation.",
+  "source_script_sha256": "73827fa99233427bc292f982f5d798fa93f0bae4ef8c9588f6bbe54712c7a34f"
+}

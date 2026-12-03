@@ -1,0 +1,98 @@
+{
+  "dataset": "Drug consumption (Cannabis)",
+  "version": "1.4.0",
+  "commit": "41e3aa70c45c7f927fe68b11311ab72c0d718c62",
+  "python": "3.11.10",
+  "platform": "Linux-6.8.0-79-generic-x86_64-with-glibc2.39",
+  "dataset_sha256": "145a0af23d90744950c77d3283ba02a44494cfd839d503eb2ae000f6986cd9e5",
+  "train_rows": 1508,
+  "test_rows": 377,
+  "features": [
+    "age",
+    "education",
+    "country",
+    "ethnicity",
+    "nscore",
+    "escore",
+    "oscore",
+    "ascore",
+    "cscore",
+    "impuslive",
+    "ss"
+  ],
+  "cpu_threads": 2,
+  "training_budget_seconds": 120,
+  "fit_wall_seconds": 123.01089174000117,
+  "validation_strategy": {
+    "validation_type": "kfold",
+    "k_folds": 8,
+    "repeats": 1,
+    "shuffle": true,
+    "stratify": true,
+    "random_seed": 1906,
+    "X_path": "/home/piotr/sandbox/mljar-supervised/performance-results/docs-fairness-140-20261203T103635Z/multi_class_drug_fairness/run/automl/X.data",
+    "y_path": "/home/piotr/sandbox/mljar-supervised/performance-results/docs-fairness-140-20261203T103635Z/multi_class_drug_fairness/run/automl/y.data",
+    "results_path": "/home/piotr/sandbox/mljar-supervised/performance-results/docs-fairness-140-20261203T103635Z/multi_class_drug_fairness/run/automl",
+    "sensitive_features_path": "/home/piotr/sandbox/mljar-supervised/performance-results/docs-fairness-140-20261203T103635Z/multi_class_drug_fairness/run/automl/sensitive_features.data"
+  },
+  "auto_cv_policy": {
+    "max_folds": 8,
+    "repeats": 1,
+    "fixed_folds": true,
+    "fairness_cv": true,
+    "small_data": true,
+    "training_rows": 1508,
+    "smallest_class_count": 331,
+    "reason": "ordinary 8-fold CV for fairness"
+  },
+  "selected_validation_row": {
+    "name": "1_Linear_SampleWeigthing_Update_3",
+    "model_type": "Linear",
+    "is_stacked": false,
+    "metric_type": "logloss",
+    "metric_value": 0.746251277625561,
+    "train_time": 6.65,
+    "mean_fold_metric_value": null,
+    "selected_boosting_rounds": null,
+    "fairness_metric": "demographic_parity_ratio",
+    "fairness_gender__never_used": 0.5709,
+    "fairness_gender__not_in_last_year": 0.9975,
+    "fairness_gender__used_in_last_year": 0.7551,
+    "is_fair": false
+  },
+  "prediction_threshold": null,
+  "held_out": {
+    "groups": [
+      {
+        "group": "Female",
+        "rows": 189,
+        "selection_rate_never_used": 0.381,
+        "selection_rate_not_in_last_year": 0.0423,
+        "selection_rate_used_in_last_year": 0.5767
+      },
+      {
+        "group": "Male",
+        "rows": 188,
+        "selection_rate_never_used": 0.2074,
+        "selection_rate_not_in_last_year": 0.0266,
+        "selection_rate_used_in_last_year": 0.766
+      }
+    ],
+    "ratios": {
+      "never_used": 0.5444,
+      "not_in_last_year": 0.6288,
+      "used_in_last_year": 0.7529
+    },
+    "log_loss": 0.7637356176111814,
+    "accuracy": 0.6392572944297082
+  },
+  "reload_max_absolute_difference": 0.0,
+  "packages": {
+    "mljar-supervised": "1.4.0",
+    "numpy": "2.4.6",
+    "pandas": "3.1.2",
+    "scikit-learn": "1.9.1",
+    "lightgbm": "4.7.0"
+  }
+}
+Open /home/piotr/sandbox/mljar-supervised/performance-results/docs-fairness-140-20261203T103635Z/multi_class_drug_fairness/run/automl/README.html

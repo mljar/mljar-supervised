@@ -91,3 +91,50 @@ model capture. Record the capture metadata and image hashes in
 `permutation_importance.png`; the test scatter and churn confusion matrices
 come directly from their scripts. Review captions against the actual selected
 model and scores before regenerating notebook downloads.
+
+## Fairness tutorials (published 1.4.0)
+
+The binary, multiclass and regression tutorials have standalone scripts under
+`examples/scripts/` (`binary_classifier_adult_fairness.py`,
+`multi_class_drug_fairness.py`, `regression_housing_fairness.py`). Each uses a new
+output directory, a 120-second budget, two CPU threads, ordinary 8-fold CV, and a
+separate 20% test set. The regression example uses California Housing with fixed
+geographic groups, not Boston Housing.
+
+Run scripts in an isolated environment with `mljar-supervised==1.4.0`, outside
+the checkout import path. Preserve the completed `automl` directory. To repeat
+only evaluation, pass the original `--output` and `--data` with `--evaluate-only`.
+Do not rerun training to refresh a screenshot or repair an evaluation artifact.
+
+Audit each saved run with the same pandas/numpy/scikit-learn environment:
+
+```bash
+python examples/docs/audit_fairness_example.py /path/to/run
+```
+
+This checks source-row identities, train/test separation, all eight ordinary CV
+folds, mean-fold task metrics, pooled fairness ratios, held-out group metrics,
+and the example's recorded fresh-process reload comparison. Classification
+selection rates are rounded to four places before the ratio, matching 1.4.0.
+Do not infer a passed fairness constraint merely because AutoML returned a model.
+
+The assets under `docs/docs/assets/fairness-{binary,multiclass,regression}` include
+measured evidence, logs, source row splits, the original interactive reports,
+and screenshots of their validation fairness sections. Use
+`export_report_example.py --section-heading 'EXACT VISIBLE HEADING'` to capture
+such a section in addition to the leaderboard/model views. Section capture uses
+Chrome DevTools to scroll the real report and needs `websocket-client`
+(`python -m pip install websocket-client`). It does not edit the report or scores.
+Inspect every screenshot before publishing it. Keep report/screenshot hashes in
+`media-evidence.json`, and the audited script hash in `evidence.json`.
+
+After editing prose or deliberately refreshing run evidence:
+
+```bash
+python examples/docs/generate_fairness.py
+python examples/docs/generate_fairness.py --check
+```
+
+The generator updates all three notebooks, downloadable scripts, configuration
+snippets, and result tables. It compiles notebook code cells and checks the
+script/report/screenshot hashes without fitting models. Docs CI runs `--check`.

@@ -1,0 +1,573 @@
+{
+  "selected_rounds": 90,
+  "checkpoint_interval": 10,
+  "patience_rounds": 300,
+  "selection_metric": "logloss",
+  "selection_aggregation": "mean_fold",
+  "pooled_score": 0.30031871795654297,
+  "mean_fold_score": 0.3003187067806721,
+  "common_max_rounds": 360,
+  "folds": [
+    {
+      "learner": "learner_fold_0",
+      "uid": "c468df91-d973-4bc7-95b1-07189622375b",
+      "trained_rounds": 420,
+      "local_best_rounds": 120,
+      "stop_reason": "patience",
+      "checkpoints": [
+        1,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100,
+        110,
+        120,
+        130,
+        140,
+        150,
+        160,
+        170,
+        180,
+        190,
+        200,
+        210,
+        220,
+        230,
+        240,
+        250,
+        260,
+        270,
+        280,
+        290,
+        300,
+        310,
+        320,
+        330,
+        340,
+        350,
+        360,
+        370,
+        380,
+        390,
+        400,
+        410,
+        420
+      ]
+    },
+    {
+      "learner": "learner_fold_1",
+      "uid": "ad149916-739e-46b6-950b-b5032e953e8e",
+      "trained_rounds": 360,
+      "local_best_rounds": 60,
+      "stop_reason": "patience",
+      "checkpoints": [
+        1,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100,
+        110,
+        120,
+        130,
+        140,
+        150,
+        160,
+        170,
+        180,
+        190,
+        200,
+        210,
+        220,
+        230,
+        240,
+        250,
+        260,
+        270,
+        280,
+        290,
+        300,
+        310,
+        320,
+        330,
+        340,
+        350,
+        360
+      ]
+    },
+    {
+      "learner": "learner_fold_2",
+      "uid": "e1c145de-bcc2-4cf9-b0ce-d29ed7ffb39b",
+      "trained_rounds": 420,
+      "local_best_rounds": 120,
+      "stop_reason": "patience",
+      "checkpoints": [
+        1,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100,
+        110,
+        120,
+        130,
+        140,
+        150,
+        160,
+        170,
+        180,
+        190,
+        200,
+        210,
+        220,
+        230,
+        240,
+        250,
+        260,
+        270,
+        280,
+        290,
+        300,
+        310,
+        320,
+        330,
+        340,
+        350,
+        360
+      ]
+    },
+    {
+      "learner": "learner_fold_3",
+      "uid": "2951d1b3-4fed-424f-8a88-fc4959991fbf",
+      "trained_rounds": 400,
+      "local_best_rounds": 100,
+      "stop_reason": "patience",
+      "checkpoints": [
+        1,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100,
+        110,
+        120,
+        130,
+        140,
+        150,
+        160,
+        170,
+        180,
+        190,
+        200,
+        210,
+        220,
+        230,
+        240,
+        250,
+        260,
+        270,
+        280,
+        290,
+        300,
+        310,
+        320,
+        330,
+        340,
+        350,
+        360
+      ]
+    },
+    {
+      "learner": "learner_fold_4",
+      "uid": "11adb113-6409-4086-859e-0e3ca1cc3a42",
+      "trained_rounds": 370,
+      "local_best_rounds": 70,
+      "stop_reason": "patience",
+      "checkpoints": [
+        1,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100,
+        110,
+        120,
+        130,
+        140,
+        150,
+        160,
+        170,
+        180,
+        190,
+        200,
+        210,
+        220,
+        230,
+        240,
+        250,
+        260,
+        270,
+        280,
+        290,
+        300,
+        310,
+        320,
+        330,
+        340,
+        350,
+        360
+      ]
+    },
+    {
+      "learner": "learner_fold_5",
+      "uid": "b2a1692b-ae4c-45ad-9223-c973d9985d7a",
+      "trained_rounds": 370,
+      "local_best_rounds": 70,
+      "stop_reason": "patience",
+      "checkpoints": [
+        1,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100,
+        110,
+        120,
+        130,
+        140,
+        150,
+        160,
+        170,
+        180,
+        190,
+        200,
+        210,
+        220,
+        230,
+        240,
+        250,
+        260,
+        270,
+        280,
+        290,
+        300,
+        310,
+        320,
+        330,
+        340,
+        350,
+        360
+      ]
+    },
+    {
+      "learner": "learner_fold_6",
+      "uid": "a815e51d-0ff9-4aee-8e19-1070cbd5ac9c",
+      "trained_rounds": 370,
+      "local_best_rounds": 70,
+      "stop_reason": "patience",
+      "checkpoints": [
+        1,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100,
+        110,
+        120,
+        130,
+        140,
+        150,
+        160,
+        170,
+        180,
+        190,
+        200,
+        210,
+        220,
+        230,
+        240,
+        250,
+        260,
+        270,
+        280,
+        290,
+        300,
+        310,
+        320,
+        330,
+        340,
+        350,
+        360
+      ]
+    },
+    {
+      "learner": "learner_fold_7",
+      "uid": "fa2d60af-e0e0-4474-af18-7e2794686400",
+      "trained_rounds": 390,
+      "local_best_rounds": 90,
+      "stop_reason": "patience",
+      "checkpoints": [
+        1,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100,
+        110,
+        120,
+        130,
+        140,
+        150,
+        160,
+        170,
+        180,
+        190,
+        200,
+        210,
+        220,
+        230,
+        240,
+        250,
+        260,
+        270,
+        280,
+        290,
+        300,
+        310,
+        320,
+        330,
+        340,
+        350,
+        360
+      ]
+    }
+  ],
+  "scores": [
+    {
+      "rounds": 1,
+      "pooled_score": 0.5315871238708496,
+      "mean_fold_score": 0.5315871387720108
+    },
+    {
+      "rounds": 10,
+      "pooled_score": 0.4181157350540161,
+      "mean_fold_score": 0.4181157499551773
+    },
+    {
+      "rounds": 20,
+      "pooled_score": 0.36202722787857056,
+      "mean_fold_score": 0.36202722787857056
+    },
+    {
+      "rounds": 30,
+      "pooled_score": 0.334108829498291,
+      "mean_fold_score": 0.3341088443994522
+    },
+    {
+      "rounds": 40,
+      "pooled_score": 0.31797149777412415,
+      "mean_fold_score": 0.31797151640057564
+    },
+    {
+      "rounds": 50,
+      "pooled_score": 0.30827513337135315,
+      "mean_fold_score": 0.30827512219548225
+    },
+    {
+      "rounds": 60,
+      "pooled_score": 0.30388376116752625,
+      "mean_fold_score": 0.30388378351926804
+    },
+    {
+      "rounds": 70,
+      "pooled_score": 0.301933616399765,
+      "mean_fold_score": 0.30193363316357136
+    },
+    {
+      "rounds": 80,
+      "pooled_score": 0.3007584512233734,
+      "mean_fold_score": 0.30075846053659916
+    },
+    {
+      "rounds": 90,
+      "pooled_score": 0.30031871795654297,
+      "mean_fold_score": 0.3003187067806721
+    },
+    {
+      "rounds": 100,
+      "pooled_score": 0.3011770248413086,
+      "mean_fold_score": 0.3011770136654377
+    },
+    {
+      "rounds": 110,
+      "pooled_score": 0.3025263845920563,
+      "mean_fold_score": 0.3025263827294111
+    },
+    {
+      "rounds": 120,
+      "pooled_score": 0.3042350113391876,
+      "mean_fold_score": 0.3042350448668003
+    },
+    {
+      "rounds": 130,
+      "pooled_score": 0.30665597319602966,
+      "mean_fold_score": 0.30665599927306175
+    },
+    {
+      "rounds": 140,
+      "pooled_score": 0.3082578182220459,
+      "mean_fold_score": 0.3082578256726265
+    },
+    {
+      "rounds": 150,
+      "pooled_score": 0.3093883693218231,
+      "mean_fold_score": 0.309388380497694
+    },
+    {
+      "rounds": 160,
+      "pooled_score": 0.3115931451320648,
+      "mean_fold_score": 0.31159315072000027
+    },
+    {
+      "rounds": 170,
+      "pooled_score": 0.3138611316680908,
+      "mean_fold_score": 0.31386113725602627
+    },
+    {
+      "rounds": 180,
+      "pooled_score": 0.31564006209373474,
+      "mean_fold_score": 0.3156400453299284
+    },
+    {
+      "rounds": 190,
+      "pooled_score": 0.3177494406700134,
+      "mean_fold_score": 0.31774941831827164
+    },
+    {
+      "rounds": 200,
+      "pooled_score": 0.32023778557777405,
+      "mean_fold_score": 0.3202377911657095
+    },
+    {
+      "rounds": 210,
+      "pooled_score": 0.32226571440696716,
+      "mean_fold_score": 0.3222657386213541
+    },
+    {
+      "rounds": 220,
+      "pooled_score": 0.3241114616394043,
+      "mean_fold_score": 0.3241114541888237
+    },
+    {
+      "rounds": 230,
+      "pooled_score": 0.3265553414821625,
+      "mean_fold_score": 0.32655535265803337
+    },
+    {
+      "rounds": 240,
+      "pooled_score": 0.328844279050827,
+      "mean_fold_score": 0.32884426414966583
+    },
+    {
+      "rounds": 250,
+      "pooled_score": 0.3308317959308624,
+      "mean_fold_score": 0.33083181641995907
+    },
+    {
+      "rounds": 260,
+      "pooled_score": 0.33317241072654724,
+      "mean_fold_score": 0.3331724088639021
+    },
+    {
+      "rounds": 270,
+      "pooled_score": 0.33588963747024536,
+      "mean_fold_score": 0.33588964492082596
+    },
+    {
+      "rounds": 280,
+      "pooled_score": 0.3387957811355591,
+      "mean_fold_score": 0.3387957774102688
+    },
+    {
+      "rounds": 290,
+      "pooled_score": 0.34118834137916565,
+      "mean_fold_score": 0.34118833020329475
+    },
+    {
+      "rounds": 300,
+      "pooled_score": 0.34390828013420105,
+      "mean_fold_score": 0.34390826895833015
+    },
+    {
+      "rounds": 310,
+      "pooled_score": 0.34645572304725647,
+      "mean_fold_score": 0.3464556969702244
+    },
+    {
+      "rounds": 320,
+      "pooled_score": 0.3490731418132782,
+      "mean_fold_score": 0.3490731045603752
+    },
+    {
+      "rounds": 330,
+      "pooled_score": 0.3517976403236389,
+      "mean_fold_score": 0.3517976254224777
+    },
+    {
+      "rounds": 340,
+      "pooled_score": 0.3542090356349945,
+      "mean_fold_score": 0.3542090244591236
+    },
+    {
+      "rounds": 350,
+      "pooled_score": 0.3566916286945343,
+      "mean_fold_score": 0.3566916324198246
+    },
+    {
+      "rounds": 360,
+      "pooled_score": 0.3597891628742218,
+      "mean_fold_score": 0.3597891330718994
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "recorded_on": "2026-12-03",
+  "metrics": {
+    "dataset": "Adult income",
+    "version": "1.4.0",
+    "commit": "41e3aa70c45c7f927fe68b11311ab72c0d718c62",
+    "python": "3.11.10",
+    "platform": "Linux-6.8.0-79-generic-x86_64-with-glibc2.39",
+    "dataset_sha256": "26b38f8623766396e2ba0d1a235a283db8ed993cc32bf32fc8aab09708c3bdf2",
+    "train_rows": 4800,
+    "test_rows": 1200,
+    "features": [
+      "age",
+      "workclass",
+      "education",
+      "education-num",
+      "marital-status",
+      "occupation",
+      "relationship",
+      "race",
+      "capital-gain",
+      "capital-loss",
+      "hours-per-week",
+      "native-country"
+    ],
+    "cpu_threads": 2,
+    "training_budget_seconds": 120,
+    "fit_wall_seconds": 123.39995054700012,
+    "validation_strategy": {
+      "validation_type": "kfold",
+      "k_folds": 8,
+      "repeats": 1,
+      "shuffle": true,
+      "stratify": true,
+      "random_seed": 1906,
+      "X_path": "/home/piotr/sandbox/mljar-supervised/performance-results/docs-fairness-140-20261203T103635Z/binary_classifier_adult_fairness/run/automl/X.data",
+      "y_path": "/home/piotr/sandbox/mljar-supervised/performance-results/docs-fairness-140-20261203T103635Z/binary_classifier_adult_fairness/run/automl/y.data",
+      "results_path": "/home/piotr/sandbox/mljar-supervised/performance-results/docs-fairness-140-20261203T103635Z/binary_classifier_adult_fairness/run/automl",
+      "sensitive_features_path": "/home/piotr/sandbox/mljar-supervised/performance-results/docs-fairness-140-20261203T103635Z/binary_classifier_adult_fairness/run/automl/sensitive_features.data"
+    },
+    "auto_cv_policy": {
+      "max_folds": 8,
+      "repeats": 1,
+      "fixed_folds": true,
+      "fairness_cv": true,
+      "small_data": true,
+      "training_rows": 4800,
+      "smallest_class_count": 1148,
+      "reason": "ordinary 8-fold CV for fairness"
+    },
+    "selected_validation_row": {
+      "name": "1_Linear_SampleWeigthing_Update_1",
+      "model_type": "Linear",
+      "is_stacked": false,
+      "metric_type": "logloss",
+      "metric_value": 0.419980339705944,
+      "train_time": 9.11,
+      "mean_fold_metric_value": null,
+      "selected_boosting_rounds": null,
+      "fairness_metric": "demographic_parity_ratio",
+      "fairness_sex": 0.8513,
+      "is_fair": true
+    },
+    "prediction_threshold": 0.5559441485635175,
+    "held_out": {
+      "groups": [
+        {
+          "group": "Female",
+          "rows": 397,
+          "selection_rate_0": 0.8917,
+          "selection_rate_1": 0.1083
+        },
+        {
+          "group": "Male",
+          "rows": 803,
+          "selection_rate_0": 0.8618,
+          "selection_rate_1": 0.1382
+        }
+      ],
+      "ratios": {
+        "1": 0.7836
+      },
+      "log_loss": 0.4112160495615906,
+      "accuracy": 0.8175,
+      "auc": 0.8188115146681118
+    },
+    "reload_max_absolute_difference": 0.0,
+    "packages": {
+      "mljar-supervised": "1.4.0",
+      "numpy": "2.4.6",
+      "pandas": "3.1.2",
+      "scikit-learn": "1.9.1",
+      "lightgbm": "4.7.0"
+    }
+  },
+  "audit": {
+    "passed": true,
+    "checks": [
+      "disjoint train/test source rows",
+      "source targets and groups match saved OOF rows",
+      "8 ordinary CV folds",
+      "one out-of-fold prediction per training row",
+      "mean-fold validation task score",
+      "pooled validation fairness ratios",
+      "held-out group counts and metrics",
+      "fresh-process reload comparison recorded by example"
+    ],
+    "validation_groups": [
+      {
+        "group": "Female",
+        "rows": 1592,
+        "1": 0.1162
+      },
+      {
+        "group": "Male",
+        "rows": 3208,
+        "1": 0.1365
+      }
+    ],
+    "validation_ratios": {
+      "1": 0.8513
+    },
+    "validation_fold_scores": [
+      0.38539294777212385,
+      0.43872499407198345,
+      0.4067028634074946,
+      0.4112001360411068,
+      0.4459742551677908,
+      0.41906513500742754,
+      0.4397507789320836,
+      0.41303157151029085
+    ],
+    "file_sha256": {
+      "summary.json": "821291765f3f441f548990733ada6b0b39a2d87dfdabc8256b101baa5d8b132b",
+      "split.json": "c725c0a5d4a95997afa50b8245c93d2a7fa124eac45330030769e6b2e6492e3c",
+      "test_predictions.csv": "88f3bf6ef1a6554131d54e89cf33da3b7356c9b00a88111bd1b2a3a7ac8855ca",
+      "automl/1_Linear_SampleWeigthing_Update_1/framework.json": "e3b090a88ed8720c40606d785246736811da50b7a2eb1f7c97257bd64c5e311c",
+      "automl/1_Linear_SampleWeigthing_Update_1/predictions_validation_folds.csv": "bdd3caff16de9f9a93ba41c1f3429e6cc8ee815e6711087822b8cd9b5cfe72dc",
+      "automl/1_Linear_SampleWeigthing_Update_1/predictions_out_of_folds.csv": "30a1788ae2b690581e25200ede23d6d28964506f0177d2b3a84f4151ee35eb5f"
+    }
+  },
+  "resources": {
+    "exit_code": 0,
+    "total_process_wall_seconds": 132.94506678999824,
+    "sampled_peak_parent_plus_children_rss_bytes": 1728528384,
+    "rss_sampling_interval_seconds": 0.1,
+    "host_ram_bytes": 269944496128,
+    "logical_cpus": 36,
+    "platform": "Linux-6.8.0-79-generic-x86_64-with-glibc2.39"
+  },
+  "wheel_sha256": "f70eb94575fa283691ce750db2f71599b1d9dc61adabd769275b97057cdeb822",
+  "evaluation_note": "Evaluation reused saved models to correct source-row bookkeeping and match 1.4.0 classification rate rounding. No retraining. The training log contains the training output; evaluation-log.txt and evidence.json contain the audited final evaluation.",
+  "source_script_sha256": "b73324f7826d8a856f9c0d7cf398122a9ba396822c893605ae41ef963363b94b"
+}

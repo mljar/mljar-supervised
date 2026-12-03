@@ -1,0 +1,34 @@
+{
+  "dataset": "Drug consumption (Cannabis)",
+  "version": "1.4.0",
+  "commit": "41e3aa70c45c7f927fe68b11311ab72c0d718c62",
+  "train_rows": 1508,
+  "test_rows": 377,
+  "features": [
+    "age",
+    "education",
+    "country",
+    "ethnicity",
+    "nscore",
+    "escore",
+    "oscore",
+    "ascore",
+    "cscore",
+    "impuslive",
+    "ss"
+  ],
+  "cpu_threads": 2,
+  "training_budget_seconds": 120,
+  "description": "Fresh published 1.4.0 fairness tutorial run; validation report, separate held-out evaluation.",
+  "model": "1_Linear_SampleWeigthing_Update_3",
+  "capture_browser": "Google Chrome 143.0.7499.146",
+  "report_sha256": "12a8c5b0281b13804e5a821e4ecab4ba50919e2015c6ac02d23a398f6f9c65df",
+  "capture_width": 840,
+  "section_heading": "Is model fair for gender feature and never_used class?",
+  "capture_heights": {
+    "section": 695
+  },
+  "screenshot_sha256": {
+    "section": "4f3c8459252b3ea3f5f1ca2a22db356534c7f03a323e2e90458df1f70ad5f00a"
+  }
+}

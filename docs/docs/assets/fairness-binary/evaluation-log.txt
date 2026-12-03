@@ -1,0 +1,94 @@
+{
+  "dataset": "Adult income",
+  "version": "1.4.0",
+  "commit": "41e3aa70c45c7f927fe68b11311ab72c0d718c62",
+  "python": "3.11.10",
+  "platform": "Linux-6.8.0-79-generic-x86_64-with-glibc2.39",
+  "dataset_sha256": "26b38f8623766396e2ba0d1a235a283db8ed993cc32bf32fc8aab09708c3bdf2",
+  "train_rows": 4800,
+  "test_rows": 1200,
+  "features": [
+    "age",
+    "workclass",
+    "education",
+    "education-num",
+    "marital-status",
+    "occupation",
+    "relationship",
+    "race",
+    "capital-gain",
+    "capital-loss",
+    "hours-per-week",
+    "native-country"
+  ],
+  "cpu_threads": 2,
+  "training_budget_seconds": 120,
+  "fit_wall_seconds": 123.39995054700012,
+  "validation_strategy": {
+    "validation_type": "kfold",
+    "k_folds": 8,
+    "repeats": 1,
+    "shuffle": true,
+    "stratify": true,
+    "random_seed": 1906,
+    "X_path": "/home/piotr/sandbox/mljar-supervised/performance-results/docs-fairness-140-20261203T103635Z/binary_classifier_adult_fairness/run/automl/X.data",
+    "y_path": "/home/piotr/sandbox/mljar-supervised/performance-results/docs-fairness-140-20261203T103635Z/binary_classifier_adult_fairness/run/automl/y.data",
+    "results_path": "/home/piotr/sandbox/mljar-supervised/performance-results/docs-fairness-140-20261203T103635Z/binary_classifier_adult_fairness/run/automl",
+    "sensitive_features_path": "/home/piotr/sandbox/mljar-supervised/performance-results/docs-fairness-140-20261203T103635Z/binary_classifier_adult_fairness/run/automl/sensitive_features.data"
+  },
+  "auto_cv_policy": {
+    "max_folds": 8,
+    "repeats": 1,
+    "fixed_folds": true,
+    "fairness_cv": true,
+    "small_data": true,
+    "training_rows": 4800,
+    "smallest_class_count": 1148,
+    "reason": "ordinary 8-fold CV for fairness"
+  },
+  "selected_validation_row": {
+    "name": "1_Linear_SampleWeigthing_Update_1",
+    "model_type": "Linear",
+    "is_stacked": false,
+    "metric_type": "logloss",
+    "metric_value": 0.419980339705944,
+    "train_time": 9.11,
+    "mean_fold_metric_value": null,
+    "selected_boosting_rounds": null,
+    "fairness_metric": "demographic_parity_ratio",
+    "fairness_sex": 0.8513,
+    "is_fair": true
+  },
+  "prediction_threshold": 0.5559441485635175,
+  "held_out": {
+    "groups": [
+      {
+        "group": "Female",
+        "rows": 397,
+        "selection_rate_0": 0.8917,
+        "selection_rate_1": 0.1083
+      },
+      {
+        "group": "Male",
+        "rows": 803,
+        "selection_rate_0": 0.8618,
+        "selection_rate_1": 0.1382
+      }
+    ],
+    "ratios": {
+      "1": 0.7836
+    },
+    "log_loss": 0.4112160495615906,
+    "accuracy": 0.8175,
+    "auc": 0.8188115146681118
+  },
+  "reload_max_absolute_difference": 0.0,
+  "packages": {
+    "mljar-supervised": "1.4.0",
+    "numpy": "2.4.6",
+    "pandas": "3.1.2",
+    "scikit-learn": "1.9.1",
+    "lightgbm": "4.7.0"
+  }
+}
+Open /home/piotr/sandbox/mljar-supervised/performance-results/docs-fairness-140-20261203T103635Z/binary_classifier_adult_fairness/run/automl/README.html

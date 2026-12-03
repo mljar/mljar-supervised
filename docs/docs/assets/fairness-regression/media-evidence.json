@@ -1,0 +1,31 @@
+{
+  "dataset": "California Housing (geographic groups)",
+  "version": "1.4.0",
+  "commit": "41e3aa70c45c7f927fe68b11311ab72c0d718c62",
+  "train_rows": 4000,
+  "test_rows": 1000,
+  "features": [
+    "MedInc",
+    "HouseAge",
+    "AveRooms",
+    "AveBedrms",
+    "Population",
+    "AveOccup",
+    "Latitude",
+    "Longitude"
+  ],
+  "cpu_threads": 2,
+  "training_budget_seconds": 120,
+  "description": "Fresh published 1.4.0 fairness tutorial run; validation report, separate held-out evaluation.",
+  "model": "2_Default_LightGBM",
+  "capture_browser": "Google Chrome 143.0.7499.146",
+  "report_sha256": "2051a87589cacb54282855df4e71882797c1efdd4c39bc9728539679019b6a35",
+  "capture_width": 840,
+  "section_heading": "MAE for region",
+  "capture_heights": {
+    "section": 620
+  },
+  "screenshot_sha256": {
+    "section": "bb3b0c8113c076b5055abbcc82e6242c125b023a2447c133133eaefe6ffb5dac"
+  }
+}

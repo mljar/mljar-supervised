@@ -1,0 +1,35 @@
+{
+  "dataset": "Adult income",
+  "version": "1.4.0",
+  "commit": "41e3aa70c45c7f927fe68b11311ab72c0d718c62",
+  "train_rows": 4800,
+  "test_rows": 1200,
+  "features": [
+    "age",
+    "workclass",
+    "education",
+    "education-num",
+    "marital-status",
+    "occupation",
+    "relationship",
+    "race",
+    "capital-gain",
+    "capital-loss",
+    "hours-per-week",
+    "native-country"
+  ],
+  "cpu_threads": 2,
+  "training_budget_seconds": 120,
+  "description": "Fresh published 1.4.0 fairness tutorial run; validation report, separate held-out evaluation.",
+  "model": "1_Linear_SampleWeigthing_Update_1",
+  "capture_browser": "Google Chrome 143.0.7499.146",
+  "report_sha256": "f32c0149fa5a0824cbace0441e6d58ffb179ca0dacdc18187f8faf76f5d58a80",
+  "capture_width": 840,
+  "section_heading": "Is model fair for sex feature?",
+  "capture_heights": {
+    "section": 760
+  },
+  "screenshot_sha256": {
+    "section": "5f69820cad0c6455f1673500087ee3a3b3f8f42d81ac8759a4d680f30b048d66"
+  }
+}

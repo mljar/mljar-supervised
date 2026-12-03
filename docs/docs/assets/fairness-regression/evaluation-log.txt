@@ -1,0 +1,85 @@
+{
+  "dataset": "California Housing (geographic groups)",
+  "version": "1.4.0",
+  "commit": "41e3aa70c45c7f927fe68b11311ab72c0d718c62",
+  "python": "3.11.10",
+  "platform": "Linux-6.8.0-79-generic-x86_64-with-glibc2.39",
+  "dataset_sha256": "94ef369b909f5c725340b512b7c9a05c1550a554b6592d29303990e3ba521a1f",
+  "train_rows": 4000,
+  "test_rows": 1000,
+  "features": [
+    "MedInc",
+    "HouseAge",
+    "AveRooms",
+    "AveBedrms",
+    "Population",
+    "AveOccup",
+    "Latitude",
+    "Longitude"
+  ],
+  "cpu_threads": 2,
+  "training_budget_seconds": 120,
+  "fit_wall_seconds": 45.02554545000021,
+  "validation_strategy": {
+    "validation_type": "kfold",
+    "k_folds": 8,
+    "repeats": 1,
+    "shuffle": true,
+    "random_seed": 1906,
+    "X_path": "/home/piotr/sandbox/mljar-supervised/performance-results/docs-fairness-140-20261203T103635Z/regression_housing_fairness/run/automl/X.data",
+    "y_path": "/home/piotr/sandbox/mljar-supervised/performance-results/docs-fairness-140-20261203T103635Z/regression_housing_fairness/run/automl/y.data",
+    "results_path": "/home/piotr/sandbox/mljar-supervised/performance-results/docs-fairness-140-20261203T103635Z/regression_housing_fairness/run/automl",
+    "sensitive_features_path": "/home/piotr/sandbox/mljar-supervised/performance-results/docs-fairness-140-20261203T103635Z/regression_housing_fairness/run/automl/sensitive_features.data"
+  },
+  "auto_cv_policy": {
+    "max_folds": 8,
+    "repeats": 1,
+    "fixed_folds": true,
+    "fairness_cv": true,
+    "small_data": true,
+    "training_rows": 4000,
+    "smallest_class_count": null,
+    "reason": "ordinary 8-fold CV for fairness"
+  },
+  "selected_validation_row": {
+    "name": "2_Default_LightGBM",
+    "model_type": "LightGBM",
+    "is_stacked": false,
+    "metric_type": "mae",
+    "metric_value": 34471.052897535694,
+    "train_time": 17.69,
+    "mean_fold_metric_value": 34471.052897535694,
+    "selected_boosting_rounds": 320.0,
+    "fairness_metric": "group_loss_ratio",
+    "fairness_region": 0.9749,
+    "is_fair": true
+  },
+  "prediction_threshold": null,
+  "held_out": {
+    "groups": [
+      {
+        "group": "North",
+        "rows": 372,
+        "mae": 31064.731632218376
+      },
+      {
+        "group": "South",
+        "rows": 628,
+        "mae": 35136.25856750767
+      }
+    ],
+    "ratios": {
+      "group_loss_ratio": 0.8841
+    },
+    "mae": 33621.65054758005
+  },
+  "reload_max_absolute_difference": 0.0,
+  "packages": {
+    "mljar-supervised": "1.4.0",
+    "numpy": "2.4.6",
+    "pandas": "3.1.2",
+    "scikit-learn": "1.9.1",
+    "lightgbm": "4.7.0"
+  }
+}
+Open /home/piotr/sandbox/mljar-supervised/performance-results/docs-fairness-140-20261203T103635Z/regression_housing_fairness/run/automl/README.html

@@ -13,6 +13,7 @@ on:
       - docs/**
       - examples/scripts/concrete_strength.py
       - examples/scripts/customer_churn.py
+      - examples/scripts/*fairness.py
       - examples/scripts/custom_validation_*.py
       - examples/docs/**
       - examples/datasets/**
@@ -30,6 +31,7 @@ on:
       - docs/**
       - examples/scripts/concrete_strength.py
       - examples/scripts/customer_churn.py
+      - examples/scripts/*fairness.py
       - examples/scripts/custom_validation_*.py
       - examples/docs/**
       - examples/datasets/**
@@ -71,6 +73,7 @@ jobs:
           python examples/notebooks/generate_customer_churn.py --check
           python examples/docs/generate_custom_validation.py --check
           python examples/docs/generate_getting_started.py --check
+          python examples/docs/generate_fairness.py --check
 
       - name: Build docs
         run: mkdocs build --strict -f docs/mkdocs.yml
