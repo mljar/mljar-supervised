@@ -1,6 +1,6 @@
 """Predict customer churn from a CSV with standard CPU models.
 
-Install: python -m pip install 'mljar-supervised==1.4.0b1'
+Install: python -m pip install 'mljar-supervised==1.4.0'
 Run: python customer_churn.py --output AutoML_CustomerChurn
 
 Follow the numbered steps in run(). This file runs independently of notebooks

@@ -1,6 +1,6 @@
 """Predict a number from a CSV: concrete strength from ingredients and age.
 
-Install: python -m pip install 'mljar-supervised==1.4.0b1'
+Install: python -m pip install 'mljar-supervised==1.4.0'
 Run from the folder containing this file:
     python concrete_strength.py --output AutoML_ConcreteStrength
 

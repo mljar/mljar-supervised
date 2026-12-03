@@ -1,55 +1,32 @@
 {
-  "source_run": "Python 3.12.3, public mljar-supervised==1.4.0b1, 2026-10-27",
-  "source_report_sha256": "772f507adc5f33c6b0533c02c333f63bb5f385d67dc12d5cd80c51c4c17770d5",
-  "console": {
-    "source": "python312.log",
-    "lines_1_based": [
-      26,
-      34
-    ],
-    "sha256": "606cd0e74826b38f47450cfd0a54676c40b03f6235ece322673ec5b3d4e4ffb0"
-  },
-  "report_capture": "Browser screenshots of the unchanged generated HTML report. Overview includes leaderboard and performance chart. Model image includes LightGBM settings and first metric table. No fabricated report content.",
-  "capture_viewport_css_pixels": [
-    1265,
-    720
+  "dataset": "Iranian Churn",
+  "version": "1.4.0",
+  "commit": "41e3aa70c45c7f927fe68b11311ab72c0d718c62",
+  "train_rows": 2511,
+  "test_rows": 639,
+  "features": 10,
+  "cpu_threads": 2,
+  "training_budget_seconds": 120,
+  "description": "Customer churn tutorial trained and reported with published MLJAR AutoML 1.4.0.",
+  "model": "4_Default_LightGBM",
+  "capture_browser": "Google Chrome 143.0.7499.146",
+  "report_sha256": "bf2dc6a7d23011e90486045a96bb522fd474ef8d8b7c0e6907130695c5596647",
+  "capture_width": 840,
+  "source_log_sha256": "bd75ac1d2e3fb6732dbf3c3ca3602c0aa159ff9be2d09fcd6e476b4434b84a30",
+  "console_excerpt_lines_1_based": [
+    9,
+    77
   ],
-  "capture_clips_css_pixels": {
-    "run-report.jpg": [
-      0,
-      0,
-      1000,
-      1059
-    ],
-    "model-report.jpg": [
-      0,
-      0,
-      1000,
-      907
-    ]
-  },
-  "chart_source": "customer_churn.py, fixed threshold 0.5 and held-out test rows",
+  "report_capture": "Actual 1.4.0 generated HTML captured with headless Google Chrome. Exported report bytes are unchanged.",
+  "console_rendering": "Unchanged contiguous stdout excerpt, displayed as selectable text; raw stdout is run-output.txt.",
   "assets": {
-    "model-report.jpg": {
-      "sha256": "bfa205093e53ced07f384ef6027c7462b2860c9971101aa6dd2ed61a610842a1",
-      "pixels": [
-        1000,
-        907
-      ]
-    },
-    "run-report.jpg": {
-      "sha256": "3eb869987d94d3ba1348c7d11250b8e83dfdaa694383c145f1a7df022d47f3e5",
-      "pixels": [
-        1000,
-        1059
-      ]
-    },
-    "confusion-matrix.png": {
-      "sha256": "04fbb398d771d43e2eb3393918198a7677c91bf7fa7810f6f7753ef5eddee515",
-      "pixels": [
-        1440,
-        640
-      ]
-    }
+    "run-report.png": "8847037bb4b05df3dc4a9438a067f7c351bbc36bfa4dbb007cf10c02c0b1b421",
+    "model-report.png": "71473d11d3545d4638509de229cd42062d742215a0ade2882e52dbff9622339d",
+    "confusion-matrix.png": "04fbb398d771d43e2eb3393918198a7677c91bf7fa7810f6f7753ef5eddee515"
+  },
+  "plot_source": "Recorded script output from the held-out test rows; model-importance.png, where present, is the saved LightGBM validation permutation-importance plot.",
+  "capture_height": {
+    "leaderboard": 610,
+    "model": 900
   }
 }

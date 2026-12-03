@@ -49,10 +49,10 @@ def notebook(source, page):
     add('markdown', intro)
     add('markdown', '''## Set up your notebook
 
-Use Python 3.11 or 3.12. Install into the notebook's environment before launching it:
+Use Python 3.11–3.14. Install into the notebook's environment before launching it:
 
 ```bash
-python -m pip install 'mljar-supervised==1.4.0b1' jupyterlab ipywidgets
+python -m pip install 'mljar-supervised==1.4.0' jupyterlab ipywidgets
 python -m jupyterlab
 ```
 
@@ -89,7 +89,7 @@ models or thresholds against these test results.''')
     add('markdown', section(page, 'Predict another CSV and reload').replace('AutoML_CustomerChurn/', 'AutoML_CustomerChurn_Notebook/'))
     adapt = section(page, 'Adapt it to your own customers').split('Next, explore')[0]
     add('markdown', adapt)
-    add('markdown', '## Attribution\n\nIranian Churn [Dataset] (2020), UCI Machine Learning Repository. [DOI: 10.24432/C5JW3Z](https://doi.org/10.24432/C5JW3Z), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Snapshot retrieved 27 October 2026. The source download is unchanged; column spacing and tariff labels are normalized in memory. Full [tutorial and evidence](https://supervised.mljar.com/tutorials/customer-churn/).')
+    add('markdown', '## Attribution\n\nIranian Churn [Dataset] (2020), UCI Machine Learning Repository. [DOI: 10.24432/C5JW3Z](https://doi.org/10.24432/C5JW3Z), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Snapshot retrieved again on 3 December 2026; its checksum matches the reviewed October snapshot. The source download is unchanged; column spacing and tariff labels are normalized in memory. Full [tutorial and evidence](https://supervised.mljar.com/tutorials/customer-churn/).')
     return {'cells': cells, 'metadata': {
         'kernelspec': {'display_name': 'Python 3', 'language': 'python', 'name': 'python3'},
         'language_info': {'name': 'python'}}, 'nbformat': 4, 'nbformat_minor': 5}
@@ -97,7 +97,7 @@ models or thresholds against these test results.''')
 
 def measured_results():
     evidence = json.loads((ASSETS / 'evidence.json').read_text())
-    m = evidence['runs']['python312']['metrics']
+    m = evidence['runs'][evidence['plot_run']]['metrics']
     a, b = m['scores']['automl'], m['scores']['baseline']
     rows = [
         ('Log loss ↓', 'log_loss'), ('ROC AUC ↑', 'roc_auc'),
@@ -105,8 +105,8 @@ def measured_results():
         ('Accuracy at 0.5 ↑', 'accuracy'), ('Precision at 0.5 ↑', 'precision'),
         ('Recall at 0.5 ↑', 'recall'),
     ]
-    text = 'Recorded on 27 October 2026 using **published `mljar-supervised==1.4.0b1`**,\n'
-    text += 'outside the source import path. The table and images use the Python 3.12 run.\n\n'
+    text = f'Recorded on {evidence["recorded_on"]} using **published `mljar-supervised==1.4.0`**,\n'
+    text += f'outside the source import path. The table and images use Python {m["python"]}.\n\n'
     text += '| Held-out metric | Baseline | AutoML |\n| --- | ---: | ---: |\n'
     for title, key in rows:
         text += f'| {title} | {b[key]:.4f} | {a[key]:.4f} |\n'
@@ -119,7 +119,7 @@ def measured_results():
     for item in evidence['runs'].values():
         metrics, res = item['metrics'], item['resources']
         text += f'| {metrics["python"]} | {metrics["fit_wall_seconds"]:.2f} s | {res["total_process_wall_seconds"]:.2f} s | {res["sampled_peak_parent_plus_children_rss_bytes"]/1024**3:.2f} GiB |\n'
-    text += '\nBoth runs reproduced probabilities exactly after reload. See the evidence record\nfor each run’s scores and package versions. Hardware: Intel Core i9-10980XE, Linux,\napproximately 251 GiB host RAM. These are server measurements, not laptop or 8 GB\nguarantees. Total time includes startup and reload, using a cached dataset;\ninstallation and download are excluded. Combined process RSS was sampled every\n0.1 seconds, can count shared pages more than once, and can miss short peaks.\n'
+    text += '\nThe run reproduced probabilities exactly after reload. See the evidence record\nfor scores and package versions. Hardware: Intel Core i9-10980XE, Linux,\napproximately 251 GiB host RAM. These are server measurements, not laptop or 8 GB\nguarantees. Total time includes startup and reload, using a cached dataset;\ninstallation and download are excluded. Combined process RSS was sampled every\n0.1 seconds, can count shared pages more than once, and can miss short peaks.\n'
     return text
 
 

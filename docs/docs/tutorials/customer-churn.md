@@ -51,18 +51,18 @@ period. See the [dataset review](../assets/customer-churn/dataset-review.md).
 [ :fontawesome-brands-python: Download Python script](../assets/customer-churn/customer_churn.py){ .md-button .md-button--primary download="customer_churn.py" }
 [ :material-notebook-outline: Download notebook](../assets/customer-churn/customer_churn.ipynb){ .md-button download="customer_churn.ipynb" }
 
-Use Python **3.11 or 3.12** in an empty working folder:
+Use Python **3.11–3.14** in an empty working folder:
 
 ```bash
 python -m venv .venv
 ```
 
 Activate with `source .venv/bin/activate` on Linux/macOS or
-`.venv\Scripts\Activate.ps1` in Windows PowerShell. Then install the exact beta
+`.venv\Scripts\Activate.ps1` in Windows PowerShell. Then install the released version
 and run the downloaded script:
 
 ```bash
-python -m pip install 'mljar-supervised==1.4.0b1'
+python -m pip install 'mljar-supervised==1.4.0'
 python customer_churn.py --output AutoML_CustomerChurn
 ```
 
@@ -132,20 +132,80 @@ and stacking are disabled to keep this first example focused.
 <!-- churn-console:start -->
 <figure class="training-console" aria-label="Recorded AutoML training output">
 <figcaption class="training-console__header"><span class="training-console__title"><span aria-hidden="true">&gt;_</span> Training output</span><button type="button" class="training-console__copy" data-console-copy hidden aria-label="Copy training output"><svg class="training-console__icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span data-console-copy-label>Copy</span></button></figcaption>
-<pre tabindex="0" aria-label="Training log"><code>1_Baseline logloss 0.433171 trained in 1.1 seconds
-2_DecisionTree logloss 0.312209 trained in 8.63 seconds
-3_Linear logloss 0.232629 trained in 2.67 seconds
-<span class="training-console__step">* Step default_algorithms will try to check up to 1 model</span>
-4_Default_LightGBM logloss 0.134072 trained in 3.6 seconds
-<span class="training-console__step">* Step ensemble will try to check up to 1 model</span>
-Ensemble logloss 0.132638 trained in 2.45 seconds
-AutoML fit time: 25.01 seconds
-<span class="training-console__result">AutoML best model: Ensemble</span>
+<pre tabindex="0" aria-label="Training log"><code>   ______________
+  [______________]
+  /              \      mljar automl
+ |     mljar      |     Automated Machine Learning
+ |     automl     |     v1.4.0
+  \______________/
+
+Mode: Explain
+Training budget: 2m
+CPU thread limit: 2
+GPU availability: could not be checked
+Results directory:
+  /home/piotr/sandbox/mljar-supervised/performance-results/docs-tutorials-140-20261203T095344Z/customer_churn/run/automl
+
+Task: binary classification
+Model selection metric: log loss (lower is better)
+
+Validation: custom splits
+Stacking: disabled
+Ensembling: enabled
+
+Planned steps:
+  1. Simple models
+  2. Default models
+  3. Ensemble
+
+Algorithms to try:
+  Simple models: Baseline, Decision Tree, Linear
+  Default models: LightGBM
+
+Models and steps may be skipped if time runs out.
+
+<span class="training-console__step">[1/3] Simple models...</span>
+  Up to 3 models to check.
+Custom validation strategy
+Split 0.
+Train 1675 samples.
+Validation 836 samples.
+Split 1.
+Train 1672 samples.
+Validation 839 samples.
+Split 2.
+Train 1675 samples.
+Validation 836 samples.
+  1_Baseline                             log loss 0.433169   1.31s
+  2_DecisionTree                         log loss 0.312149   9.74s
+  3_Linear                               log loss 0.232612   3.32s
+
+<span class="training-console__step">[2/3] Default models...</span>
+  Up to 1 model to check.
+  4_Default_LightGBM                     log loss 0.134521   5.95s
+
+<span class="training-console__step">[3/3] Ensemble...</span>
+  Up to 1 model to check.
+  Ensemble                               log loss 0.133131   3.24s
+Selected models:
+  4_Default_LightGBM                     94.74%
+  3_Linear                               5.26%
+
+Training finished in 30.47s
+Models trained: 4 (excluding ensembles)
+<span class="training-console__result">Selected model: Ensemble</span>
+Validation log loss: 0.133131
+Ensemble weights:
+  4_Default_LightGBM                     94.74%
+  3_Linear                               5.26%
+
+Report:
+  /home/piotr/sandbox/mljar-supervised/performance-results/docs-tutorials-140-20261203T095344Z/customer_churn/run/automl/README.md
 </code></pre>
-<footer class="training-console__footer"><span>MLJAR 1.4.0b1 · Python 3.12.3</span><a class="training-console__report" href="../../assets/customer-churn/report.html"><svg class="training-console__icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 17v-3m4 3v-5m4 5v-2"/></svg><span>Full report</span></a><span class="training-console__status" role="status" aria-live="polite"></span></footer></figure>
+<footer class="training-console__footer"><span>MLJAR 1.4.0 · Python 3.11.10</span><a class="training-console__report" href="../../assets/customer-churn/report.html"><svg class="training-console__icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 17v-3m4 3v-5m4 5v-2"/></svg><span>Full report</span></a><span class="training-console__status" role="status" aria-live="polite"></span></footer></figure>
 <!-- churn-console:end -->
 
-This is saved output from the recorded beta run. Your times and model selection
+This is saved output from the recorded 1.4.0 run. Your times and model selection
 can differ. The leaderboard's validation scores and the test scores below use
 different rows. A different runtime alone does not mean your run failed.
 
@@ -176,15 +236,15 @@ selected classification threshold.
 ## Measured results
 
 <!-- churn-results:start -->
-Recorded on 27 October 2026 using **published `mljar-supervised==1.4.0b1`**,
-outside the source import path. The table and images use the Python 3.12 run.
+Recorded on 2026-12-03 using **published `mljar-supervised==1.4.0`**,
+outside the source import path. The table and images use Python 3.11.10.
 
 | Held-out metric | Baseline | AutoML |
 | --- | ---: | ---: |
-| Log loss ↓ | 0.4417 | 0.1101 |
-| ROC AUC ↑ | 0.5000 | 0.9862 |
-| Average precision ↑ | 0.1612 | 0.9440 |
-| Brier score ↓ | 0.1352 | 0.0329 |
+| Log loss ↓ | 0.4417 | 0.1100 |
+| ROC AUC ↑ | 0.5000 | 0.9861 |
+| Average precision ↑ | 0.1612 | 0.9436 |
+| Brier score ↓ | 0.1352 | 0.0328 |
 | Accuracy at 0.5 ↑ | 0.8388 | 0.9421 |
 | Precision at 0.5 ↑ | 0.0000 | 0.8587 |
 | Recall at 0.5 ↑ | 0.0000 | 0.7670 |
@@ -195,11 +255,10 @@ zero by convention: the baseline flags nobody at this threshold.
 
 | Python | Time in fit() | Total script time | Sampled peak combined RSS |
 | --- | ---: | ---: | ---: |
-| 3.11.15 | 28.36 s | 36.31 s | 1.45 GiB |
-| 3.12.3 | 25.01 s | 31.39 s | 1.21 GiB |
+| 3.11.10 | 30.49 s | 37.77 s | 1.44 GiB |
 
-Both runs reproduced probabilities exactly after reload. See the evidence record
-for each run’s scores and package versions. Hardware: Intel Core i9-10980XE, Linux,
+The run reproduced probabilities exactly after reload. See the evidence record
+for scores and package versions. Hardware: Intel Core i9-10980XE, Linux,
 approximately 251 GiB host RAM. These are server measurements, not laptop or 8 GB
 guarantees. Total time includes startup and reload, using a cached dataset;
 installation and download are excluded. Combined process RSS was sampled every
@@ -224,18 +283,19 @@ Open `AutoML_CustomerChurn/automl/README.html` after the script finishes. The
 script prints the full location. In the notebook, the final code cell displays
 it directly. You can also [explore the recorded report](../assets/customer-churn/report.html).
 
-![Recorded AutoML report with the validation leaderboard for customer churn.](../assets/customer-churn/run-report.jpg)
+![Recorded AutoML report with the validation leaderboard for customer churn.](../assets/customer-churn/run-report.png)
 
 Start with the best-model row. Click a model name to open its settings, metrics,
 and available explanations. The leaderboard compares validation log loss, not
-the held-out results above. An ensemble combines model predictions.
+the held-out results above. This run selected an ensemble with **94.74%
+LightGBM** and **5.26% Linear** weight. An ensemble combines model predictions.
 
-![Recorded individual model report for customer churn.](../assets/customer-churn/model-report.jpg)
+![Recorded individual model report for customer churn.](../assets/customer-churn/model-report.png)
 
-In this screenshot, classification metrics can use **different validation
-thresholds**, shown in the last column. Precision 1 and recall 1 are not achieved
-together at one threshold. `nan` means a threshold does not apply to that metric.
-Our tutorial's test confusion matrix instead uses one fixed threshold of 0.5.
+The model page shows its log loss, training settings, and validation details.
+Further down, metric details may use different validation thresholds; inspect
+those thresholds before comparing precision and recall. Our tutorial's test
+confusion matrix uses one fixed threshold of 0.5 on separate held-out rows.
 
 Feature importance describes what a fitted model relies on; it does not prove
 that changing a feature would change churn. This tutorial does not evaluate
@@ -274,8 +334,8 @@ model. The `--data` option accepts a previously downloaded, verified source CSV.
 
 For Studio, an intended starting prompt is: “Help me run this churn notebook,
 explain the probabilities and errors, and show the report.” The Studio route and
-an unassisted beginner walkthrough remain unvalidated. The Python and notebook
-runs have their own recorded evidence below.
+an unassisted beginner walkthrough remain unvalidated. The Python script run has recorded evidence below; the downloadable notebook
+is generated from that same script.
 
 Next, explore [custom metrics](../features/custom-eval-metric.md),
 [fairness reporting](fairness-binary-classification.md), or
@@ -286,7 +346,7 @@ Next, explore [custom metrics](../features/custom-eval-metric.md),
 *Iranian Churn* [Dataset]. (2020). UCI Machine Learning Repository.
 [DOI: 10.24432/C5JW3Z](https://doi.org/10.24432/C5JW3Z),
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-Retrieved 27 October 2026. We normalize column spacing, select inputs, and map
+Retrieved again on 3 December 2026 with the same reviewed checksum. We normalize column spacing, select inputs, and map
 tariff codes in memory; the downloaded source file is unchanged.
 
 [Dataset review](../assets/customer-churn/dataset-review.md) ·

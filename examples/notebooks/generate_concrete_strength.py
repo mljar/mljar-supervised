@@ -22,15 +22,15 @@ TUTORIAL = ROOT / "docs/docs/tutorials/concrete-strength.md"
 def console_panel(downloads=DOWNLOADS, asset_slug="concrete-strength"):
     """Keep the displayed log and footer tied to recorded evidence."""
     evidence = json.loads((downloads / "evidence.json").read_text())
-    run = evidence["runs"]["python312"]
+    run = evidence["runs"][evidence["plot_run"]]
     metrics = run["metrics"]
     lines = (downloads / "training-output.txt").read_text().splitlines()
     styled = []
     for line in lines:
         escaped = html.escape(line)
-        if line.startswith("* Step"):
+        if line.startswith("* Step") or (line.startswith("[") and "] " in line):
             escaped = f'<span class="training-console__step">{escaped}</span>'
-        elif line.startswith("AutoML best model:"):
+        elif line.startswith(("AutoML best model:", "Selected model:")):
             escaped = f'<span class="training-console__result">{escaped}</span>'
         styled.append(escaped)
     output = "\n".join(styled) + "\n"
@@ -61,6 +61,12 @@ def console_panel(downloads=DOWNLOADS, asset_slug="concrete-strength"):
 
 
 def notebook(source):
+    evidence = json.loads((DOWNLOADS / "evidence.json").read_text())
+    recorded = evidence["runs"][evidence["plot_run"]]
+    metrics = recorded["metrics"]
+    test_mae = metrics["automl_mae_mpa"]
+    baseline_mae = metrics["baseline_mae_mpa"]
+    validation_mae = evidence["validation_scores"]["Ensemble"]
     imports = source[source.index("import argparse"):source.index("def run(")]
     body = textwrap.dedent(source.split("def run(output, data_path, budget):\n", 1)[1]
                            .split('\n\nif __name__ == "__main__":', 1)[0])
@@ -122,15 +128,15 @@ def notebook(source):
 
     ## Set up your notebook
 
-    Use Python 3.11 or 3.12. Before starting this notebook, install into its Python
-    environment: `python -m pip install 'mljar-supervised==1.4.0b1' jupyterlab ipywidgets`.
+    Use Python 3.11–3.14. Before starting this notebook, install into its Python
+    environment: `python -m pip install 'mljar-supervised==1.4.0' jupyterlab ipywidgets`.
     Start Jupyter with `python -m jupyterlab`. No GPU or optional Torch packages
     are needed. The UCI CSV download is 41.5 kB; package installation is larger.
 
     This notebook uses a 120-second training budget and two CPU threads. Training
     can finish early; total runtime also includes imports, reports, and reload.
-    Script runs on the recorded Linux server took 16–21 seconds. Laptop and 8 GB
-    measurements are still pending. Your environment can produce different timings.
+    See the tutorial for measured runtime and memory use.
+    Your environment can produce different timings.
 
     Run cells in order. Use a new output directory for each run. The code below
     is generated from `examples/scripts/concrete_strength.py`; it is fully
@@ -200,10 +206,10 @@ def notebook(source):
     rows with the target removed, not proposed concrete designs or new experiments.
     """)
     cell("code", blocks[3])
-    cell("markdown", """
-    The recorded beta script runs produced **4.30 MPa MAE**, compared with
-    **12.59 MPa** for the training-median baseline. A 4.30 MPa MAE means an average
-    absolute error of 4.30 MPa across these test rows; it does not bound every error.
+    cell("markdown", f"""
+    The recorded 1.4.0 script run produced **{test_mae:.2f} MPa MAE**, compared with
+    **{baseline_mae:.2f} MPa** for the training-median baseline. This is the average
+    absolute error across these test rows; it does not bound every error.
     Whether this is useful depends on the intended use and acceptable errors.
     Mixtures with more measured rows contribute more to this row-weighted metric.
 
@@ -230,16 +236,17 @@ def notebook(source):
     cell("code", blocks[5] + '\nfrom IPython.display import Image, display\n'
          'display(Image(filename=str(output / "predicted-vs-measured.png")))')
     cell("code", blocks[6] + '\nthread_limits.restore_original_limits()')
-    cell("markdown", """
+    cell("markdown", f"""
     ## 7. Read the reports
 
     Run the next cell to display the interactive HTML report here. Click a model
-    name to open its individual report and **Go back** to return to the overview.
+    name to open its individual report and **Back to leaderboard** to return to the overview.
     This also writes `AutoML_ConcreteStrength_Notebook/automl/README.html`, which
     you can open in a browser. The Markdown version is available as `README.md`.
     The leaderboard compares **training validation** MAE, not the separate test
-    score above. Lower MAE is better. In the recorded run the selected ensemble
-    had validation MAE 4.66 MPa and test MAE 4.30 MPa, measured on different rows.
+    score above. Lower MAE is better. In the recorded run the selected LightGBM model
+    had validation MAE {validation_mae:.2f} MPa and test MAE {test_mae:.2f} MPa, measured on different rows.
+    In this run the ensemble retained only LightGBM, with 100% weight.
 
     Follow the `4_Default_LightGBM` link to see its settings, validation metrics,
     learning curves, permutation importance, and residual plots. Importance

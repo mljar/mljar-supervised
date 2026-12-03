@@ -53,3 +53,41 @@ their scores. `evidence.json` records training provenance, browser version and
 the exported report hash. When replacing this example, update its description
 in `docs/docs/features/reports.md` too. Keep historical tutorial screenshots
 with their original run results rather than relabeling them as new training.
+
+## Concrete strength and customer churn (1.4.0)
+
+The 2026-12-03 refresh used the published 1.4.0 package and Python 3.11.10,
+with two CPU threads and a 120-second budget per script. Full scripts, dataset
+snapshots, split indices, stdout/stderr, models, reload predictions and resource
+measurements are preserved under
+`performance-results/docs-tutorials-140-20261203T095344Z/`.
+
+For each tutorial, `evidence.json` identifies the recorded run through `plot_run`
+and stores metrics, timings, validation scores and ensemble weights. The console
+panel reads a contiguous excerpt in `training-output.txt`; `run-output.txt` is
+the complete stdout. Update these only from a new measured run, then regenerate:
+
+```bash
+python examples/notebooks/generate_concrete_strength.py
+python examples/notebooks/generate_customer_churn.py
+```
+
+Export reports into a temporary directory first: the exporter's `evidence.json`
+contains capture metadata, while the tutorial's file with that name contains
+training evidence. For example:
+
+```bash
+python examples/docs/export_report_example.py \
+  performance-results/docs-tutorials-140-20261203T095344Z/concrete_strength \
+  /tmp/concrete-report-capture --results-dir run/automl \
+  --model 4_Default_LightGBM --leaderboard-height 610 --model-height 900 \
+  --description 'Concrete strength tutorial trained and reported with published MLJAR AutoML 1.4.0.'
+```
+
+Copy the unchanged report and its linked files into the tutorial assets folder.
+Use `run-report.png` for the leaderboard capture and `model-report.png` for the
+model capture. Record the capture metadata and image hashes in
+`media-evidence.json`. The concrete importance image comes from the saved model's
+`permutation_importance.png`; the test scatter and churn confusion matrices
+come directly from their scripts. Review captions against the actual selected
+model and scores before regenerating notebook downloads.

@@ -75,7 +75,7 @@ showing which models AutoML trained. This is the error chart from our recorded r
 
 ![Measured and predicted concrete strength in MPa for 192 held-out rows; the dashed diagonal marks perfect predictions. Several high-strength samples are underpredicted.](../assets/concrete-strength/predicted-vs-measured.png)
 
-*Actual output from the Python 3.12 beta run described below. Each point is a
+*Actual output from the published 1.4.0 run described below. Each point is a
 held-out measurement. The diagonal marks equal predicted and measured strength.*
 
 ## Start in Python
@@ -83,7 +83,7 @@ held-out measurement. The diagonal marks equal predicted and measured strength.*
 [ :fontawesome-brands-python: Download Python script](../assets/concrete-strength/concrete_strength.py){ .md-button .md-button--primary download="concrete_strength.py" }
 [ :material-notebook-outline: Download notebook](../assets/concrete-strength/concrete_strength.ipynb){ .md-button download="concrete_strength.ipynb" }
 
-Use Python **3.11 or 3.12** and a terminal in an empty working directory. A virtual
+Use Python **3.11–3.14** and a terminal in an empty working directory. A virtual
 environment keeps this example's packages separate from your other projects:
 
 ```bash
@@ -91,10 +91,10 @@ python -m venv .venv
 ```
 
 Activate it with `source .venv/bin/activate` on Linux/macOS, or
-`.venv\Scripts\Activate.ps1` in Windows PowerShell. Then install the exact beta:
+`.venv\Scripts\Activate.ps1` in Windows PowerShell. Then install the released version:
 
 ```bash
-python -m pip install 'mljar-supervised==1.4.0b1'
+python -m pip install 'mljar-supervised==1.4.0'
 ```
 
 Use the explicit version: an unpinned installation may select a different release.
@@ -141,7 +141,7 @@ generation and screenshot tools are not needed to run this example.
 
 The training budget is **120 seconds**, with **two CPU threads**. Training may
 finish early; imports, reports, prediction, and reload add to total runtime.
-Recorded script runs took 16–21 seconds on the Linux server listed under
+The recorded script run took 19 seconds on the Linux server listed under
 [Measured results](#measured-results). Laptop and 8 GB validation remain pending.
 
 ### Starting in MLJAR Studio
@@ -211,26 +211,83 @@ messages appear below the training cell. Here is an excerpt from our saved run:
 <!-- concrete-console:start -->
 <figure class="training-console" aria-label="Recorded AutoML training output">
 <figcaption class="training-console__header"><span class="training-console__title"><span aria-hidden="true">&gt;_</span> Training output</span><button type="button" class="training-console__copy" data-console-copy hidden aria-label="Copy training output"><svg class="training-console__icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span data-console-copy-label>Copy</span></button></figcaption>
-<pre tabindex="0" aria-label="Training log"><code>1_Baseline mae 13.660954 trained in 0.51 seconds
-2_DecisionTree mae 9.101997 trained in 2.58 seconds
-3_Linear mae 8.676548 trained in 0.71 seconds
-<span class="training-console__step">* Step default_algorithms will try to check up to 1 model</span>
-4_Default_LightGBM mae 4.680081 trained in 1.99 seconds
-<span class="training-console__step">* Step ensemble will try to check up to 1 model</span>
-Ensemble mae 4.657805 trained in 0.28 seconds
-AutoML fit time: 10.12 seconds
-<span class="training-console__result">AutoML best model: Ensemble</span>
+<pre tabindex="0" aria-label="Training log"><code>   ______________
+  [______________]
+  /              \      mljar automl
+ |     mljar      |     Automated Machine Learning
+ |     automl     |     v1.4.0
+  \______________/
+
+Mode: Explain
+Training budget: 2m
+CPU thread limit: 2
+GPU availability: could not be checked
+Results directory:
+  /home/piotr/sandbox/mljar-supervised/performance-results/docs-tutorials-140-20261203T095344Z/concrete_strength/run/automl
+
+Task: regression
+Model selection metric: MAE (lower is better)
+
+Validation: custom splits
+Stacking: disabled
+Ensembling: enabled
+
+Planned steps:
+  1. Simple models
+  2. Default models
+  3. Ensemble
+
+Algorithms to try:
+  Simple models: Baseline, Decision Tree, Linear
+  Default models: LightGBM
+
+Models and steps may be skipped if time runs out.
+
+<span class="training-console__step">[1/3] Simple models...</span>
+  Up to 3 models to check.
+Custom validation strategy
+Split 0.
+Train 558 samples.
+Validation 280 samples.
+Split 1.
+Train 559 samples.
+Validation 279 samples.
+Split 2.
+Train 559 samples.
+Validation 279 samples.
+  1_Baseline                             MAE 13.660599   0.58s
+  2_DecisionTree                         MAE 9.100235   2.84s
+  3_Linear                               MAE 8.676180   0.77s
+
+<span class="training-console__step">[2/3] Default models...</span>
+  Up to 1 model to check.
+  4_Default_LightGBM                     MAE 4.697939   4.1s
+
+<span class="training-console__step">[3/3] Ensemble...</span>
+  Up to 1 model to check.
+  Ensemble                               MAE 4.697939   0.43s
+Selected models:
+  4_Default_LightGBM                     100.00%
+
+Training finished in 12.77s
+Models trained: 4 (excluding ensembles)
+<span class="training-console__result">Selected model: 4_Default_LightGBM</span>
+Validation MAE: 4.697939
+
+Report:
+  /home/piotr/sandbox/mljar-supervised/performance-results/docs-tutorials-140-20261203T095344Z/concrete_strength/run/automl/README.md
 </code></pre>
-<footer class="training-console__footer"><span>MLJAR 1.4.0b1 · Python 3.12.3</span><a class="training-console__report" href="../../assets/concrete-strength/report.html"><svg class="training-console__icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 17v-3m4 3v-5m4 5v-2"/></svg><span>Full report</span></a><span class="training-console__status" role="status" aria-live="polite"></span></footer></figure>
+<footer class="training-console__footer"><span>MLJAR 1.4.0 · Python 3.11.10</span><a class="training-console__report" href="../../assets/concrete-strength/report.html"><svg class="training-console__icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 17v-3m4 3v-5m4 5v-2"/></svg><span>Full report</span></a><span class="training-console__status" role="status" aria-live="polite"></span></footer></figure>
 <!-- concrete-console:end -->
 
 *These are recorded output lines, so you can select or copy them to compare
 with your run. The footer describes this recorded run. Click report screenshots
 below to view them at full size.*
 
-Read `4_Default_LightGBM mae 4.680081 trained in 1.99 seconds` as: this model
-finished with a validation MAE of about 4.68 MPa. The last line names the selected
-model, `Ensemble`. That means AutoML chose a combination of model predictions.
+The `4_Default_LightGBM` line reports a validation MAE of about
+4.70 MPa. `Selected model: 4_Default_LightGBM` names the saved result.
+In this run, the ensemble retained **LightGBM alone, at 100% weight**; adding
+another model did not meet the improvement rule.
 
 For your run, compare the algorithm names, completed stages, and selected model.
 The grouped validation prints three splits before these model lines. Timings
@@ -241,19 +298,18 @@ validation score printed on each training line.
 
 ## Measured results
 
-The script was run against **published `mljar-supervised==1.4.0b1`** on
-26 October 2026, outside the source checkout's import path. Both Python versions
-used the same data checksum, seed 42, grouped split, CPU settings, and budget.
+The script was run against **published `mljar-supervised==1.4.0`** on
+3 December 2026, outside the source checkout's import path, using the reviewed
+data checksum, seed 42, grouped split, two CPU threads, and a 120-second budget.
 
 | Held-out result | MAE (MPa) |
 | --- | ---: |
 | Training-median baseline | 12.59 |
-| Selected AutoML ensemble | 4.30 |
+| Selected AutoML model | 4.25 |
 
-A 4.30 MPa MAE means an average absolute error of 4.30 MPa on these 192 test
-rows. It does not mean every prediction is within 4.30 MPa. The chart shows
-some larger errors, including underprediction at the high end. Decide whether
-those errors are acceptable for your intended use.
+A 4.25 MPa MAE means an average absolute error of 4.25 MPa on these 192 test
+rows. It does not mean every prediction is within 4.25 MPa. Inspect the chart
+for larger errors and decide whether they are acceptable for your intended use.
 
 This is a row-weighted score: mixtures with more measurements contribute more.
 It is a single split, not an estimate of uncertainty across possible datasets.
@@ -262,8 +318,7 @@ against this held-out test result.
 
 | Python | Time inside `fit()` | Total script time | Sampled peak combined RSS |
 | --- | ---: | ---: | ---: |
-| 3.11.15 | 10.79 s | 21.35 s | 1.39 GiB |
-| 3.12.3 | 10.12 s | 15.76 s | 1.14 GiB |
+| 3.11.10 | 12.80 s | 18.90 s | 1.38 GiB |
 
 Hardware: Intel Core i9-10980XE, Linux x86_64, approximately 251 GiB host RAM.
 These are single-run server measurements, not laptop performance promises.
@@ -272,7 +327,7 @@ the dataset already cached. Installation and download are excluded. RSS was
 sampled every 0.1 seconds across the script and its reload child; shared memory
 can be counted more than once and short peaks can be missed.
 
-Both runs reproduced predictions exactly after reload and printed no warnings.
+The run reproduced predictions exactly after reload and printed no warnings.
 Package versions, timing records, checksums, and evaluation values are available
 in the [measurement record](../assets/concrete-strength/evidence.json).
 Your `metrics.json` records the result of your own run, which may differ.
@@ -295,13 +350,13 @@ Open `AutoML_ConcreteStrength/automl/README.html` in your browser. In Jupyter,
 leave `model.report()` as the last expression in the cell to display it there.
 You can also open `README.md` in your editor's Markdown preview.
 
-[![Actual AutoML HTML report showing five models in the leaderboard, the selected Ensemble row, and a validation-performance chart.](../assets/concrete-strength/run-report.png)](../assets/concrete-strength/run-report.png)
+[![Actual AutoML HTML report showing five models in the leaderboard and the selected LightGBM row.](../assets/concrete-strength/run-report.png)](../assets/concrete-strength/run-report.png)
 
-*Screenshot of the HTML report generated by beta 1 from the recorded run.
+*Screenshot of the HTML report generated by 1.4.0 from the recorded run.
 [Explore this saved report](../assets/concrete-strength/report.html) and click
 a model name to try its navigation without training first.*
 
-Start with the row marked **the best**. The `metric_value` column is the error
+Start with the row marked **Best**. The **MAE** column is the error
 used to compare models; lower is better for MAE. Model names are links to their
 individual reports. The chart below the table shows how the candidates compare.
 You do not need to understand every setting to find the selected result.
@@ -313,11 +368,12 @@ For comparison, the values visible in this screenshot are:
 | Baseline | 13.66 |
 | Decision Tree | 9.10 |
 | Linear | 8.68 |
-| LightGBM | 4.68 |
-| Ensemble, selected | 4.66 |
+| LightGBM, selected | 4.70 |
+| Ensemble | 4.70 |
 
-These are validation scores from the training folds. The ensemble's **4.66 MPa
-validation score** and **4.30 MPa test score** use different rows. Also, the
+These are mean validation scores from the training folds. The selected LightGBM model's
+**4.70 MPa validation score** and **4.25 MPa test score** use different
+rows. This ensemble contains only LightGBM, so their scores match. Also, the
 leaderboard's `Baseline` follows AutoML's own implementation; our held-out
 reference is the separately fitted training-median baseline.
 
@@ -326,15 +382,16 @@ reference is the separately fitted training-median baseline.
 Click **4_Default_LightGBM** in the leaderboard. You will see its settings,
 validation information, and evaluation metrics:
 
-[![Actual LightGBM report showing model settings, custom validation, and metric details including MAE 4.68008 MPa.](../assets/concrete-strength/model-report.png)](../assets/concrete-strength/model-report.png)
+[![Actual LightGBM report showing model settings, custom validation, and MAE 4.69794 MPa.](../assets/concrete-strength/model-report.png)](../assets/concrete-strength/model-report.png)
 
-*Top of the saved LightGBM report. Start with `mae` and the `MAE` row in Metric
-details. These describe this individual model's validation error. The other
+*Top of the saved LightGBM report. Start with the **MAE** indicator. Further down, the `MAE` row in Metric
+details uses the pooled validation predictions, which can differ slightly from
+the mean fold score. These describe this individual model's validation error. The other
 metrics give alternative views of the errors; they are not extra predictions.*
 
 The parameter list records how the model was trained. You can return to it as
 you learn more; you do not need to tune those parameters for this tutorial.
-Use **Go back** to return to the overall report. Further down, inspect:
+Use **Back to leaderboard** to return to the overall report. Further down, inspect:
 
 - **Settings and validation:** which configuration was fitted and how it was assessed.
 - **Metric details and learning curves:** the recorded errors and training progress.
@@ -407,6 +464,6 @@ Yeh, I. (1998). *Concrete Compressive Strength* [Dataset]. UCI Machine Learning
 Repository. [DOI: 10.24432/C5PK67](https://doi.org/10.24432/C5PK67).
 Licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 The [source CSV](https://archive.ics.uci.edu/static/public/165/data.csv) was
-retrieved on 26 October 2026 without changes; the example adds split assignments
+retrieved again on 3 December 2026 with the same reviewed checksum; the example adds split assignments
 and predictions. Its SHA-256 is
 `8d4b15b6fc68cd932d745cbd663d5ceae66dd54422e99c1e4865f2936ab7e2af`.

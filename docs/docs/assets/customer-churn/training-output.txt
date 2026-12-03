@@ -1,9 +1,69 @@
-1_Baseline logloss 0.433171 trained in 1.1 seconds
-2_DecisionTree logloss 0.312209 trained in 8.63 seconds
-3_Linear logloss 0.232629 trained in 2.67 seconds
-* Step default_algorithms will try to check up to 1 model
-4_Default_LightGBM logloss 0.134072 trained in 3.6 seconds
-* Step ensemble will try to check up to 1 model
-Ensemble logloss 0.132638 trained in 2.45 seconds
-AutoML fit time: 25.01 seconds
-AutoML best model: Ensemble
+   ______________
+  [______________]
+  /              \      mljar automl
+ |     mljar      |     Automated Machine Learning
+ |     automl     |     v1.4.0
+  \______________/
+
+Mode: Explain
+Training budget: 2m
+CPU thread limit: 2
+GPU availability: could not be checked
+Results directory:
+  /home/piotr/sandbox/mljar-supervised/performance-results/docs-tutorials-140-20261203T095344Z/customer_churn/run/automl
+
+Task: binary classification
+Model selection metric: log loss (lower is better)
+
+Validation: custom splits
+Stacking: disabled
+Ensembling: enabled
+
+Planned steps:
+  1. Simple models
+  2. Default models
+  3. Ensemble
+
+Algorithms to try:
+  Simple models: Baseline, Decision Tree, Linear
+  Default models: LightGBM
+
+Models and steps may be skipped if time runs out.
+
+[1/3] Simple models...
+  Up to 3 models to check.
+Custom validation strategy
+Split 0.
+Train 1675 samples.
+Validation 836 samples.
+Split 1.
+Train 1672 samples.
+Validation 839 samples.
+Split 2.
+Train 1675 samples.
+Validation 836 samples.
+  1_Baseline                             log loss 0.433169   1.31s
+  2_DecisionTree                         log loss 0.312149   9.74s
+  3_Linear                               log loss 0.232612   3.32s
+
+[2/3] Default models...
+  Up to 1 model to check.
+  4_Default_LightGBM                     log loss 0.134521   5.95s
+
+[3/3] Ensemble...
+  Up to 1 model to check.
+  Ensemble                               log loss 0.133131   3.24s
+Selected models:
+  4_Default_LightGBM                     94.74%
+  3_Linear                               5.26%
+
+Training finished in 30.47s
+Models trained: 4 (excluding ensembles)
+Selected model: Ensemble
+Validation log loss: 0.133131
+Ensemble weights:
+  4_Default_LightGBM                     94.74%
+  3_Linear                               5.26%
+
+Report:
+  /home/piotr/sandbox/mljar-supervised/performance-results/docs-tutorials-140-20261203T095344Z/customer_churn/run/automl/README.md

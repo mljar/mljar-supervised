@@ -1,0 +1,105 @@
+Concrete: 1030 measurements, 427 mixture groups.
+Train: 838 rows; held-out test: 192 rows. Target: MPa.
+ Cement  Blast Furnace Slag  Fly Ash  Water  Superplasticizer  Coarse Aggregate  Fine Aggregate  Age  Concrete compressive strength
+  540.0                 0.0      0.0  162.0               2.5            1040.0           676.0   28                          79.99
+  540.0                 0.0      0.0  162.0               2.5            1055.0           676.0   28                          61.89
+  332.5               142.5      0.0  228.0               0.0             932.0           594.0  270                          40.27
+  332.5               142.5      0.0  228.0               0.0             932.0           594.0  365                          41.05
+  198.6               132.4      0.0  192.0               0.0             978.4           825.5  360                          44.30
+   ______________
+  [______________]
+  /              \      mljar automl
+ |     mljar      |     Automated Machine Learning
+ |     automl     |     v1.4.0
+  \______________/
+
+Mode: Explain
+Training budget: 2m
+CPU thread limit: 2
+GPU availability: could not be checked
+Results directory:
+  /home/piotr/sandbox/mljar-supervised/performance-results/docs-tutorials-140-20261203T095344Z/concrete_strength/run/automl
+
+Task: regression
+Model selection metric: MAE (lower is better)
+
+Validation: custom splits
+Stacking: disabled
+Ensembling: enabled
+
+Planned steps:
+  1. Simple models
+  2. Default models
+  3. Ensemble
+
+Algorithms to try:
+  Simple models: Baseline, Decision Tree, Linear
+  Default models: LightGBM
+
+Models and steps may be skipped if time runs out.
+
+[1/3] Simple models...
+  Up to 3 models to check.
+Custom validation strategy
+Split 0.
+Train 558 samples.
+Validation 280 samples.
+Split 1.
+Train 559 samples.
+Validation 279 samples.
+Split 2.
+Train 559 samples.
+Validation 279 samples.
+  1_Baseline                             MAE 13.660599   0.58s
+  2_DecisionTree                         MAE 9.100235   2.84s
+  3_Linear                               MAE 8.676180   0.77s
+
+[2/3] Default models...
+  Up to 1 model to check.
+  4_Default_LightGBM                     MAE 4.697939   4.1s
+
+[3/3] Ensemble...
+  Up to 1 model to check.
+  Ensemble                               MAE 4.697939   0.43s
+Selected models:
+  4_Default_LightGBM                     100.00%
+
+Training finished in 12.77s
+Models trained: 4 (excluding ensembles)
+Selected model: 4_Default_LightGBM
+Validation MAE: 4.697939
+
+Report:
+  /home/piotr/sandbox/mljar-supervised/performance-results/docs-tutorials-140-20261203T095344Z/concrete_strength/run/automl/README.md
+Baseline test MAE: 12.59 MPa
+AutoML test MAE: 4.25 MPa
+Example input predictions (MPa): [42.70844905 46.20147916 39.14246723]
+Fresh-process reload agrees with the original predictions.
+{
+  "dataset_url": "https://archive.ics.uci.edu/static/public/165/data.csv",
+  "dataset_sha256": "8d4b15b6fc68cd932d745cbd663d5ceae66dd54422e99c1e4865f2936ab7e2af",
+  "train_rows": 838,
+  "test_rows": 192,
+  "train_groups": 341,
+  "test_groups": 86,
+  "baseline_strategy": "training median",
+  "baseline_mae_mpa": 12.587708333333332,
+  "automl_mae_mpa": 4.254634308456457,
+  "training_budget_seconds": 120,
+  "fit_wall_seconds": 12.799399618001189,
+  "workflow_seconds_excluding_imports": 15.661491618000582,
+  "reload_max_absolute_difference": 0.0,
+  "python": "3.11.10",
+  "platform": "Linux-6.8.0-79-generic-x86_64-with-glibc2.39",
+  "package_versions": {
+    "mljar-supervised": "1.4.0",
+    "numpy": "2.4.6",
+    "pandas": "3.1.2",
+    "scikit-learn": "1.9.1",
+    "lightgbm": "4.7.0",
+    "features-goldmine": "1.1.0",
+    "joblib": "1.6.0"
+  }
+}
+Open the run report: file:///home/piotr/sandbox/mljar-supervised/performance-results/docs-tutorials-140-20261203T095344Z/concrete_strength/run/automl/README.html
+Keep the complete automl directory for future predictions.
