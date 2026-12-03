@@ -1,10 +1,14 @@
 {
-  "mljar-supervised": "1.4.0b1",
+  "mljar-supervised": "1.4.0",
   "scikit-learn": "1.9.1",
-  "numpy": "2.5.4",
-  "pandas": "3.1.0",
+  "numpy": "2.4.6",
+  "pandas": "3.1.2",
   "features-goldmine": "1.1.0",
   "lightgbm": "4.7.0",
+  "xgboost-cpu": "3.2.0",
   "joblib": "1.6.0",
-  "matplotlib": "3.11.2"
+  "matplotlib": "3.11.2",
+  "shap": "0.51.0",
+  "python": "3.11.10",
+  "platform": "Linux-6.8.0-79-generic-x86_64-with-glibc2.39"
 }

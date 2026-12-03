@@ -1,0 +1,15 @@
+{
+  "dataset": "Iris",
+  "version": "1.4.0",
+  "commit": "41e3aa70c45c7f927fe68b11311ab72c0d718c62",
+  "train_rows": 120,
+  "test_rows": 30,
+  "features": 4,
+  "cpu_threads": -1,
+  "training_budget_seconds": 3600,
+  "description": "Iris quickstart trained with AutoML() and published MLJAR AutoML 1.4.0; default Explain mode.",
+  "model": "6_Default_RandomForest",
+  "capture_browser": "Google Chrome 143.0.7499.146",
+  "report_sha256": "ac7ff08b5a87e14c83d7c0d052307d56dde71da1a87b87351763a27223b2832d",
+  "capture_width": 840
+}

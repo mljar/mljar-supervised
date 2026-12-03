@@ -1,6 +1,6 @@
 """Render the README brand lockups and its recorded Iris leaderboard.
 
-Uses the official MLJAR vector logo and the saved beta leaderboard.
+Uses the official MLJAR vector logo and the saved 1.4.0 leaderboard.
 No models are trained and no benchmark values are invented.
 """
 import copy
@@ -27,10 +27,12 @@ for variant, color in [('light', '#004666'), ('dark', '#e7f5fc')]:
 
 with (ASSETS/'quickstart-leaderboard.csv').open() as f:
     rows = sorted(csv.DictReader(f), key=lambda r: float(r['metric_value']))
-parts = ['<svg xmlns="http://www.w3.org/2000/svg" width="760" height="342" viewBox="0 0 760 342" role="img">',
-         '<title>Iris quickstart leaderboard: Ensemble has the lowest validation log loss, 0.111935.</title>',
-         '<rect x="5" y="7" width="750" height="330" rx="16" fill="#dbe8ef" opacity="0.45"/>',
-         '<rect x="1" y="1" width="750" height="330" rx="16" fill="#ffffff" stroke="#d5e3ec"/>',
+height = 162 + 36 * len(rows)
+footer_y = height - 30
+parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="760" height="{height}" viewBox="0 0 760 {height}" role="img">',
+         f'<title>Iris quickstart leaderboard: {escape(rows[0]["name"])} has the lowest validation log loss, {float(rows[0]["metric_value"]):.6f}.</title>',
+         f'<rect x="5" y="7" width="750" height="{height-12}" rx="16" fill="#dbe8ef" opacity="0.45"/>',
+         f'<rect x="1" y="1" width="750" height="{height-12}" rx="16" fill="#ffffff" stroke="#d5e3ec"/>',
          '<g font-family="Arial, Helvetica, sans-serif" fill="#004666">',
          '<text x="28" y="38" font-size="21" font-weight="700">Iris · model comparison</text>',
          '<text x="28" y="63" font-size="14" fill="#52697a">One training run. A report for every model.</text>',
@@ -42,7 +44,7 @@ for i, row in enumerate(rows):
     if i==0: parts.append(f'<rect x="16" y="{y-19}" width="720" height="33" rx="6" fill="#eaf5e7"/>')
     parts.append(f'<text x="28" y="{y+3}" font-size="16">{escape(row["name"])}</text>')
     parts.append(f'<text x="724" y="{y+3}" font-size="16" text-anchor="end">{float(row["metric_value"]):.6f}</text>')
-parts.extend(['<text x="28" y="312" font-size="13" fill="#52697a">Recorded with MLJAR 1.4.0b1 · lower is better</text>', '</g></svg>'])
+parts.extend([f'<text x="28" y="{footer_y}" font-size="13" fill="#52697a">Recorded with MLJAR 1.4.0 · lower is better</text>', '</g></svg>'])
 (ASSETS/'quickstart-leaderboard.svg').write_text('\n'.join(parts)+'\n')
 
 # Image links keep the call-to-action styling on GitHub without custom CSS.

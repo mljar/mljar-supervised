@@ -19,7 +19,7 @@
 
 <p align="center">
   <a href="release.md"><img src="https://img.shields.io/badge/Release-1.4.0-0099cc" alt="Release: 1.4.0" /></a>
-  <a href="https://supervised.mljar.com/install/"><img src="https://img.shields.io/badge/Python-3.11%2B-004666" alt="Package requires Python 3.11 or newer; see tested environments" /></a>
+  <a href="https://supervised.mljar.com/install/"><img src="https://img.shields.io/badge/Python-3.11%E2%80%933.14-004666" alt="Supported Python versions: 3.11, 3.12, 3.13, and 3.14" /></a>
   <a href="https://github.com/mljar/mljar-supervised/actions/workflows/run-tests.yml"><img src="https://github.com/mljar/mljar-supervised/actions/workflows/run-tests.yml/badge.svg" alt="Tests: latest workflow status" /></a>
 </p>
 
@@ -51,10 +51,8 @@ In an activated Python virtual environment, install version 1.4.0:
 python -m pip install "mljar-supervised==1.4.0"
 ```
 
-The compatibility matrix tests Python 3.11, 3.12, 3.13, and 3.14.
-RC21 also passed isolated local Linux CPU checks on 3.13 and 3.14. Coverage varies
-by platform and optional backend; see [tested environments and CI results](tests/README.md#python-compatibility).
-Newer Python versions and free-threaded builds are not automatically covered.
+Supports **Python 3.11, 3.12, 3.13, and 3.14**.
+See [tested environments](tests/README.md#python-compatibility) for platform and optional-backend details.
 
 Predict the species of an Iris flower from four measurements. This small dataset
 comes with scikit-learn, so you can run the example without downloading data.
@@ -73,63 +71,106 @@ X_train, X_test, y_train, y_test = train_test_split(
     X, y, test_size=0.2, stratify=y, random_state=42
 )
 
-automl = AutoML(
-    results_path="AutoML_Iris",
-    mode="Explain",
-    algorithms=["Baseline", "Decision Tree", "Linear", "LightGBM"],
-    total_time_limit=120,
-    n_jobs=2,
-)
+# AutoML runs in Explain mode by default.
+automl = AutoML()
 automl.fit(X_train, y_train)
 
 predictions = automl.predict(X_test)
 print(f"Test accuracy: {accuracy_score(y_test, predictions):.1%}")
-automl.report()  # Creates AutoML_Iris/README.html.
+automl.report()  # Creates AutoML_1/README.html.
 # Save example inputs so the reload example also works in a new Python session.
 X_test.head(3).to_csv("iris_new_rows.csv", index=False)
 ```
 <!-- README_QUICKSTART_END -->
 
 Run this in a new working folder, or use the complete [quickstart script](examples/scripts/quickstart.py).
-The explicit algorithm list keeps this example on standard CPU models, even if
-you have optional model packages installed. The training budget is 120 seconds;
-this small example can finish sooner.
+The default Explain mode trains and compares models, then generates explanations.
+Its default training budget is one hour; this small example can finish much sooner.
 
-In our recorded 1.4.0b1 runs on Python 3.11 and 3.12, the selected model predicted **29 of 30
-held-out flowers correctly (96.7%)**. This is one small test split, not a general
-accuracy claim. [Recorded output and setup](examples/readme/README.md).
+In our recorded 1.4.0 run, the selected model predicted **29 of 30 held-out
+flowers correctly (96.7%)**. Training finished in about 21 seconds. This is one
+small test split, not a general accuracy claim.
+[Recorded output and setup](examples/readme/README.md).
 
 <details>
 <summary>See the full recorded output</summary>
 
 ```text
-AutoML directory: AutoML_Iris
-The task is multiclass_classification with evaluation metric logloss
-AutoML will use algorithms: ['Baseline', 'Decision Tree', 'Linear', 'LightGBM']
-AutoML is generating and selecting models automatically. Review outputs before important use.
-AutoML will ensemble available models
-AutoML steps: ['simple_algorithms', 'default_algorithms', 'ensemble']
-* Step simple_algorithms will try to check up to 3 models
-1_Baseline logloss 1.098612 trained in 0.29 seconds
-2_DecisionTree logloss 0.544928 trained in 3.97 seconds
-3_Linear logloss 0.206915 trained in 0.53 seconds
-* Step default_algorithms will try to check up to 1 model
-4_Default_LightGBM logloss 0.207178 trained in 0.71 seconds
-* Step ensemble will try to check up to 1 model
-Ensemble logloss 0.111935 trained in 0.78 seconds
-AutoML fit time: 12.23 seconds
-AutoML best model: Ensemble
+   ______________
+  [______________]
+  /              \      mljar automl
+ |     mljar      |     Automated Machine Learning
+ |     automl     |     v1.4.0
+  \______________/
+
+Mode: Explain
+Training budget: 1 hour
+CPU thread limit: all available (n_jobs=-1)
+GPU availability: could not be checked
+Results directory:
+  AutoML_1
+
+Task: multiclass classification
+Model selection metric: log loss (lower is better)
+
+Validation: stratified holdout (75% training / 25% validation)
+Stacking: disabled (holdout validation)
+Ensembling: enabled
+
+Planned steps:
+  1. Simple models
+  2. Default models
+  3. Ensemble
+
+Algorithms to try:
+  Simple models: Baseline, Decision Tree, Linear
+  Default models: XGBoost, Neural Network, Random Forest
+
+Models and steps may be skipped if time runs out.
+
+[1/3] Simple models...
+  Up to 3 models to check.
+  1_Baseline                             log loss 1.098612   0.26s
+  2_DecisionTree                         log loss 0.544928   3.26s
+  3_Linear                               log loss 0.206915   2.27s
+
+[2/3] Default models...
+  Up to 3 models to check.
+  4_Default_Xgboost                      log loss 0.292896   2.74s
+  5_Default_NeuralNetwork                log loss 0.545326   2.27s
+  6_Default_RandomForest                 log loss 0.132399   2.92s
+
+[3/3] Ensemble...
+  Up to 1 model to check.
+  Ensemble                               log loss 0.120196   0.65s
+Selected models:
+  6_Default_RandomForest                 52.17%
+  2_DecisionTree                         47.83%
+
+Training finished in 20.84s
+Models trained: 6 (excluding ensembles)
+Selected model: Ensemble
+Validation log loss: 0.120196
+Ensemble weights:
+  6_Default_RandomForest                 52.17%
+  2_DecisionTree                         47.83%
+
+Report:
+  AutoML_1/README.md
 Test accuracy: 96.7%
 [0 2 1]
 ```
 
 Training compares models using validation data. The final test accuracy above
 uses the separate 30-row test set. The last line shows predictions after reloading
-the saved model. Times and results can vary between machines.
+the saved model. Paths below the run folder are shortened in this display; the
+[original log](docs/docs/assets/readme/quickstart-output.txt) is unchanged.
+Times and results can vary between machines.
 
 </details>
 
-Open **`AutoML_Iris/README.html`** to explore the leaderboard and model reports.
+Open **`AutoML_1/README.html`** to explore the leaderboard and model reports.
+In a folder with existing runs, AutoML chooses the next available `AutoML_N` name.
 The target labels are `0` (setosa), `1` (versicolor), and `2` (virginica).
 
 ### Use the saved model
@@ -141,7 +182,7 @@ Training saves your models automatically. In a new Python session:
 import pandas as pd
 from supervised import AutoML
 
-saved_model = AutoML(results_path="AutoML_Iris")
+saved_model = AutoML(results_path="AutoML_1")
 new_rows = pd.read_csv("iris_new_rows.csv")
 print(saved_model.predict(new_rows))
 ```
@@ -149,7 +190,7 @@ print(saved_model.predict(new_rows))
 
 The quickstart saves three held-out example inputs to `iris_new_rows.csv`.
 For your own rows, supply the same input columns. Keep the complete
-`AutoML_Iris` directory; shared preprocessing files are needed too.
+`AutoML_1` directory; shared preprocessing files are needed too.
 Use a new results path when starting another training run.
 
 <a id="automated-machine-learning"></a>
@@ -161,19 +202,18 @@ Use a new results path when starting another training run.
 creates a leaderboard and reports for individual models. Follow a model link to
 inspect its settings, validation results, and available explanations.
 
-[![Customer churn run report with a model leaderboard and validation performance chart.](docs/docs/assets/customer-churn/run-report.jpg)](https://supervised.mljar.com/assets/customer-churn/report.html)
+[![Iris leaderboard in the MLJAR AutoML 1.4.0 report, showing six models and their ensemble.](docs/docs/assets/readme/iris-report/leaderboard.png)](https://supervised.mljar.com/assets/readme/iris-report/report.html)
 
-*An actual customer-churn report from 1.4.0b1.
-[Open the full report](https://supervised.mljar.com/assets/customer-churn/report.html).*
+*The report from the default Iris quickstart above, trained with 1.4.0.
+[Open the full report](https://supervised.mljar.com/assets/readme/iris-report/report.html).*
 
 Model reports can include feature importance, learning curves, confusion matrices,
 and SHAP explanations, depending on the model and `explain_level`.
 
-[![Feature importance from the concrete-strength LightGBM model report.](docs/docs/assets/concrete-strength/model-importance.png)](https://supervised.mljar.com/tutorials/concrete-strength/)
+[![Random Forest model report in MLJAR AutoML 1.4.0, with its validation score, settings, and validation details.](docs/docs/assets/readme/iris-report/model.png)](https://supervised.mljar.com/assets/readme/iris-report/report.html)
 
-*Permutation feature importance from the concrete-strength tutorial. Read the
-[model report walkthrough](https://supervised.mljar.com/tutorials/concrete-strength/)
-to understand the result.*
+*The Iris Random Forest report. Open the full report and choose
+`6_Default_RandomForest` to explore its explanations.*
 
 Need reports in your own workflow? Read them as Markdown, a dictionary, or JSON:
 

@@ -11,7 +11,7 @@ Run in a fresh working directory, outside a source checkout:
 python -m venv .venv
 # Linux/macOS; on Windows use .venv\Scripts\activate
 source .venv/bin/activate
-python -m pip install 'mljar-supervised==1.4.0b1'
+python -m pip install 'mljar-supervised==1.4.0'
 python /path/to/mljar-supervised/examples/scripts/quickstart.py
 ```
 
@@ -21,17 +21,17 @@ split is stratified with seed 42. The label mapping is 0 = setosa,
 1 = versicolor, 2 = virginica. These are teaching examples, not a scientific
 species-identification evaluation.
 
-Recorded on 2026-10-27 with the published PyPI beta, Python 3.11.15 and 3.12.3,
-on a Linux Intel Core i9-10980XE host. Both runs used two CPU threads, a
-120-second training budget, and the four algorithms in the script. Both achieved
-29/30 correct test predictions. Fresh Python processes reloaded both runs and
-reproduced the three saved-row predictions.
-The Python 3.12 log records 12.23 seconds inside `fit()`; this is not a laptop
-runtime guarantee or a hard wall-clock budget.
+Recorded on 2026-12-03 with published MLJAR AutoML 1.4.0 and Python 3.11.10
+on Linux. The script uses `AutoML()` defaults: Explain mode, all available CPU
+threads (`n_jobs=-1`), a one-hour training budget, and the default algorithm set.
+The run finished training in 20.84 seconds and achieved 29/30 correct test
+predictions. Reload reproduced the three saved-row predictions; a fresh process
+also evaluated all 30 test rows. Runtime and scores can vary by machine.
 
-- [Recorded Python 3.12 output](../../docs/docs/assets/readme/quickstart-output.txt)
-- [Python 3.12 package versions](../../docs/docs/assets/readme/environment.json)
-- Full local models/logs: `performance-results/readme-visual-b1/py311/` and `py312/`.
+- [Recorded output](../../docs/docs/assets/readme/quickstart-output.txt)
+- [Package versions](../../docs/docs/assets/readme/environment.json)
+- [Run summary](../../docs/docs/assets/readme/quickstart-summary.json)
+- Full local models/logs: `performance-results/readme-default-140-20261203T092429Z/`.
 
 The README's code blocks are copied from the marked sections of
 [quickstart.py](../scripts/quickstart.py). Check them with:
@@ -40,14 +40,26 @@ The README's code blocks are copied from the marked sections of
 python examples/readme/check_readme.py
 ```
 
-The jar header added to the development checkout is not present in published
-1.4.0b1. Do not insert it into the recorded beta output. Recapture the output
-when the header ships in a release.
+The automatic-documentation screenshots come from this same 1.4.0 run.
+Export the saved report and capture its leaderboard and Random Forest page with:
+
+```bash
+python examples/docs/export_report_example.py \
+  performance-results/readme-default-140-20261203T092429Z \
+  docs/docs/assets/readme/iris-report --results-dir AutoML_1 \
+  --model 6_Default_RandomForest --leaderboard-height 680 --model-height 1040 \
+  --description 'Iris quickstart trained with AutoML() and published MLJAR AutoML 1.4.0; default Explain mode.'
+```
+
+[Capture evidence](../../docs/docs/assets/readme/iris-report/evidence.json) records
+the source report hash and browser version. The report HTML is copied unchanged.
+The README console block only shortens the absolute run-directory prefix; the
+linked raw output is preserved verbatim.
 
 ## Feature engineering and fairness
 
 Run the standalone [example generator](run_feature_examples.py) in a fresh output
-folder with the same beta installed:
+folder with the original `1.4.0b1` beta installed:
 
 ```bash
 python /path/to/mljar-supervised/examples/readme/run_feature_examples.py
@@ -101,8 +113,7 @@ MLJAR colors, explicit values, and text labels; color is not the only distinctio
 
 | Asset | Source and interpretation |
 | --- | --- |
-| Customer-churn run report | Existing beta tutorial screenshot; [capture evidence](../../docs/docs/assets/customer-churn/media-evidence.json) |
-| Concrete-strength feature importance | Existing beta model report; [capture evidence](../../docs/docs/assets/concrete-strength/media-evidence.json) |
+| Iris leaderboard and Random Forest report | Actual default 1.4.0 quickstart; [capture evidence](../../docs/docs/assets/readme/iris-report/evidence.json) |
 | Feature comparison | Measured synthetic beta run, rendered by `render_media.py` |
 | Fairness comparison | Measured synthetic beta run, rendered by `render_media.py` |
 | Model families | Editable SVG capability diagram; not a benchmark or screenshot |
@@ -128,9 +139,9 @@ report access returned a dictionary. The strict documentation build passed,
 and 57 distinct README targets were checked against repository files and the
 local docs build. This is not a live deployment check.
 
-The local browser loaded all nine README images. Screenshot capture failed,
-and the viewport override did not change the reported width, so visual mobile
-and dark-mode review remain open. The source charts were inspected separately.
+The original beta media were checked separately. The current Iris report
+screenshots are captured from the published 1.4.0 report and visually reviewed.
+Mobile and dark-mode review of the complete README remains separate.
 
 ## README header
 
@@ -146,6 +157,7 @@ python examples/readme/render_header.py
 ```
 
 The preview reads `docs/docs/assets/readme/quickstart-leaderboard.csv`, copied
-from the Python 3.12 beta quickstart run. It sorts by validation log loss; it is
-an illustrated table of actual results, not a screenshot. The PyPI badge links
-to the beta used in the README; the tests badge shows the live workflow status.
+from the default 1.4.0 quickstart run. It sorts by validation log loss; it is
+an illustrated table of actual results, not a screenshot. The README uses actual
+report screenshots; this illustration is retained as a derived asset. The tests
+badge shows the live workflow status.

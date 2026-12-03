@@ -1,18 +1,63 @@
-AutoML directory: AutoML_Iris
-The task is multiclass_classification with evaluation metric logloss
-AutoML will use algorithms: ['Baseline', 'Decision Tree', 'Linear', 'LightGBM']
-AutoML is generating and selecting models automatically. Review outputs before important use.
-AutoML will ensemble available models
-AutoML steps: ['simple_algorithms', 'default_algorithms', 'ensemble']
-* Step simple_algorithms will try to check up to 3 models
-1_Baseline logloss 1.098612 trained in 0.29 seconds
-2_DecisionTree logloss 0.544928 trained in 3.97 seconds
-3_Linear logloss 0.206915 trained in 0.53 seconds
-* Step default_algorithms will try to check up to 1 model
-4_Default_LightGBM logloss 0.207178 trained in 0.71 seconds
-* Step ensemble will try to check up to 1 model
-Ensemble logloss 0.111935 trained in 0.78 seconds
-AutoML fit time: 12.23 seconds
-AutoML best model: Ensemble
+   ______________
+  [______________]
+  /              \      mljar automl
+ |     mljar      |     Automated Machine Learning
+ |     automl     |     v1.4.0
+  \______________/
+
+Mode: Explain
+Training budget: 1 hour
+CPU thread limit: all available (n_jobs=-1)
+GPU availability: could not be checked
+Results directory:
+  /home/piotr/sandbox/mljar-supervised/performance-results/readme-default-140-20261203T092429Z/AutoML_1
+
+Task: multiclass classification
+Model selection metric: log loss (lower is better)
+
+Validation: stratified holdout (75% training / 25% validation)
+Stacking: disabled (holdout validation)
+Ensembling: enabled
+
+Planned steps:
+  1. Simple models
+  2. Default models
+  3. Ensemble
+
+Algorithms to try:
+  Simple models: Baseline, Decision Tree, Linear
+  Default models: XGBoost, Neural Network, Random Forest
+
+Models and steps may be skipped if time runs out.
+
+[1/3] Simple models...
+  Up to 3 models to check.
+  1_Baseline                             log loss 1.098612   0.26s
+  2_DecisionTree                         log loss 0.544928   3.26s
+  3_Linear                               log loss 0.206915   2.27s
+
+[2/3] Default models...
+  Up to 3 models to check.
+  4_Default_Xgboost                      log loss 0.292896   2.74s
+  5_Default_NeuralNetwork                log loss 0.545326   2.27s
+  6_Default_RandomForest                 log loss 0.132399   2.92s
+
+[3/3] Ensemble...
+  Up to 1 model to check.
+  Ensemble                               log loss 0.120196   0.65s
+Selected models:
+  6_Default_RandomForest                 52.17%
+  2_DecisionTree                         47.83%
+
+Training finished in 20.84s
+Models trained: 6 (excluding ensembles)
+Selected model: Ensemble
+Validation log loss: 0.120196
+Ensemble weights:
+  6_Default_RandomForest                 52.17%
+  2_DecisionTree                         47.83%
+
+Report:
+  /home/piotr/sandbox/mljar-supervised/performance-results/readme-default-140-20261203T092429Z/AutoML_1/README.md
 Test accuracy: 96.7%
 [0 2 1]

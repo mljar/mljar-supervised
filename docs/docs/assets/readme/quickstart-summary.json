@@ -1,0 +1,24 @@
+{
+  "dataset": "Iris",
+  "version": "1.4.0",
+  "commit": "41e3aa70c45c7f927fe68b11311ab72c0d718c62",
+  "python": "3.11.10",
+  "train_rows": 120,
+  "test_rows": 30,
+  "features": 4,
+  "cpu_threads": -1,
+  "available_cpu_count": 36,
+  "training_budget_seconds": 3600,
+  "mode": "Explain",
+  "test_accuracy": 0.9666666666666667,
+  "correct_predictions": 29,
+  "reload_verified": true,
+  "reload_predictions": [
+    0,
+    2,
+    1
+  ],
+  "script_sha256": "76f42830559f23cf6a0918427f595e1bf4404e19907e056b359ff4549068fb9a",
+  "training_seconds": 20.84,
+  "source_commit": "912691d6ff1772fea698bdfb30ef3becb26d2875"
+}

@@ -1,6 +1,8 @@
 name,model_type,is_stacked,metric_type,metric_value,train_time
-1_Baseline,Baseline,False,logloss,1.0986121892929077,0.83
-2_DecisionTree,Decision Tree,False,logloss,0.5449284315109253,4.61
-3_Linear,Linear,False,logloss,0.2069149911403656,1.22
-4_Default_LightGBM,LightGBM,False,logloss,0.2071784883737564,1.45
-Ensemble,Ensemble,False,logloss,0.11193546652793884,0.78
+1_Baseline,Baseline,False,logloss,1.0986121892929077,0.71
+2_DecisionTree,Decision Tree,False,logloss,0.5449284315109253,3.83
+3_Linear,Linear,False,logloss,0.2069149911403656,2.88
+4_Default_Xgboost,Xgboost,False,logloss,0.29289647936820984,3.31
+5_Default_NeuralNetwork,Neural Network,False,logloss,0.5453256368637085,2.81
+6_Default_RandomForest,Random Forest,False,logloss,0.13239872455596924,3.46
+Ensemble,Ensemble,False,logloss,0.12019553035497665,0.65
