@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/home/piotr/sandbox/mljar-supervised/performance-results/docs-random-140-20261203T120200Z/binary_classifier_random.py", line 148, in <module>
+    run(args.output, args.evaluate_only)
+  File "/home/piotr/sandbox/mljar-supervised/performance-results/docs-random-140-20261203T120200Z/binary_classifier_random.py", line 79, in run
+    fit_rows = np.load(output / 'automl/folds/split_train_indices.npy')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/mljar-readme-140-runtime/lib/python3.11/site-packages/numpy/lib/_npyio_impl.py", line 454, in load
+    fid = stack.enter_context(open(os.fspath(file), "rb"))
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/piotr/sandbox/mljar-supervised/performance-results/docs-random-140-20261203T120200Z/run/automl/folds/split_train_indices.npy'

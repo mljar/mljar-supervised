@@ -1,0 +1,35 @@
+{
+  "dataset": "Independent uniform features and random binary labels",
+  "version": "1.4.0",
+  "commit": "41e3aa70c45c7f927fe68b11311ab72c0d718c62",
+  "train_rows": 1000,
+  "test_rows": 5000,
+  "features": [
+    "f0",
+    "f1",
+    "f2",
+    "f3",
+    "f4",
+    "f5",
+    "f6",
+    "f7",
+    "f8",
+    "f9"
+  ],
+  "cpu_threads": 2,
+  "training_budget_seconds": 120,
+  "description": "Random-data tutorial trained and reported with published MLJAR AutoML 1.4.0.",
+  "model": "Ensemble",
+  "capture_browser": "Google Chrome 143.0.7499.146",
+  "report_sha256": "8a2a6fd6eb74ee8446aeb7363e80760e6acbbae9ce16167f7deaedf89dd00491",
+  "capture_width": 840,
+  "section_heading": null,
+  "capture_heights": {
+    "leaderboard": 660,
+    "model": 690
+  },
+  "screenshot_sha256": {
+    "leaderboard": "6ab92a6807264d2105b07ab8b059bc7ace92f58296d1019ab32121c39102567a",
+    "model": "35a6a6410259c195df25bffaa9b34c990003a791ce9bb2bda4498fad914ed071"
+  }
+}

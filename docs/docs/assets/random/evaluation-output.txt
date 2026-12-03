@@ -1,0 +1,12 @@
+Validation leaderboard:
+              name  metric_value
+        1_Baseline      0.500000
+    2_DecisionTree      0.545260
+          3_Linear      0.484860
+4_Default_LightGBM      0.561968
+          Ensemble      0.583221
+Independent test scores:
+          baseline  selected
+auc       0.500000  0.513193
+log_loss  0.693085  0.710257
+Fresh-process reload matches. Open /home/piotr/sandbox/mljar-supervised/performance-results/docs-random-140-20261203T120200Z/run/automl/README.html

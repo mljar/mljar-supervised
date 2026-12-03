@@ -1,0 +1,114 @@
+{
+  "recorded_on": "2026-12-03",
+  "run_directory": "performance-results/docs-random-140-20261203T120200Z",
+  "release_commit": "41e3aa70c45c7f927fe68b11311ab72c0d718c62",
+  "source_script_sha256": "c9c7ccdf221bb8f2ec115b582dd5ec3755dfba3f56afc96dd50567e201bea034",
+  "training_source_sha256": "d7764475d80fb55847bd60c6ff243570ea57b7596e606375dbd5f9f8c64438cb",
+  "summary": {
+    "version": "1.4.0",
+    "python": "3.11.10",
+    "platform": "Linux-6.8.0-79-generic-x86_64-with-glibc2.39",
+    "development_seed": 42,
+    "test_seed": 43,
+    "development_rows": 1000,
+    "fitting_rows": 750,
+    "validation_rows": 250,
+    "test_rows": 5000,
+    "features": [
+      "f0",
+      "f1",
+      "f2",
+      "f3",
+      "f4",
+      "f5",
+      "f6",
+      "f7",
+      "f8",
+      "f9"
+    ],
+    "cpu_threads": 2,
+    "training_budget_seconds": 120,
+    "fit_wall_seconds": 23.213278394001463,
+    "selected_model": "Ensemble",
+    "selected_validation_auc": 0.5832213046539914,
+    "test_scores": {
+      "baseline": {
+        "auc": 0.5,
+        "log_loss": 0.6930846014875655
+      },
+      "selected": {
+        "auc": 0.5131926948916472,
+        "log_loss": 0.7102569893742124
+      }
+    },
+    "reload_max_absolute_difference": 0.0,
+    "packages": {
+      "mljar-supervised": "1.4.0",
+      "numpy": "2.4.6",
+      "pandas": "3.1.2",
+      "scikit-learn": "1.9.1",
+      "lightgbm": "4.7.0"
+    }
+  },
+  "audit": {
+    "passed": true,
+    "validation_scores_checked": 5,
+    "ensemble_weights": {
+      "2_DecisionTree": 0.6521739130434783,
+      "4_Default_LightGBM": 0.34782608695652173
+    },
+    "test_rows_checked": 5000,
+    "checks": [
+      "Seeded development and independent test data",
+      "Saved 750/250 split",
+      "Every validation AUC",
+      "Ensemble weighted probabilities",
+      "Validation-selected winner",
+      "Test AUC and log loss",
+      "Fresh-process reload"
+    ]
+  },
+  "validation_leaderboard": [
+    {
+      "name": "1_Baseline",
+      "metric_value": 0.5
+    },
+    {
+      "name": "2_DecisionTree",
+      "metric_value": 0.5452595864541323
+    },
+    {
+      "name": "3_Linear",
+      "metric_value": 0.48486012419179314
+    },
+    {
+      "name": "4_Default_LightGBM",
+      "metric_value": 0.561967863773126
+    },
+    {
+      "name": "Ensemble",
+      "metric_value": 0.5832213046539914
+    }
+  ],
+  "recovery": "Training completed once. Corrected split index paths from automl/folds to automl, and set reload subprocess cwd to the output directory. Recovered with --evaluate-only; fitting configuration unchanged.",
+  "asset_sha256": {
+    "run-report.png": "6ab92a6807264d2105b07ab8b059bc7ace92f58296d1019ab32121c39102567a",
+    "training-stderr.txt": "380b5079a818adc32b28a5569ff5e9a6457e7a09108f22d0fc73f51f5705640c",
+    "validation-vs-test.png": "26d8b3b8fc297dbcfe0c32e722723bb567c08c2ceb637a1eb86fbfe46588fc4b",
+    "run-output.txt": "f3898e9e5a797987a185706717f75f1af41c60786f2a6c61b59c5b9bc6b0a0a6",
+    "evaluation-output.txt": "66aeaccbef10365e0741e76d220871224009f6936bedccd9a143c924aefe1b52",
+    "report.html": "8a2a6fd6eb74ee8446aeb7363e80760e6acbbae9ce16167f7deaedf89dd00491",
+    "media-evidence.json": "62fca32a860d17a683227be73685d1bd88d47d9198bba17506853af477a8c493",
+    "model-report.png": "35a6a6410259c195df25bffaa9b34c990003a791ce9bb2bda4498fad914ed071",
+    "validation-scores.csv": "0166899b33d1036d890a7a93ce5619f329fb2fda9e11b54647d3355d217233ca"
+  },
+  "notebook_audit": {
+    "passed": true,
+    "code_cells_executed": 3,
+    "fit_blocked": true,
+    "mode": "evaluation-only with existing completed models",
+    "training_artifacts_unchanged": 21,
+    "runtime_import": "/tmp/mljar-readme-140-runtime/lib/python3.11/site-packages/supervised/__init__.py",
+    "version": "1.4.0"
+  }
+}

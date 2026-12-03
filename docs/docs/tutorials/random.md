@@ -1,153 +1,162 @@
 ---
 title: "AutoML on Random Data and Validation Noise"
-description: "Explore a historical MLJAR AutoML experiment on random features and labels. Learn why validation scores can improve even without predictive signal."
+description: "Run a seeded MLJAR AutoML 1.4.0 experiment with an independent test set. See why validation gains on random data do not establish predictive signal."
 social:
   cards_layout: default/variant
 ---
 
-# Run AutoML on random data - seeking signal in the data
+# Can AutoML find a pattern in random data?
 
-!!! note "Historical example — not a 1.4.0 benchmark"
-    The tables, screenshots, and console output below reproduce an earlier run
-    from the [archived examples repository](https://github.com/mljar/mljar-examples/tree/3035b1e39208e71efa979b002b044e923a82bc40/Random_Data).
-    Report links are pinned to snapshot `3035b1e`. The original training
-    date, exact package versions, and hardware are not established here. These
-    results have not been rerun with `1.4.0`; use them to learn how to read a
-    report, not to predict current accuracy or runtime. For a new run, use the
-    [installation instructions](../install.md) and record your environment.
+A model can earn a promising validation score even when its inputs have no
+relationship to the answer. Trying several models and choosing the best gives
+chance fluctuations a chance to win, too.
 
+This example generates independent random features and binary labels, trains
+AutoML, and checks its selected model on a separate test set. The seeds and
+settings are fixed before training. We report the run as measured, without
+searching for a more convincing seed.
 
-This historical experiment trains AutoML on independently generated random features and labels. It illustrates why a validation leaderboard can show small improvements even when the data-generating process contains no predictive relationship.
+## Run the example
 
-All experiments results and code is available at [GitHub](https://github.com/mljar/mljar-examples/tree/3035b1e39208e71efa979b002b044e923a82bc40/Random_Data).
+Install into a fresh environment using [the installation guide](../install.md):
 
-## The experiment
-
-I've generated 3 datasets with random data. Each has 10 columns and 1k, 5k, 10k of rows. The target for each dataset is a random vector of `{0, 1}` - so a binary classification problem. I've used [mljar-supervised](https://github.com/mljar/mljar-supervised) AutoML python package. I run AutoML in `Explain` mode and `features_selection=True`. The AutoML will train:
-
-- `Baseline` (returns the most frequent class as prediction),
-- `Decision Tree`,
-- `Linear` model (aka Logistic Regression),
-- `Random Forest`,
-- `Xgboost`,
-- `Neural Network`,
-- `Ensemble`.
-
-AutoML will train above algorithms with default hyperparameters on `75%/25%` training/validation split. Additionally, full explanations will be produced for all models.
-
-
-## The code
-
-The following historical code describes the experiment. It does not fix a random seed, so rerunning it will generate different data and will not reproduce the exact tables:
-
-- generate random data,
-- run the AutoML.
-
-```py
-import numpy as np
-from supervised import AutoML
-
-COLS = 10
-
-for ROWS in [1000, 5000, 10000]:
-    X = np.random.uniform(size=(ROWS, COLS))
-    y = np.random.randint(0, 2, size=(ROWS,))
-
-    automl = AutoML(results_path=f"AutoML_{ROWS//1000}k", mode="Explain", features_selection=True)
-    automl.fit(X, y)
+```bash
+python -m pip install "mljar-supervised==1.4.0"
+python binary_classifier_random.py --output AutoML_Random
 ```
 
-For each AutoML run there is a directory with all results: [`AutoML_1k`, `AutoML_5k`, `AutoML_10k`].
+Download the [complete Python script](../assets/random/binary_classifier_random.py)
+or [self-contained notebook](../assets/random/Random_Data.ipynb). The script
+uses two CPU threads, no GPU, and a 120-second training budget. Imports,
+reporting and test evaluation add time. Use a new output directory for a new run.
 
-## Result for 1k random data
+## Keep testing separate from selection
 
-The table with models:
+There are ten numeric features, independently drawn from a uniform distribution.
+Each label is independently drawn as 0 or 1 with equal probability. There is no
+predictive signal in the data-generating process.
 
-| Best model   | name                                             | model_type     | metric_type   |   metric_value |   train_time | Link                                                                       |
-|:-------------|:-------------------------------------------------|:---------------|:--------------|---------------:|-------------:|:---------------------------------------------------------------------------|
-|              | 1_Baseline                                       | Baseline       | logloss       |       0.692639 |         0.17 | [Results link](https://github.com/mljar/mljar-examples/tree/3035b1e39208e71efa979b002b044e923a82bc40/Random_Data/AutoML_1k/1_Baseline/README.md)                                       |
-|              | 2_DecisionTree                                   | Decision Tree  | logloss       |       0.79591  |         9.32 | [Results link](https://github.com/mljar/mljar-examples/tree/3035b1e39208e71efa979b002b044e923a82bc40/Random_Data/AutoML_1k/2_DecisionTree/README.md)                                   |
-|              | 3_Linear                                         | Linear         | logloss       |       0.696153 |         5.83 | [Results link](https://github.com/mljar/mljar-examples/tree/3035b1e39208e71efa979b002b044e923a82bc40/Random_Data/AutoML_1k/3_Linear/README.md)                                         |
-|              | 4_Default_RandomForest                           | Random Forest  | logloss       |       0.693047 |         7.18 | [Results link](https://github.com/mljar/mljar-examples/tree/3035b1e39208e71efa979b002b044e923a82bc40/Random_Data/AutoML_1k/4_Default_RandomForest/README.md)                           |
-|              | 5_Default_Xgboost                                | Xgboost        | logloss       |       0.687018 |         3.86 | [Results link](https://github.com/mljar/mljar-examples/tree/3035b1e39208e71efa979b002b044e923a82bc40/Random_Data/AutoML_1k/5_Default_Xgboost/README.md)                                |
-|              | 6_Default_NeuralNetwork                          | Neural Network | logloss       |       0.693683 |         4.75 | [Results link](https://github.com/mljar/mljar-examples/tree/3035b1e39208e71efa979b002b044e923a82bc40/Random_Data/AutoML_1k/6_Default_NeuralNetwork/README.md)                          |
-|              | 5_Default_Xgboost_RandomFeature                  | Xgboost        | logloss       |       0.684524 |         0.93 | [Results link](https://github.com/mljar/mljar-examples/tree/3035b1e39208e71efa979b002b044e923a82bc40/Random_Data/AutoML_1k/5_Default_Xgboost_RandomFeature/README.md)                  |
-|              | 6_Default_NeuralNetwork_SelectedFeatures         | Neural Network | logloss       |       0.695517 |         4.56 | [Results link](https://github.com/mljar/mljar-examples/tree/3035b1e39208e71efa979b002b044e923a82bc40/Random_Data/AutoML_1k/6_Default_NeuralNetwork_SelectedFeatures/README.md)         |
-|              | 4_Default_RandomForest_SelectedFeatures          | Random Forest  | logloss       |       0.696178 |         5.78 | [Results link](https://github.com/mljar/mljar-examples/tree/3035b1e39208e71efa979b002b044e923a82bc40/Random_Data/AutoML_1k/4_Default_RandomForest_SelectedFeatures/README.md)          |
-|              | 5_Default_Xgboost_RandomFeature_SelectedFeatures | Xgboost        | logloss       |       0.686194 |         1    | [Results link](https://github.com/mljar/mljar-examples/tree/3035b1e39208e71efa979b002b044e923a82bc40/Random_Data/AutoML_1k/5_Default_Xgboost_RandomFeature_SelectedFeatures/README.md) |
-| **the best** | Ensemble                                         | Ensemble       | logloss       |       0.683784 |         0.77 | [Results link](https://github.com/mljar/mljar-examples/tree/3035b1e39208e71efa979b002b044e923a82bc40/Random_Data/AutoML_1k/Ensemble/README.md)
+| Data | Rows | Purpose |
+| --- | ---: | --- |
+| Fitting | 750 | Fit candidate models |
+| Validation | 250 | Choose models, stopping points and ensemble weights |
+| Independent test | 5,000 | Evaluate the selected model after training |
 
+The first two groups come from 1,000 development rows generated with seed 42.
+AutoML makes one shuffled, stratified 75%/25% split. The test data use a separate
+seed, 43, and are generated only after AutoML has selected its model. Test labels
+are never passed to `fit()` or used to change the configuration.
 
-Results plotted:
+This is ordinary split validation in **Explain** mode, not nested CV. A larger
+test set makes chance performance easier to see; it does not help training.
+These are synthetic rows, so generating more does not require collecting data.
 
-![AutoML performance plot](https://raw.githubusercontent.com/mljar/mljar-examples/3035b1e39208e71efa979b002b044e923a82bc40/Random_Data/AutoML_1k/ldb_performance_boxplot.png)
+<!-- random-code:start -->
+The main training step below comes from the full script:
 
-### Compare algorithms
+```python
+X, y = random_data(1000, DEVELOPMENT_SEED)
 
-In this run, the `Baseline` has lower validation logloss than several more
-complex models. That is consistent with the known random data generation; on
-an unfamiliar dataset, the same observation could also reflect an unsuitable
-model, insufficient training, or problems with the validation setup.
-
-### The percentage improvement
-
-The `% difference` between the best model (`Ensemble`) and `Baseline`:
-
+automl = AutoML(
+    results_path=str(output / 'automl'),
+    mode='Explain',
+    algorithms=['Baseline', 'Decision Tree', 'Linear', 'LightGBM'],
+    ml_task='binary_classification',
+    eval_metric='auc',
+    validation_strategy={'validation_type': 'split', 'train_ratio': 0.75,
+                         'shuffle': True, 'stratify': True, 'random_seed': 42},
+    total_time_limit=120,
+    n_jobs=2,
+    explain_level=1,
+    golden_features=False,
+    features_selection=False,
+    random_state=42,
+)
+automl.fit(X.copy(), y.copy())
 ```
-% difference = (0.6926 - 0.6837) / 0.6926 * 100.0 = 1.28%
+<!-- random-code:end -->
+
+AUC measures how well predictions rank positive examples above negative ones.
+Higher is better; chance ranking has an expected AUC of **0.5**. AutoML chooses
+by validation AUC in this example. The additional test log loss measures the
+quality of the predicted probabilities; lower is better.
+
+## What happened in this run?
+
+<!-- random-results:start -->
+Recorded on **2026-12-03**, with published **MLJAR AutoML 1.4.0**, Python **3.11.10**, and two CPU threads on Linux.
+
+| Model | Validation AUC ↑ |
+| --- | ---: |
+| 1_Baseline | 0.50000 |
+| 2_DecisionTree | 0.54526 |
+| 3_Linear | 0.48486 |
+| 4_Default_LightGBM | 0.56197 |
+| Ensemble **(selected)** | 0.58322 |
+
+The independent test set is evaluated only after selection:
+
+| Model | Test AUC ↑ | Test log loss ↓ |
+| --- | ---: | ---: |
+| Constant baseline | 0.50000 | 0.69308 |
+| Selected Ensemble | 0.51319 | 0.71026 |
+
+Ensemble weights: **65.22% `2_DecisionTree`**, **34.78% `4_Default_LightGBM`**.
+
+Time inside `fit()`: **23.2 seconds** on an Intel Core i9-10980XE server, using two CPU threads. This excludes interpreter startup, test evaluation and reload; timings and scores can vary with dependencies and time-limited training. Training completed once. An evaluation path correction was recovered using the saved models, without retraining.
+
+The saved splits, every validation AUC, ensemble blend, test metrics and fresh-process reload passed the audit. [Measurement record](../assets/random/evidence.json) · [Training output](../assets/random/run-output.txt) · [Evaluation output](../assets/random/evaluation-output.txt).
+<!-- random-results:end -->
+
+![Measured validation AUC for all candidates and independent test AUC for the selected model and baseline](../assets/random/validation-vs-test.png)
+
+The dashed line marks chance AUC. The left panel is used for model selection;
+the right panel evaluates the selected ensemble, without choosing a different
+model from the test results. Validation and test contain different rows and
+have different sample sizes.
+
+The constant baseline uses the positive-label fraction from the same **750
+fitting rows** as AutoML's Baseline candidate. Its constant probabilities give
+AUC 0.5. Predicting exactly 0.5 for every row would give log loss about 0.69315;
+the fitted baseline can differ slightly.
+
+The ensemble gained validation AUC by combining Decision Tree and LightGBM,
+but its test AUC stayed close to chance. Its test log loss was worse than the
+constant baseline. A nonzero feature importance or a validation gain does not
+establish a useful relationship. Here we know there is no signal because we
+constructed the inputs and labels independently.
+
+A single test result is still an estimate, not proof about arbitrary real data.
+There is no universal percentage improvement that establishes useful signal.
+Keep the final test set separate, compare against an appropriate baseline, and
+consider uncertainty and the practical value of a difference. Repeatedly
+changing a model after seeing its test score turns that test set into another
+validation set.
+
+## Read the report
+
+Open `AutoML_Random/automl/README.html`. Its leaderboard contains **validation**
+scores, not the independent test scores. Click a model row for its settings and
+explanations, or the ensemble row for members and weights.
+
+[Open the recorded report](../assets/random/report.html)
+
+![Actual MLJAR AutoML 1.4.0 validation report for this random-data run](../assets/random/run-report.png)
+
+The script also saves `summary.json`, `test_predictions.csv`, the measured
+comparison plot and a reload check. Keep the whole `automl` directory for
+inference. To repeat evaluation of the same completed run without fitting:
+
+```bash
+python binary_classifier_random.py --output AutoML_Random --evaluate-only
 ```
 
-The selected ensemble's validation logloss is about 1.28% lower than the
-baseline's in this run. For logloss, the classification baseline uses training
-class probabilities, not a probability of one for the majority class. Selecting
-the best of many candidates can produce a small apparent improvement by chance.
+This reproduces the same test data, not a new independent evaluation. Do not
+use it to tune settings against the held-out results.
 
-There is no universal 5% cutoff for useful signal. Reserve evaluation data before
-model selection, compare against an appropriate baseline using the same metric
-and rows, and assess uncertainty and the practical value of the difference.
-Repeated validation on the training portion can help assess variability; keep
-the final test set out of tuning decisions. A small gain can matter in one
-application while a larger gain may still be unreliable or unusable in another.
+## Earlier experiment
 
-### Learning curves
-
-Let's look at learning curves of the `Xgboost` (model name `5_Default_Xgboost`):
-
-![Xgboost learning curves](https://raw.githubusercontent.com/mljar/mljar-examples/3035b1e39208e71efa979b002b044e923a82bc40/Random_Data/AutoML_1k/5_Default_Xgboost/learning_curves.png)
-
-In this archived plot, training logloss decreases while validation logloss rises after only a few trees. This is evidence of overfitting in this run; it does not establish a general threshold for the number of trees to train.
-
-
-### Features importance
-
-Here is the feature importance for the `Xgboost` trained with additional `radnom_feature`:
-
-![feature importance](https://raw.githubusercontent.com/mljar/mljar-examples/3035b1e39208e71efa979b002b044e923a82bc40/Random_Data/AutoML_1k/5_Default_Xgboost_RandomFeature/permutation_importance.png)
-
-Just another random feature in the plot ... But you can see how overfitting works: `feature_3` is much more important than `random_feature`.
-
-## Result for 5k random data
-
-Results for data with 5k random samples is very similar, except that `Baseline` was the best performing model!
-
-![Results on 5k random data](https://raw.githubusercontent.com/mljar/mljar-examples/3035b1e39208e71efa979b002b044e923a82bc40/Random_Data/AutoML_5k/ldb_performance_boxplot.png)
-
-## Result for 10k random data
-
-For 10k samples of random data the feature selection algorithm started to work. All features were less important than injected `random_feature`:
-
-![Feature importance on 10k data](https://raw.githubusercontent.com/mljar/mljar-examples/3035b1e39208e71efa979b002b044e923a82bc40/Random_Data/AutoML_10k/4_Default_RandomForest_RandomFeature/permutation_importance.png)
-
-The AutoML rasied the exception that all data looks like random! (see the [errors.md](https://github.com/mljar/mljar-examples/blob/3035b1e39208e71efa979b002b044e923a82bc40/Random_Data/AutoML_10k/errors.md))
-
-## What to check on your own data
-
-Compare your model and baseline on data excluded from fitting and model
-selection. If the model does not improve, investigate the inputs, target,
-validation split, and model settings before concluding that useful signal is
-absent. Consider both variability in the estimate and the consequences of the
-prediction errors.
-
-Rapid overfitting or dropping all features can motivate further investigation.
-Neither observation, nor a fixed percentage difference from a baseline, proves
-that an unfamiliar dataset is random.
+The previous tutorial compared 1k, 5k and 10k rows using an unseeded experiment.
+Its tables and plots remain in the
+[pinned historical archive](https://github.com/mljar/mljar-examples/tree/3035b1e39208e71efa979b002b044e923a82bc40/Random_Data).
+Those results are separate from the measured 1.4.0 run above.

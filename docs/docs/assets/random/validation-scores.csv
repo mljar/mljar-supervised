@@ -1,0 +1,6 @@
+name,model_type,is_stacked,metric_type,metric_value,train_time
+1_Baseline,Baseline,False,auc,0.5,1.25
+2_DecisionTree,Decision Tree,False,auc,0.5452595864541323,7.4
+3_Linear,Linear,False,auc,0.48486012419179314,3.87
+4_Default_LightGBM,LightGBM,False,auc,0.561967863773126,3.95
+Ensemble,Ensemble,False,auc,0.5832213046539914,3.03

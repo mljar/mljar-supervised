@@ -248,3 +248,22 @@ python examples/docs/generate_prediction_apps.py --check
 The generator syncs the export-script download and page snippets, and verifies
 recorded media, sample CSVs and prediction-file hashes. It never trains, exports,
 starts a server, or publishes an app. Docs CI runs the check.
+
+## Random-data experiment (1.4.0)
+
+`examples/scripts/binary_classifier_random.py` fixes the seeds before training,
+uses 1,000 development rows and evaluates the validation-selected model on
+5,000 independently generated rows. Keep model selection separate from test
+evaluation; never choose a seed or a candidate to make the test results look
+better. The first 1.4.0 run is preserved under
+`performance-results/docs-random-140-20261203T120200Z/`. Training completed once;
+an incorrect evaluation path was corrected with `--evaluate-only`. Both source
+versions and the original error log remain with the run.
+
+Run `examples/docs/audit_random.py RUN_DIRECTORY` in the ML runtime to check the
+saved data, split indices, all validation AUCs, ensemble weights and test/reload
+predictions without fitting. `generate_random.py` synchronizes the tutorial's
+measured tables, script download and self-contained notebook from committed
+evidence; its `--check` mode runs in docs CI and does not train. Refresh
+`assets/random/evidence.json` only from a measured, audited run. The separate
+`media-evidence.json` records actual report captures.

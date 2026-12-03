@@ -15,17 +15,16 @@ relative to `docs/docs/`.
 | `features/custom-validation.md` | Reran grouped/time recipes on published 1.4.0, Python 3.11.10. Audited saved fold indices, every candidate's validation MAE, test metrics and fresh-process reload. Fixed target alignment in CSV exports and recovered evaluation without retraining. Updated install instructions and evidence. |
 | `features/explain.md` | Replaced all seven external plot references with actual saved 1.4.0 images. Replaced the old coefficient table with Titanic's three fold learners. Corrected SHAP exclusions/limits and explained model-output scale. |
 | `features/algorithms.md` | Replaced stale beta TFM installation guidance; dependency pin checked against `setup.py`. |
-| `tutorials/random.md` | Retained the explicitly historical experiment and pinned source links. Updated references to the current release/install guide; did not relabel old scores. |
+| `tutorials/random.md` | Replaced historical tables/plots with a seeded published 1.4.0 CPU run: 750 fitting, 250 validation and 5,000 independent test rows. Audited all validation scores, ensemble blend, test metrics and fresh-process reload; preserved the historical archive link. |
 | App tutorials and `features/apps.md` | Reused verified 1.4.0 Titanic/Housing models, exported with published 1.4.0, ran Mercury 3.2.12 locally on Python 3.11.10. All 179/1,000 held-out rows matched. Verified real browser form output, CSV upload and download; captured four app screenshots. Corrected local_app workspace regeneration and largest-probability wording. No training or public deployment. |
 
 ## Remaining work, in priority order
 
 | Priority | Pages | What remains |
 | --- | --- | --- |
-| 1 | `tutorials/random.md` and its script/notebook | Replace the historical experiment with a seeded current run and an untouched final test set. Rebuild plots/tables from that run, explain chance validation improvements, and preserve the original experiment link. |
-| 2 | `tutorials/ip-addresses.md` | Run the exact recipe on published 1.4.0; check transformed columns and prediction/reload behavior. No report screenshots are currently embedded. |
-| 3 | `acknowledgments.md` and dependency inventory | The dependency/license inventory is explicitly dated 1.4.0b2. Reconcile it against released requirements and downloaded model licenses before changing that date. Do not equate this historical inventory with a release SBOM. |
-| 4 | Remaining API/algorithm references | Continue checking detailed parameter defaults, supported metrics and optional backend limits against 1.4.0 source. The targeted checks above are not a full API audit. |
+| 1 | `tutorials/ip-addresses.md` | Run the exact recipe on published 1.4.0; check transformed columns and prediction/reload behavior. No report screenshots are currently embedded. |
+| 2 | `acknowledgments.md` and dependency inventory | The dependency/license inventory is explicitly dated 1.4.0b2. Reconcile it against released requirements and downloaded model licenses before changing that date. Do not equate this historical inventory with a release SBOM. |
+| 3 | Remaining API/algorithm references | Continue checking detailed parameter defaults, supported metrics and optional backend limits against 1.4.0 source. The targeted checks above are not a full API audit. |
 
 ## Separate report plotting follow-up
 

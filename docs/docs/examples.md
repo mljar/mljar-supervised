@@ -102,11 +102,11 @@ recorded version before comparing results.
 ## More existing examples
 
 These entry points remain available while the collection is reviewed and refreshed.
-The random-data tutorial retains explicitly labeled historical results; those
-are not measurements from the current release.
+The random-data tutorial now uses a seeded 1.4.0 run with separate validation
+and test data.
 
 - [Train with IP addresses](tutorials/ip-addresses.md).
-- [Classify synthetic data](tutorials/random.md) for a focused API example.
+- [Understand validation noise on random data](tutorials/random.md).
 - [Share a classification model as an app](tutorials/app-classification.md).
 - [Share a regression model as an app](tutorials/app-regression.md).
 
