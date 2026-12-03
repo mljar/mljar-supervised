@@ -1,154 +1,107 @@
 ---
 title: "Build a Classification Prediction Web App"
-description: "Train a classification model with MLJAR AutoML, generate a Mercury prediction app, run it locally, and optionally publish it online."
+description: "Export a saved Titanic classifier as a Mercury app. Check a single prediction, upload a CSV, and download the scored rows."
 social:
   cards_layout: default/variant
 ---
 
 # Share a classification model as an app
 
-You trained `AutoML`. What next?
+Turn the saved model from the [Titanic tutorial](titanic.md) into a local web app.
+You can change a passenger's inputs in a form or score several rows from a CSV.
+Exporting the app uses the fitted models; it does not train them again.
 
-One practical next step is to share the model as an app. With `mljar-supervised`, you can generate a Mercury app from your trained model and let other people use it in a browser.
+## 1. Prepare the model and runtime
 
-In this tutorial, we will:
+Use Python 3.11–3.14 and install the app runtime in the same environment as AutoML:
 
-- train a classification model on the diabetes dataset,
-- generate an app from the trained model,
-- run it locally,
-- and optionally publish it online.
-
-## Load data
-
-We will use the diabetes dataset from `datasets-for-start`:
-
-```python
-import pandas as pd
-
-data = pd.read_csv(
-    "https://raw.githubusercontent.com/pplonski/datasets-for-start/master/diabetes/data.csv"
-)
-
-print(data.head())
+```bash
+python -m pip install "mljar-supervised[apps]==1.4.0"
 ```
 
-The target column is `Outcome`. All other columns will be used as features.
+Complete the [Titanic tutorial](titanic.md) first, or reuse its existing
+`AutoML_Titanic/automl` directory. Keep that whole directory, including the
+ensemble's member models. The tutorial uses seven inputs and a ticket-grouped
+held-out test set; see that page for data provenance and model evaluation.
 
-## Train AutoML
+## 2. Export the app
 
+Run this from the folder containing `AutoML_Titanic`:
+
+<!-- app-export:start -->
 ```python
 from supervised import AutoML
 
-X = data.drop(columns=["Outcome"])
-y = data["Outcome"]
-
-automl = AutoML(
-    results_path="AutoML_Diabetes_App",
-    mode="Explain",
-    random_state=1,
-)
-automl.fit(X, y)
+model = AutoML(results_path="AutoML_Titanic/automl")
+model.app(path="Titanic_App", title="Titanic prediction demo")
 ```
+<!-- app-export:end -->
 
-At this point, the model is trained and ready to make predictions.
+Use a new output directory. `Titanic_App` contains the single-prediction and
+batch notebooks, runtime support files, and `automl.zip` with the selected model
+and its dependencies. Keep these files together.
 
-## Generate the app
-
-Now turn the trained model into an app:
-
-```python
-automl.app()
-```
-
-This creates an app workspace in:
-
-```text
-AutoML_Diabetes_App/app
-```
-
-The generated app includes:
-
-- a single prediction form,
-- batch CSV scoring,
-- configuration files,
-- and Python dependencies needed to run the app.
-
-Because this dataset has only `8` input features, the app will include the full single-prediction interface.
-
-## Run the app locally
-
-The easiest way to preview the app is:
-
-```python
-automl.local_app()
-```
-
-This will:
-
-- generate the app if needed,
-- start Mercury,
-- open the browser,
-- and keep running until you press `Ctrl+C`.
-
-!!! note
-    Press `Ctrl+C` in the terminal to stop the local app.
-
-## Run the app manually
-
-You can also start the app yourself. This is useful if you want more control over the environment.
+Alternatively, [download the export script](../assets/prediction-apps/create_prediction_app.py)
+and run:
 
 ```bash
-cd AutoML_Diabetes_App/app
-pip install -r requirements.txt
-mercury --working-dir=.
+python create_prediction_app.py AutoML_Titanic/automl --output Titanic_App --title "Titanic prediction demo"
 ```
 
-## What the app looks like
+On another machine or in a new environment, install the generated
+`Titanic_App/requirements.txt` before starting Mercury. It records the prediction
+runtime dependencies for this model.
 
-The generated classification app can provide:
+## 3. Open it locally
 
-- a single prediction form for one patient,
-- predicted label and probability summary,
-- batch prediction from a CSV file,
-- a downloadable scored dataset.
-
-This is a simple way to share your trained model with teammates or stakeholders without asking them to write Python code.
-
-## Publish the app online
-
-If you want the fastest path to sharing the app online, use:
-
-```python
-automl.publish_app()
+```bash
+mercury --ip=127.0.0.1 --port=8000 --working-dir=Titanic_App
 ```
 
-This helper will:
+Open `http://127.0.0.1:8000` and choose **Single Prediction Dashboard**. Leave the
+terminal running while you use the app. Press **Ctrl+C** there to stop it.
 
-- sign you in through `platform.mljar.com`,
-- create the app URL on the first publish,
-- reuse the last successfully published app URL on later publishes,
-- upload the generated app files,
-- and print the final app address.
+![Titanic single-prediction app with passenger inputs, predicted label, and probabilities.](../assets/prediction-apps/classification-single.png)
 
-Using `platform.mljar.com` is simply the fastest option.
+Change the sidebar inputs and wait for the result to refresh. `Pclass`
+uses the tutorial's names (`First`, `Second`, `Third`); `Embarked` uses `C`, `Q`,
+or `S`. The target labels are **0: did not survive** and **1: survived**.
+**Top probability** is the largest class probability. The prediction table
+shows both probabilities; the saved decision threshold determines the label.
 
-## Host it yourself
+This is a historical-data demonstration, not a model for decisions about people.
+The predicted label uses the saved model's decision threshold; it need not be
+0.5. The Titanic tutorial's fixed-0.5 test evaluation is a separate calculation.
 
-You are not locked into one hosting path.
+## 4. Score a CSV
 
-You can also:
+Return to **Notebooks** and choose **Batch Prediction**. Upload this
+[five-row sample CSV](../assets/prediction-apps/classification-sample.csv) and wait
+for the results. Use **Download predictions** to save the scored rows.
 
-1. generate the app with `automl.app()`,
-2. install dependencies on your own server,
-3. run Mercury there,
-4. and deploy it with your own infrastructure.
+![Titanic batch app showing the uploaded rows and downloadable predictions.](../assets/prediction-apps/classification-batch.png)
 
-## Summary
+Your CSV must contain these column names:
 
-After training `AutoML`, you do not need to stop at a Python object.
+```text
+Pclass,Sex,Age,SibSp,Parch,Fare,Embarked
+```
 
-You can turn the trained model into an interactive app and share it:
+Do not include the target to make a prediction. Column order can differ; extra
+columns are retained in the output. The generated app reports missing required
+columns. Keep values and units consistent with training.
 
-- locally with `automl.local_app()`,
-- online with `automl.publish_app()`,
-- or on your own server with manual Mercury startup.
+## What was checked
+
+These screenshots use the saved Titanic **1.4.0** ensemble, exported with
+**1.4.0** and run locally with **Mercury 3.2.12**, Python **3.11.10**, on Linux.
+The app's default form prediction and all **179 held-out rows** matched the
+original model within `1e-10`. CSV download round trips and the missing-column
+message were also checked. No models were retrained or publicly deployed.
+
+[Verification evidence](../assets/prediction-apps/evidence.json) records the
+runtime versions, source models, screenshots, and browser checks. These are app
+consistency checks; they do not provide a new estimate of predictive accuracy.
+
+For deployment options and workspace details, see [Prediction apps](../features/apps.md).
+For a numeric output, follow the [regression app walkthrough](app-regression.md).

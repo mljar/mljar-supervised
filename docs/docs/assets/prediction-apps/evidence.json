@@ -1,0 +1,203 @@
+{
+  "recorded_on": "2026-12-03",
+  "description": "Existing verified published-1.4.0 models exported with published 1.4.0 and tested locally in Mercury. No retraining or public deployment.",
+  "local_run": "performance-results/docs-apps-140-20261203T113351Z",
+  "export_script_sha256": "2c467c951cded3fa280795586aa51581942bb81cfd5723462d4102e27271443d",
+  "export_script_execution": {
+    "script_executed": true,
+    "bundle_contents_equal": true
+  },
+  "files": {
+    "classification-single.png": {
+      "sha256": "3c644419e6c18a59159af886b3f4e949fc73f465ace0f571ea73f015d756aa71",
+      "source": "performance-results/docs-apps-140-20261203T113351Z/classification/single.png"
+    },
+    "classification-batch.png": {
+      "sha256": "4158edbe46c0fc30864726828dafcf390f0cedf44e7a9523779817db435b3ccc",
+      "source": "performance-results/docs-apps-140-20261203T113351Z/classification/batch.png"
+    },
+    "classification-sample.csv": {
+      "sha256": "033a8b09315a2b2e66ae31fd4f099263482121f41e79ddcc0b40fec09d13102f",
+      "source": "performance-results/docs-apps-140-20261203T113351Z/classification/sample-input.csv"
+    },
+    "classification-predictions.csv": {
+      "sha256": "dced9e252cd30e5b7ba1e2e50d0d38ebcef758867fa91963486f06f47f7e6c7e",
+      "source": "performance-results/docs-apps-140-20261203T113351Z/classification/browser-predictions.csv"
+    },
+    "regression-single.png": {
+      "sha256": "fe88d39b4f60877cee29f5bd00cd99b96bc94dd54f0c4a0a0902c56cb24b07da",
+      "source": "performance-results/docs-apps-140-20261203T113351Z/regression/single.png"
+    },
+    "regression-batch.png": {
+      "sha256": "e8d99000f1e1805d1d5a6f604436a943f8c88270fef272497d807f5217c5ff8d",
+      "source": "performance-results/docs-apps-140-20261203T113351Z/regression/batch.png"
+    },
+    "regression-sample.csv": {
+      "sha256": "adfcd23b62b067dac22730040addb8312227a064947f301f9138ea17f49d9198",
+      "source": "performance-results/docs-apps-140-20261203T113351Z/regression/sample-input.csv"
+    },
+    "regression-predictions.csv": {
+      "sha256": "1e34c6978a4d6e34f8a3e25341f353cfd43cd7150a5ce76455dcfd02f1117323",
+      "source": "performance-results/docs-apps-140-20261203T113351Z/regression/browser-predictions.csv"
+    }
+  },
+  "apps": {
+    "classification": {
+      "environment": {
+        "python": "3.11.10",
+        "source_model": "performance-results/docs-titanic-140-20261203T105725Z/run/automl",
+        "fitted_model_hashes_unchanged": true,
+        "report_side_effect": "app export creates or updates report_structured.json",
+        "source_file_count": 145,
+        "packages": {
+          "mljar-supervised": "1.4.0",
+          "mercury": "3.2.12",
+          "scikit-learn": "1.9.1",
+          "joblib": "1.6.0",
+          "numpy": "2.4.6",
+          "pandas": "3.1.2",
+          "lightgbm": "4.7.0"
+        }
+      },
+      "prediction_audit": {
+        "task": "binary_classification",
+        "input_rows_checked": 179,
+        "input_features": [
+          "Pclass",
+          "Sex",
+          "Age",
+          "SibSp",
+          "Parch",
+          "Fare",
+          "Embarked"
+        ],
+        "selected_models": [
+          "3_Linear",
+          "4_Default_LightGBM",
+          "Ensemble"
+        ],
+        "default_form_input": {
+          "Pclass": "Third",
+          "Sex": "male",
+          "Age": 28.0,
+          "SibSp": 0,
+          "Parch": 0,
+          "Fare": 14.4542,
+          "Embarked": "S"
+        },
+        "default_form_prediction": {
+          "prediction_0": 0.8881196565,
+          "prediction_1": 0.1118803435,
+          "label": 0
+        },
+        "single_matches": true,
+        "batch_matches": true,
+        "download_round_trip_matches": true,
+        "missing_column_error_verified": true,
+        "tolerance": 1e-10,
+        "training_blocked": true
+      },
+      "browser": {
+        "browser": "143.0.7499.146",
+        "url": "http://127.0.0.1:8911",
+        "single_prediction_verified": true,
+        "uploaded_rows": 5,
+        "actual_download_matches_original": true,
+        "capture_width": 1280,
+        "single_height": 710,
+        "batch_height": 675,
+        "batch_table_scrolled_to_output_columns": true
+      },
+      "inputs_sha256": "8e708c2b9e414d7b12816824a8cbcf4cc49f7a0ca8dfb7a68e5ce76bb43d22c2",
+      "workspace_files": {
+        "app_support.py": "60f4bb32ca8826bb803dc9f5d315ae70976189f74953f658a1ad7f3c9f5ef30f",
+        "predict_single.ipynb": "038e0b0cfa795bde8fdfc7dfd9beeecd6f1935eabab3c744878efad628807b0a",
+        "predict_batch.ipynb": "ca532702ffd0f4908f81584aa8a3d9ceb44f479272a08cfc943a9bdac45cfcdc",
+        "mljar_app.json": "8e2dc4aacc9f19e2a134584bd87a49db8aba2757ecc257233eec97e051f4526d",
+        "requirements.txt": "6c7434e44f83d373b70471441c7a6693132673162afe9fdc612ced89afb24a64",
+        "automl.zip": "e8077ff7c4625fc026b476a02941a23ba3770cccb389befa39cc0470c8356c4a"
+      }
+    },
+    "regression": {
+      "environment": {
+        "python": "3.11.10",
+        "source_model": "performance-results/docs-housing-140-20261202/AutoML_Housing",
+        "fitted_model_hashes_unchanged": true,
+        "report_side_effect": "app export creates or updates report_structured.json",
+        "source_file_count": 107,
+        "packages": {
+          "mljar-supervised": "1.4.0",
+          "mercury": "3.2.12",
+          "scikit-learn": "1.9.1",
+          "joblib": "1.6.0",
+          "numpy": "2.4.6",
+          "pandas": "3.1.2",
+          "lightgbm": "4.7.0"
+        }
+      },
+      "prediction_audit": {
+        "task": "regression",
+        "input_rows_checked": 1000,
+        "input_features": [
+          "MedInc",
+          "HouseAge",
+          "AveRooms",
+          "AveBedrms",
+          "Population",
+          "AveOccup",
+          "Latitude",
+          "Longitude"
+        ],
+        "selected_models": [
+          "4_Default_LightGBM"
+        ],
+        "default_form_input": {
+          "MedInc": 3.50925,
+          "HouseAge": 29,
+          "AveRooms": 5.2154650643,
+          "AveBedrms": 1.0512820513,
+          "Population": 1178,
+          "AveOccup": 2.8307981492,
+          "Latitude": 34.27,
+          "Longitude": -118.525
+        },
+        "default_form_prediction": {
+          "prediction": 239775.7566248495
+        },
+        "single_matches": true,
+        "batch_matches": true,
+        "download_round_trip_matches": true,
+        "missing_column_error_verified": true,
+        "tolerance": 1e-10,
+        "training_blocked": true
+      },
+      "browser": {
+        "browser": "143.0.7499.146",
+        "url": "http://127.0.0.1:8912",
+        "single_prediction_verified": true,
+        "uploaded_rows": 5,
+        "actual_download_matches_original": true,
+        "capture_width": 1280,
+        "single_height": 710,
+        "batch_height": 675,
+        "batch_table_scrolled_to_output_columns": true
+      },
+      "inputs_sha256": "729a5f5932f32b4728e02e47dd633c5a8d797f063d58c4da3729063c6f7c4488",
+      "workspace_files": {
+        "app_support.py": "60f4bb32ca8826bb803dc9f5d315ae70976189f74953f658a1ad7f3c9f5ef30f",
+        "predict_single.ipynb": "038e0b0cfa795bde8fdfc7dfd9beeecd6f1935eabab3c744878efad628807b0a",
+        "predict_batch.ipynb": "ca532702ffd0f4908f81584aa8a3d9ceb44f479272a08cfc943a9bdac45cfcdc",
+        "mljar_app.json": "ebdf8ac11ab724f69e64c35172bf9c9ea0a09ee01c9c0e8f47916b1b900d21e5",
+        "requirements.txt": "6c7434e44f83d373b70471441c7a6693132673162afe9fdc612ced89afb24a64",
+        "automl.zip": "2929d48aa923642b5bb165bc4cb4154a1e01d28e3b44c9d786b9b8a3cc0a30d4"
+      },
+      "edited_form_check": {
+        "field": "MedInc",
+        "new_value": 4.0,
+        "original_model_prediction": 219902.35345882407,
+        "browser_display": "219902",
+        "updates_automatically": true
+      }
+    }
+  }
+}

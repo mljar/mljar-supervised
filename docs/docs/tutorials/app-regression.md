@@ -1,174 +1,115 @@
 ---
 title: "Build a Regression Prediction Web App"
-description: "Train a house-price regression model with MLJAR AutoML and create a web app for single predictions and batch CSV scoring."
+description: "Export a saved California Housing model as a Mercury app for single predictions and batch CSV scoring."
 social:
   cards_layout: default/variant
 ---
 
 # Share a regression model as an app
 
-You trained `AutoML`. What next?
+Use the California Housing model from [Getting started](../index.md) to create a
+local prediction app. The target is a block group's median house value in US
+dollars, not the sale price of an individual property.
 
-You can share the trained regression model as an app so other people can enter values in a browser or upload a CSV file for scoring.
+## 1. Prepare the model and runtime
 
-In this tutorial, we will:
+Use Python 3.11–3.14 and install the app runtime:
 
-- train a regression model on house prices data,
-- keep the app input form compact by using only `10` features,
-- generate an app from the trained model,
-- run it locally,
-- and optionally publish it online.
-
-## Load data
-
-We will use the house prices dataset from `datasets-for-start`:
-
-```python
-import pandas as pd
-
-data = pd.read_csv(
-    "https://raw.githubusercontent.com/pplonski/datasets-for-start/master/house_prices/data.csv"
-)
-
-print(data.head())
+```bash
+python -m pip install "mljar-supervised[apps]==1.4.0"
 ```
 
-The target column is `SalePrice`.
+Run the [Getting started script](../assets/getting-started/getting_started_housing.py)
+in a new working folder, or reuse the resulting `AutoML_Housing` directory.
+The example uses a 5,000-row subset, a separate test split, two CPU threads, and a
+120-second training budget. Its report contains the evaluation results.
 
-## Select a compact feature set
+## 2. Export the app
 
-The full dataset has many columns. For an app tutorial, it is better to keep the single-prediction form short and readable.
+From the folder containing `AutoML_Housing`:
 
-We will use these `10` features:
-
-- `OverallQual`
-- `GrLivArea`
-- `GarageCars`
-- `TotalBsmtSF`
-- `1stFlrSF`
-- `FullBath`
-- `YearBuilt`
-- `YearRemodAdd`
-- `Neighborhood`
-- `LotArea`
-
-```python
-features = [
-    "OverallQual",
-    "GrLivArea",
-    "GarageCars",
-    "TotalBsmtSF",
-    "1stFlrSF",
-    "FullBath",
-    "YearBuilt",
-    "YearRemodAdd",
-    "Neighborhood",
-    "LotArea",
-]
-
-X = data[features]
-y = data["SalePrice"]
-```
-
-This keeps the generated Mercury app beginner-friendly and pleasant to use.
-
-## Train AutoML
-
+<!-- app-export:start -->
 ```python
 from supervised import AutoML
 
-automl = AutoML(
-    results_path="AutoML_House_Prices_App",
-    mode="Explain",
-    random_state=1,
-)
-automl.fit(X, y)
+model = AutoML(results_path="AutoML_Housing")
+model.app(path="Housing_App", title="California Housing prediction demo")
 ```
+<!-- app-export:end -->
 
-Now the regression model is trained and ready to use.
+Use a new output directory. This packages the fitted model and creates the app's
+notebooks; it does not repeat training. Keep the complete `Housing_App` folder.
 
-## Generate the app
-
-```python
-automl.app()
-```
-
-This creates the generated app workspace in:
-
-```text
-AutoML_House_Prices_App/app
-```
-
-Because we selected only `10` features, the app will include the full single-prediction form instead of switching to batch-only mode.
-
-## Run the app locally
-
-The quickest way to preview it is:
-
-```python
-automl.local_app()
-```
-
-This starts Mercury, opens the browser, and keeps the app running until you stop it.
-
-!!! note
-    Press `Ctrl+C` in the terminal to stop the local app.
-
-## Run the app manually
-
-You can also run the generated app manually:
+Alternatively, [download the export script](../assets/prediction-apps/create_prediction_app.py):
 
 ```bash
-cd AutoML_House_Prices_App/app
-pip install -r requirements.txt
-mercury --working-dir=.
+python create_prediction_app.py AutoML_Housing --output Housing_App --title "California Housing prediction demo"
 ```
 
-## What the app looks like
+On another machine or in a new environment, install the generated
+`Housing_App/requirements.txt` before starting Mercury. It records the prediction
+runtime dependencies for this model.
 
-The generated regression app can include:
+## 3. Open it locally
 
-- a single prediction form for one property,
-- a predicted value summary,
-- batch CSV scoring,
-- a downloadable scored file,
-- feature context and feature importance plots when available.
-
-This makes it easy to share a trained pricing model with non-technical users.
-
-## Publish the app online
-
-If you want the fastest hosted flow, use:
-
-```python
-automl.publish_app()
+```bash
+mercury --ip=127.0.0.1 --port=8000 --working-dir=Housing_App
 ```
 
-This helper will:
+Open `http://127.0.0.1:8000`, then choose **Single Prediction Dashboard**. If
+another app is using port 8000, stop it first or use a different port.
 
-- sign you in through `platform.mljar.com`,
-- create the app URL on the first publish,
-- reuse the last successfully published app URL on later publishes,
-- upload the generated files,
-- and print the final app address.
+![California Housing single-prediction app showing its eight inputs and predicted value.](../assets/prediction-apps/regression-single.png)
 
-Using `platform.mljar.com` is simply the fastest path.
+Change a sidebar input and wait for the result to refresh. **Predicted value** uses the target
+units from training. The Getting started script multiplies the original target
+by 100,000, so this app returns dollars without another conversion.
 
-## Host it on your own server
+| Input | Meaning |
+| --- | --- |
+| `MedInc` | Median income, in the dataset's units of $10,000 |
+| `HouseAge` | Median house age, in years |
+| `AveRooms`, `AveBedrms` | Average rooms and bedrooms per household |
+| `Population` | Block-group population |
+| `AveOccup` | Average household occupancy |
+| `Latitude`, `Longitude` | Geographic coordinates, in degrees |
 
-If you want full control, you can host the generated Mercury app yourself:
+These are area-level measurements. Use the same definitions when entering new
+rows; a single house's room count is not a substitute for `AveRooms`.
 
-1. generate the app with `automl.app()`,
-2. install dependencies on your server,
-3. run Mercury,
-4. deploy with your own infrastructure.
+## 4. Score a CSV
 
-## Summary
+Return to **Notebooks**, choose **Batch Prediction**, and upload the
+[five-row sample CSV](../assets/prediction-apps/regression-sample.csv). Wait for
+the results and choose **Download predictions**.
 
-After training a regression model with `AutoML`, you can immediately turn it into an interactive app.
+![California Housing batch app with scored rows and a download button.](../assets/prediction-apps/regression-batch.png)
 
-That gives you a practical path from:
+Use these input column names:
 
-- trained model,
-- to browser-based demo,
-- to a shareable tool for other people.
+```text
+MedInc,HouseAge,AveRooms,AveBedrms,Population,AveOccup,Latitude,Longitude
+```
+
+The output keeps your input columns and adds `prediction`. Extra CSV columns are
+retained; missing required columns produce an error message. You do not need the
+target values to make predictions. Scroll the table horizontally to see the
+`prediction` column, as shown in the screenshot.
+
+Leave the terminal running while you use the app. Press **Ctrl+C** to stop it.
+
+## What was checked
+
+The screenshots use the saved Getting started **1.4.0** LightGBM model. The app
+was exported with **1.4.0** and run locally with **Mercury 3.2.12**, Python
+**3.11.10**, on Linux. Its default form prediction and all **1,000 held-out rows**
+matched the original model within `1e-10`. CSV download round trips and the
+missing-column message were checked too. No models were retrained or publicly
+deployed.
+
+[Verification evidence](../assets/prediction-apps/evidence.json) records versions,
+source models, and browser checks. A successful export preserves predictions;
+it does not improve the model or establish accuracy on new locations.
+
+See [Prediction apps](../features/apps.md) for deployment options, or try the
+[classification app walkthrough](app-classification.md).

@@ -204,3 +204,47 @@ is in `assets/explainability/evidence.json`; run
 All seven images were visually inspected. The model-level SHAP importance image
 is used because the individual Housing learner summary has overlapping bars;
 that separate plotting issue is recorded in `REVIEW.md`.
+
+## Prediction-app tutorials (1.4.0)
+
+The classification/regression app pages reuse the verified Titanic and Getting
+started Housing model directories. They do not train a second set of models.
+The 2026-12-03 export/runtime checks are preserved under
+`performance-results/docs-apps-140-20261203T113351Z/`.
+
+Use a separate environment with `mljar-supervised[apps]==1.4.0`, Mercury 3.2.12,
+and the generated scikit-learn/joblib requirements. Run outside the checkout
+import path. Export into a new workspace with the standalone
+`examples/scripts/create_prediction_app.py`. Export may update the source
+`report_structured.json`; fitted model artifacts must remain unchanged.
+
+```bash
+python examples/docs/audit_prediction_app.py APP_DIR ORIGINAL_RESULTS INPUT_CSV
+```
+
+This blocks AutoML training, compares the default form and every CSV prediction
+against the saved model, checks reordered input columns/extra columns, verifies
+the downloadable CSV payload, and tests the missing-column error. It writes
+reference predictions and a five-row sample next to `APP_DIR`.
+
+Start Mercury on localhost. With Playwright and Google Chrome installed:
+
+```bash
+python examples/docs/capture_prediction_app.py http://127.0.0.1:8000 RUN_DIR
+```
+
+This captures the real running notebook UI, checks the visible default prediction,
+uploads the sample through the browser, downloads the actual output, and compares
+it with the audited predictions. Batch screenshots scroll the actual table to
+its prediction columns. It changes no data, CSS, or model parameters. Inspect all
+four screenshots before copying them into `assets/prediction-apps/` and updating
+their hashes/evidence. The full runtime workspaces and server logs stay local.
+
+```bash
+python examples/docs/generate_prediction_apps.py
+python examples/docs/generate_prediction_apps.py --check
+```
+
+The generator syncs the export-script download and page snippets, and verifies
+recorded media, sample CSVs and prediction-file hashes. It never trains, exports,
+starts a server, or publishes an app. Docs CI runs the check.

@@ -94,7 +94,7 @@ recorded version before comparing results.
 | Understand model explanations | [Explainability](features/explain.md) | Which explanations are available for your algorithm and explanation level |
 | Read reports in Python or an LLM workflow | [Reports and structured output](features/reports.md) | Validation versus test scores and available model details |
 | Measure fairness and evaluate mitigation | [Binary classification](tutorials/fairness-binary-classification.md), [multiclass](tutorials/fairness-multiclass-classification.md), [regression](tutorials/fairness-regression.md) | Updated 1.4.0 runs; ordinary CV, separate held-out group metrics, and thresholds that may not pass |
-| Share single-row and batch predictions | [Prediction apps](features/apps.md) | Runtime dependencies, selected-model artifacts, and local execution versus publishing |
+| Share single-row and batch predictions | [Classification app](tutorials/app-classification.md) or [regression app](tutorials/app-regression.md) | Verified 1.4.0 exports, current screenshots, sample CSVs, and prediction checks |
 | Try neural tabular models | [RealMLP](features/realmlp.md) and [TabM](features/tabm.md) | Optional backend installation and resource requirements |
 | Try tabular foundation models | [Kumo and TabICLv2](features/sdm.md) | Compatible hardware, first-use model downloads, and saved artifacts |
 | Choose a search strategy | [AutoML modes](features/modes.md) and [training stages](features/automl.md) | Budget, validation, and the work each mode performs |

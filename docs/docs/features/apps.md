@@ -23,7 +23,8 @@ The base package can export an app without Mercury installed. To run apps from
 python -m pip install "mljar-supervised[apps]==1.4.0"
 ```
 
-This adds `mercury>=3.2.12,<4`; Mercury 3.2.12 is the tested version. `[all]`
+This adds `mercury>=3.2.12,<4`. Both linked tutorials were verified locally with
+Mercury **3.2.12**, MLJAR **1.4.0**, and Python **3.11.10** on Linux. `[all]`
 continues to mean all optional model backends. Use `mljar-supervised[all,apps]==1.4.0` when you need both.
 
 Use `app()` to generate the app workspace:
@@ -74,13 +75,16 @@ automl.app(title="Churn Prediction")
 
 ## Start locally
 
-Use `local_app()` to generate the app, start Mercury, and open the browser:
+Use `local_app()` to regenerate the default app workspace, start Mercury, and
+open the browser:
 
 ```python
 automl.local_app()
 ```
 
-The local app runs in the foreground.
+The local app runs in the foreground. Each call replaces the generated files in
+`results_path/app`. Use manual startup to keep a custom app directory, title, or
+notebook edits.
 
 !!! note
     Press `Ctrl+C` to stop the local app.
@@ -99,10 +103,11 @@ Then run Mercury in the generated app directory:
 
 ```bash
 cd AutoML/app
-mercury --working-dir=.
+mercury --ip=127.0.0.1 --port=8000 --working-dir=.
 ```
 
-If Mercury is not installed in the current environment, install the generated app dependencies first:
+On a different machine or in a new environment, install the generated app
+dependencies before starting the server:
 
 ```bash
 pip install -r requirements.txt
@@ -170,6 +175,21 @@ If the trained model has more than `15` features, the generated app will include
 - use `publish_app()` when you want the fastest hosted deployment
 - use manual startup or your own server when you need full control
 - regenerate the app after retraining the model
+
+## CSV inputs and results
+
+Use the original training input column names and units. The app orders the
+required columns before prediction and retains additional CSV columns in the
+download. The target column is not required. The output adds `prediction` for
+regression or class probabilities and `label` for classification.
+
+The classification label uses the saved model's threshold. **Top probability**
+is the largest class probability, which may belong to a different class if the
+saved decision threshold differs from the usual 0.5 rule.
+
+Exporting creates or updates `report_structured.json` in the source results
+directory. It does not refit the model. The walkthroughs check the exported
+bundle against the original model and include actual browser screenshots.
 
 ## Tutorials
 

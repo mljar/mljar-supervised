@@ -14,6 +14,8 @@ on:
       - examples/scripts/concrete_strength.py
       - examples/scripts/customer_churn.py
       - examples/scripts/binary_classifier_Titanic.py
+      - examples/scripts/binary_classifier_Titanic_app.py
+      - examples/scripts/create_prediction_app.py
       - examples/scripts/*fairness.py
       - examples/scripts/custom_validation_*.py
       - examples/docs/**
@@ -33,6 +35,8 @@ on:
       - examples/scripts/concrete_strength.py
       - examples/scripts/customer_churn.py
       - examples/scripts/binary_classifier_Titanic.py
+      - examples/scripts/binary_classifier_Titanic_app.py
+      - examples/scripts/create_prediction_app.py
       - examples/scripts/*fairness.py
       - examples/scripts/custom_validation_*.py
       - examples/docs/**
@@ -78,6 +82,7 @@ jobs:
           python examples/docs/generate_getting_started.py --check
           python examples/docs/generate_fairness.py --check
           python examples/docs/generate_titanic.py --check
+          python examples/docs/generate_prediction_apps.py --check
 
       - name: Build docs
         run: mkdocs build --strict -f docs/mkdocs.yml
