@@ -110,21 +110,21 @@ class AutoML(BaseAutoML):
 
             mode (str): Can be {`Explain`, `Perform`, `Compete`, `Optuna`}. This parameter defines the goal of AutoML and how intensive the AutoML search will be.
 
-                - `Explain` : To to be used when the user wants to explain and understand the data.
-                    - Uses 75%/25% train/test split.
+                - `Explain` : To be used when the user wants to explain and understand the data.
+                    - Uses a 75%/25% training/validation split.
                     - Uses the following models: `Baseline`, `Linear`, `Decision Tree`, `Random Forest`, `XGBoost`, `Neural Network`, and `Ensemble`.
                     - Has full explanations in reports: learning curves, importance plots, and SHAP plots.
                 - `Perform` : To be used when the user wants to train a model that will be used in real-life use cases.
-                    - Uses 5-fold CV (Cross-Validation).
+                    - Uses ordinary 5-fold CV, or up to 8 folds for small datasets or rare classes. Fold counts are limited by class counts.
                     - Uses the following models: `Linear`, `Random Forest`, `LightGBM`, `XGBoost`, `CatBoost`, `Neural Network`, and `Ensemble`.
                     - Has learning curves and importance plots in reports.
                 - `Compete` : To be used for machine learning competitions (maximum performance).
-                    - Uses 80/20 train/test split, or 5-fold CV, or 10-fold CV (Cross-Validation) - it depends on `total_time_limit`. If not set directly, AutoML will select validation automatically.
-                    - Uses the following models: `Decision Tree`, `Random Forest`, `Extra Trees`, `LightGBM`,  `XGBoost`, `CatBoost`, `Neural Network`,
-                        `Nearest Neighbors`, `Ensemble`, and `Stacking`.
+                    - With automatic validation, uses nested CV below 20,000 training rows: 8 outer folds, evaluating 1 of 8 inner splits per outer fold. At 20,000 rows or more, uses ordinary 8-fold CV. Counts shrink when needed for feasible splits, not for short budgets.
+                    - Uses `Decision Tree`, `Linear`, `Random Forest`, `Extra Trees`, `LightGBM`, `XGBoost`, `CatBoost`, `Neural Network`, and `Ensemble`,
+                        with optional RealMLP, TabM, Kumo and TabICLv2 when available. Stacking is disabled for nested validation.
                     - It has only learning curves in the reports.
                 - `Optuna` : To be used for creating highly-tuned machine learning models.
-                    - Uses 10-fold CV (Cross-Validation).
+                    - Uses ordinary 10-fold CV, capped at 8 folds for small datasets or rare classes, and further limited by class counts.
                     - It tunes with Optuna the following algorithms: `Random Forest`, `Extra Trees`, `LightGBM`, `XGBoost`, `CatBoost`, `Neural Network`.
                     - It applies `Ensemble` and `Stacking` for trained models.
                     - It has only learning curves in the reports.
@@ -193,17 +193,25 @@ class AutoML(BaseAutoML):
                 tasks, `y_predicted` can contain probabilities, so thresholding or `argmax`
                 might be needed inside the custom metric.
 
-            validation_strategy (dict): Dictionary with validation type. Right now train/test split and cross-validation are supported.
-                With automatic validation, datasets below 5,000 training rows or
-                with fewer than 250 samples in the smallest class use 3 repeats
-                whenever 5-fold CV is selected, with no additional budget threshold.
-                Stacking and BoostOnErrors are disabled for these repeated folds.
-                Explicit validation settings are preserved; short budgets may still
-                select holdout validation.
+            validation_strategy (dict or "auto"): Choose a training/validation split,
+                K-fold CV, or custom splits. Explicit settings are preserved.
+                Automatic Compete validation uses nested CV below 20,000 training
+                rows and ordinary 8-fold CV otherwise, with one repeat. Nested CV
+                evaluates one sampled inner split per outer fold; inner scores rank
+                configurations, while mean outer-fold scores guide ensemble selection
+                and appear in HTML reports. Split and sampling seeds are 1906.
+                Fold counts are reduced when row or class counts require it.
+                With sensitive_features, automatic validation uses ordinary 8-fold
+                CV in every mode, limited by available rows and class counts.
+                Nested validation is not supported with fairness.
+                For Perform and Optuna, fewer than 5,000 training rows or fewer
+                than 250 samples in the smallest class selects up to 8 ordinary
+                folds with one repeat. Compete and fairness keep their fold counts
+                fixed after checking split feasibility.
 
                 Example:
 
-                    Cross-validation exmaple:
+                    Cross-validation example:
                     {
                         "validation_type": "kfold",
                         "k_folds": 5,
@@ -212,7 +220,7 @@ class AutoML(BaseAutoML):
                         "random_seed": 123
                     }
 
-                    Train/test example:
+                    Training/validation split example:
                     {
                         "validation_type": "split",
                         "train_ratio": 0.75,
@@ -238,14 +246,21 @@ class AutoML(BaseAutoML):
                 If `boolean` value is set then the number of Golden Features is set automatically.
                 It is set to min(100, max(10, 0.1*number_of_input_features)).
 
-                If `int` value is set, the number of Golden Features is set to this value.
+                A positive `int` requests that many Golden Features, subject to available candidates.
+                In nested validation, discovery uses the first sampled inner split
+                of the first outer fold and reuses the formulas across all folds.
+                This target-based sharing introduces cross-outer validation leakage.
+                Leave disabled for independent outer validation.
 
             feature_discovery (boolean or "auto"): Generate up to three reusable feature
                 sets with the included features-goldmine package and try them on the
                 best current models. Runs after golden_features and shares its time
                 allocation. "auto" leaves this disabled in every mode.
                 Set True to enable it with supported shuffled split/K-fold validation.
-                Explicit True reports unsupported configurations as errors.
+                Nested validation disables this stage even when True is requested.
+                Use an explicit ordinary shuffled split or K-fold strategy to enable
+                it in Compete on small datasets. Other unsupported configurations
+                raise an error.
 
             features_selection (boolean): Whether to do features_selection
                 If left `auto` AutoML will do feature selection based on the selected `mode`:
@@ -253,6 +268,13 @@ class AutoML(BaseAutoML):
                 - If `mode` is "Explain", `features_selection` = False.
                 - If `mode` is "Perform", `features_selection` = False.
                 - If `mode` is "Compete", `features_selection` = False.
+
+                In nested validation, the best inner-scoring candidate supplies the
+                input feature set. A LightGBM selector uses the first sampled inner
+                split of the first outer fold; Golden Features are included only if
+                that candidate uses them. The selected columns are shared across
+                folds, introducing cross-outer validation leakage. Leave disabled
+                for independent outer validation.
 
             start_random_models (int): Number of starting random models to try.
                 If left `auto` AutoML will select it based on the selected `mode`:

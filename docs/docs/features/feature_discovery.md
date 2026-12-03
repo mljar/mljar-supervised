@@ -8,8 +8,8 @@ Feature discovery uses the included `features-goldmine` package to generate up t
 three feature sets and evaluate them with the best current models. It runs after
 golden features, before KMeans features and subsequent tuning.
 
-Starting with beta 1, feature discovery is included in the base package
-and requires Python 3.11 or newer:
+Feature discovery is included in the 1.4.0 base package.
+Install it with:
 
 ```bash
 python -m pip install "mljar-supervised==1.4.0"
@@ -24,15 +24,27 @@ from supervised import AutoML
 automl = AutoML(
     mode="Compete",
     total_time_limit=3600,
-    golden_features=True,
     feature_discovery=True,
+    validation_strategy={
+        "validation_type": "kfold",
+        "k_folds": 5,
+        "shuffle": True,
+        "stratify": True,  # Classification; omit for regression.
+        "random_seed": 1906,
+    },
 )
 automl.fit(X, y)
 ```
 
 `feature_discovery="auto"` leaves this step disabled in every mode, including
-Compete. Set `feature_discovery=True` to enable it. Unsupported dependencies or
-validation configurations then raise an actionable error. `False` disables it.
+Compete. Set `feature_discovery=True` with supported validation to enable it.
+`False` disables it.
+
+The explicit ordinary K-fold settings above matter: automatic Compete validation
+below 20,000 training rows is nested, and **nested validation disables feature
+discovery even when `True` is requested**. Other unsupported dependencies or
+validation configurations raise an error. This example leaves Golden Features
+off, so it evaluates Goldmine feature discovery on its own.
 
 ## Search and time allocation
 
@@ -84,14 +96,15 @@ subsequent tuning, feature selection, ensembling and stacking.
 
 ## Training, prediction and resource use
 
-A separate generator is fitted inside each outer training fold. Identical fold
+A separate generator is fitted inside each ordinary CV training fold (or the
+training partition of a single split). Identical fold
 data and discovery settings share the result across candidates. Training uses
 Goldmine's out-of-fold target encodings; validation and prediction use frozen
 mappings. The original target is passed before learner-specific target scaling
 or encoding. Discovery is unweighted; sample weights still apply to downstream
 model training and evaluation.
 
-Initially, shuffled split and K-fold validation are supported. Custom/grouped or
+Shuffled split and ordinary K-fold validation are supported. Custom/grouped or
 time-ordered validation requires a compatible encoding policy and is disabled.
 Ordinary shuffled folds assume independent rows.
 

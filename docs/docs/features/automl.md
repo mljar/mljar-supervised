@@ -122,18 +122,23 @@ Golden features combine numerical input columns with arithmetic operations and
 rank the resulting candidates. AutoML tries these features with up to three
 eligible high-performing models, reusing their hyperparameters. Generated
 features are candidates for validation, not a guarantee of better predictions.
-Definitions are saved in `golden_features.json` in the results directory, and
-candidate names use the `_GoldenFeatures` suffix.
+Candidate names use the `_GoldenFeatures` suffix. Ordinary validation saves
+formulas separately for each learner under `golden_seeded/`; nested validation
+saves shared formulas under `shared_nested_features/`.
 
 See [Golden Features](golden_features.md) for transformation details.
-Set `golden_features=False` to disable this stage.
+This stage is off by default. Set `golden_features=True` to try it. Nested
+validation shares formulas across outer folds; see the linked page for the
+validation-leakage limits.
 
 ## `feature_discovery`
 
 This stage uses the included `features-goldmine` package to propose up to three
 feature sets. It follows `golden_features` and precedes `kmeans_features`.
 This step is disabled by default, including in Compete mode. Set
-`feature_discovery=True` to enable it; no optional installation extra is needed.
+`feature_discovery=True` with ordinary shuffled validation to enable it; no
+optional installation extra is needed. Nested validation disables this stage
+even when explicitly requested.
 
 AutoML selects up to three eligible parent models, subject to
 `top_models_to_improve` and the remaining budget. It reuses each parent's
@@ -162,46 +167,32 @@ This stage adds distances to cluster centers and a cluster assignment derived
 from numerical columns. Imputation, scaling, and clustering are fitted on each
 training fold and saved for validation and prediction. AutoML tries up to three
 eligible parent configurations; model names use `_KMeansFeatures`.
-This stage is disabled by default. Set `kmeans_features=True` to enable it.
+This stage is disabled by default. Set `kmeans_features=True` with compatible
+ordinary validation to enable it. Nested validation disables this stage.
 
 ## `insert_random_feature`
 
-This step is a first part of Feature Selection procedure. Please refer to the [Features Selection](features_selection.md) section in the documentation for details.
+This is the preparation stage for [feature selection](features_selection.md),
+which is off by default. With ordinary validation, AutoML retrains the best
+eligible model with a random column, computes permutation importance, and saves
+original columns that fail the random-feature comparison in `drop_features.json`.
 
-During this step:
-
-- The random feature is added to the original data. (New column `random_feature` will appear in the data)
-- The best model is selected from previous steps and its hyperparameters are used to train model with newly inserted feature.
-- After the training, the feature importance (permutation-based) is computed (forced by setting `explain_level=1`).
-- Features with lower importance than `random_feature` are saved to `drop_features.json` file (available in `results_path`).
-
-!!! info "To skip `insert_random_feature` step"
-    Please set `features_selection=False` in the `AutoML` constructor to skip `insert_random_feature` step.
-    If you disable this step, the `features_selection` step will be skipped as well.
+With nested validation, the best inner-scoring candidate supplies the input
+feature set, including Golden Features only if that candidate uses them. A
+separate LightGBM selector runs on the first sampled inner split of the first
+outer fold and saves `shared_nested_features/selection.json`.
 
 ## `features_selection`
 
-This step is a second part of Feature Selection procedure. Please refer to the [Features Selection](features_selection.md) section in the documentation for details.
+This stage trains new candidates with the selected columns, reusing eligible
+models' hyperparameters. The selection is shared across folds. Because labels
+help choose columns, this sharing introduces validation leakage; nested
+validation does not make the shared selection independent. See
+[feature selection](features_selection.md) for the exact rules and supported
+families.
 
-In this step:
-
-- The best model for each algorithm is selected (from previous steps).
-- Its hyperparameters are reused and it is trained using only selected features.
-- If all features are important, this step will be skipped. (No models will be trained)
-
-There are considered the following algorithms during this step:
-
-- `Random Forest`,
-- `Extra Trees`,
-- `Xgboost`,
-- `LightGBM`,
-- `CatBoost`,
-- `Neural Network`.
-
-
-!!! info "To skip `features_selection` step"
-    Please set `features_selection=False` in the `AutoML` constructor to skip `features_selection` step.
-    If you disable this step, the `insert_random_feature` step will be skipped as well.
+Set `features_selection=True` to try both stages. Leaving it disabled skips
+both preparation and training on selected features.
 
 
 ## `hill_climbing`

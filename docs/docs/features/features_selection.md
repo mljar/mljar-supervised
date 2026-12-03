@@ -1,30 +1,64 @@
 ---
 title: "Automatic Feature Selection"
-description: "Learn how MLJAR AutoML selects features using a random-feature baseline and permutation importance, then retrains models on the selected inputs."
+description: "Understand the random-feature baseline, the nested LightGBM selector, and the limits of shared feature selection."
 ---
-# Universal Features Selection Procedure
+# Feature selection
 
-Feature selection in `AutoML` is performed in two steps during fitting:
+Feature selection is **off by default in every mode**. Set
+`features_selection=True` to try models with fewer input columns. AutoML first
+chooses columns, then trains new candidates using those columns. Existing models
+remain available for comparison and ensembling.
 
-- `random_feature` - in which `AutoML` decides which features are important and which should be dropped.
-- `features_selection` - training of the new models on selected features.
+The procedure depends on the validation strategy.
 
-## `random_feature` step
+## Ordinary CV or a single split
 
-In this step the following actions are performed:
+1. Select the best eligible current model and copy its hyperparameters and
+   preprocessing.
+2. Add a `random_feature`, sampled uniformly between -1 and 1, and train an
+   additional model.
+3. Compute permutation importance on each learner's validation rows. For each
+   learner, the cutoff is `max(0, random_feature importance) + 0.000001`.
+4. Drop an original input column if its importance is at or below the cutoff
+   in at least half the learners where that column has an importance value.
+5. Save the list in `drop_features.json`. Train a selected-feature version of
+   the best eligible model from each supported family, subject to the budget.
+   Skip this stage if no original columns would be dropped.
 
-- Select the best model so far and save its hyperparameters.
-- Insert a `radnom_feature` to the dataset. The feature has uniform distribution from `0` to `1` range. 
-- Train the model with the best hyperparameters on extended dataset. 
-- Compute permutation-based feature importance for the new model. Because of using permutation-based feature importance this procedure can be applied to any Machine Learning algorithm.
-- For each feature count how many times it has smaller importance than `random_feature`.
-- If feature was less important at half of learners or more, then drop this feature. 
+Supported families include XGBoost, LightGBM, CatBoost, Random Forest,
+Extra Trees, Neural Network, RealMLP, TabM, Kumo and TabICLv2, when available.
+The shared drop list applies to original input columns, not Goldmine's generated
+columns or fold-specific feature identities.
 
-!!! note Importance counter
-    There can be several learners in the model. For the example in 10-fold cross-validation, there will be 10 learners. So feature to be dropped must be less important for half or more of the learners (at least `5` times to be dropped).
+## Automatic nested Compete validation
 
+Below 20,000 training rows, automatic Compete uses nested validation. Its
+feature selector works differently:
 
-## `features_selection` step
+1. Choose the completed eligible candidate with the **best mean inner score**.
+   Use that candidate's input feature set. Golden Features are included only
+   when the winning candidate uses them.
+2. Fit a separate LightGBM selector with an added random column on the first
+   sampled inner training split of the first outer fold. Its preprocessing
+   is fitted on those training rows.
+3. Compute permutation importance on that inner validation split, with five
+   repeats. The selector uses log loss for classification and MSE for regression.
+4. Retain columns whose mean importance exceeds
+   `max(0, random_feature importance) + 0.000001`. If none qualify, skip selection.
+5. Save the decision in `shared_nested_features/selection.json` and try new
+   candidates from eligible model families using the shared selected feature set.
 
-- If there are no features to be dropped then this step is skipped.
-- There is selected the best model for each of the algorithm type: [`Xgboost`, `LightGBM`, `CatBoost`, `Neural Network`, `Random Forest`, `Extra Trees`]. The hyperparameters of the best models are copied and reused with selected features.
+This selects columns using one auxiliary LightGBM model, regardless of which
+family supplied the best inner-scoring candidate. It does not choose columns
+using the outer score or the final test score.
+
+!!! warning "A shared selection is not independent across folds"
+    Both procedures use labels to select columns and reuse that selection across
+    folds. Rows used for selection can be validation rows in another fold, so
+    the resulting CV scores are not an independent evaluation of the selection
+    procedure. The nested audit flags this as validation leakage. Keep feature
+    selection disabled for independent outer validation, and use an untouched
+    test set to evaluate feature-selection experiments.
+
+See [Golden Features](golden_features.md) for how formulas are selected and
+[Modes](modes.md#automatic-validation-in-compete) for the default validation policy.

@@ -74,8 +74,8 @@ weights. The architecture is always mini; `arch_type` is not a tuning option.
 | `predict_batch_size` | 1024, wrapper prediction chunk size |
 | `n_epochs` | 256 maximum |
 | `patience` | 16 |
-| `shared_checkpoint_selection` | `True` for CV starting with RC7 |
-| `checkpoint_interval` | 1 epoch in shared mode starting with RC7 |
+| `shared_checkpoint_selection` | `True` for ordinary CV and inner checkpoint selection |
+| `checkpoint_interval` | 1 epoch in shared mode |
 | `device` | `auto`: CUDA when available, otherwise CPU |
 | `memory_fraction` / `gpu_memory_fraction` | 0.6 / 0.7 |
 | `memory_limit_gb` / `gpu_memory_limit_gb` | No additional absolute cap (GiB) |
@@ -84,9 +84,16 @@ Mixed precision and compilation are disabled. Numerical embeddings are piecewise
 linear. AdamW uses gradient clipping at norm 1.0. Each ensemble member gets its
 own shuffled training examples. Classification averages probabilities, not logits.
 
-## Shared checkpoints (RC7)
+## Checkpoint selection
 
-Starting with `1.4.0rc7`, cross-validation uses one shared TabM epoch by default. Every fold
+With automatic nested Compete validation, each outer fold selects its epoch
+using only its evaluated inner split. TabM then refits on the full outer training
+partition for that many epochs. Outer labels do not select checkpoints.
+Different outer folds can select different epochs; predictions on new data
+average these outer refits. The shared-epoch procedure below applies within
+inner validation, rather than across all outer folds.
+
+Ordinary cross-validation uses one shared TabM epoch by default. Every fold
 and repeat completes the configured training schedule (256 epochs by default).
 MLJAR saves temporary checkpoints at each epoch, including epoch 1, and selects
 the epoch with the best arithmetic mean of the validation scores across all
@@ -94,9 +101,9 @@ folds and repeats. All learners then restore that epoch using their own weights.
 For example, 5 folds with 5 repeats select one epoch across all 25 learners.
 
 Independent patience-based stopping is disabled during shared training. This
-can take longer than RC6 and leave time for fewer configurations. Incomplete
-candidates are excluded from the ensemble. Temporary checkpoints are removed
-after selection; the saved models keep only the selected weights.
+can take longer than independent early stopping and leave time for fewer
+configurations. Incomplete candidates are excluded from the ensemble. Temporary
+checkpoints are removed after selection; the saved models keep only the selected weights.
 
 Reports include `shared_tabm.json` and `shared_tabm_scores.csv`. To retain
 independent checkpoint selection, set
@@ -112,8 +119,10 @@ A single validation split also keeps independent checkpoint selection.
 - Sparse inputs and sample weights are unsupported. Explicit weighted requests
   fail. Automatic Compete selection skips TabM with a warning for weighted data;
   fairness reweighting and boost-on-errors candidates also skip it.
-- MLJAR owns validation folds and outer ensembles. TabM requires a validation
-  fold; it does not create a hidden split. With independent checkpoint selection,
+- MLJAR owns validation folds and outer ensembles. Checkpoint selection uses
+  MLJAR's validation rows; TabM does not create a hidden split. A nested outer
+  refit uses its training rows for diagnostics only and runs for the epoch
+  count already selected by inner validation. With independent checkpoint selection,
   best validation weights are restored. Patience 16 stops after 17 consecutive epochs without improvement, matching the
   upstream rule. Early stopping uses the same metric mapping as [RealMLP](realmlp.md#checkpoints-and-time-limits).
 - MLJAR's adapter checks the time budget between training and validation batches.

@@ -225,8 +225,8 @@ The `Extra Trees` is using scikit-learn [`ExtraTreesRegressor`](https://scikit-l
 
 ## Shared boosting-round selection
 
-Starting in 1.4.0b3, cross-validation training for XGBoost, LightGBM and CatBoost
-selects one boosting-round count for all folds of each model configuration.
+With ordinary cross-validation, XGBoost, LightGBM and CatBoost select one
+boosting-round count for all folds of each model configuration.
 This applies to classification and regression, including repeated validation.
 A single validation split and standalone algorithm fits retain their existing
 local early stopping.
@@ -246,7 +246,7 @@ record the stopping counts and selection curve. Model reports and the
 leaderboard use the **mean fold score** for selection. The pooled score remains
 in the shared boosting report as a diagnostic.
 
-For all newly trained models, `metric_value` is the arithmetic mean of the
+For ordinary CV, `metric_value` is the arithmetic mean of the
 validation scores from every fold and repeat. Each fold has equal weight;
 sample weights, when provided, apply within each fold. Ensemble selection
 combines candidate predictions separately within each fold, then averages the
@@ -254,6 +254,23 @@ fold scores in the same way. Predictions averaged across repeats are still
 available for stacking and additional reports, but do not determine the
 selection score. Individual fold predictions are saved in
 `predictions_validation_folds.csv` so this also works after reloading.
+
+### Nested validation
+
+In automatic Compete validation below 20,000 training rows, round selection
+happens separately inside each outer fold, using only its evaluated inner split.
+Each booster is then refitted on the full outer training partition for that
+selected number of rounds, without early stopping on outer labels. Different
+outer folds can select different round counts.
+
+Nested candidates retain their mean inner score internally for tuning.
+HTML reports and the saved `leaderboard.csv` show the mean outer-fold score.
+The Python `get_leaderboard()` method uses internal scores by default;
+`get_leaderboard(original_metric_values=True, for_report=True)` returns the
+report scores.
+Ensemble construction combines held-out outer predictions and optimizes the
+mean of the outer-fold scores, not the pooled score. For new data, classic
+models average the outer refits. See [validation and inference](modes.md#automatic-validation-in-compete).
 
 Counts refer to boosting rounds, which may contain multiple trees for
 multiclass models. XGBoost's zero-based `best_iteration` is stored as the count

@@ -119,7 +119,14 @@ saved with AutoML settings. `custom_params` is not supported in Optuna mode yet.
 
 ## Checkpoints and time limits
 
-With cross-validation, RealMLP uses **one shared epoch across all folds and
+With automatic nested Compete validation, each outer fold selects its epoch
+using only its evaluated inner split. RealMLP then refits on the full outer
+training partition for that many epochs, without early stopping on outer labels.
+Different outer folds can select different epochs. Predictions on new data
+average these outer refits. The shared-epoch procedure below applies within
+inner validation, rather than sharing one epoch across all outer folds.
+
+With ordinary cross-validation, RealMLP uses **one shared epoch across all folds and
 repeats by default**. Each fold completes the configured training schedule
 (256 epochs by default). Candidate checkpoints are saved every 10 epochs,
 plus the final epoch: **10, 20, …, 250, 256**. Epoch 1 is not an extra candidate;
