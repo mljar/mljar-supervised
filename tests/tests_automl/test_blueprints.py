@@ -56,7 +56,9 @@ def test_blueprints_only_at_high_explanation_level(tmp_path, level, task):
         graph = json.loads((directory / "blueprint.json").read_text())
         assert graph["task"] == task
         assert any(n["label"] == "Baseline" for n in graph["nodes"])
-        assert "Model blueprints" in (tmp_path / "fit" / "README.md").read_text()
+        leaderboard = (tmp_path / "fit" / "README.md").read_text()
+        assert "Model blueprints" not in leaderboard
+        assert f"[{directory.name}]({directory.name}/README.md)" in leaderboard
         assert "https://mljar.com" in model._md_to_html(
             str(directory / "README.md"), "sub", str(directory), directory.name
         )

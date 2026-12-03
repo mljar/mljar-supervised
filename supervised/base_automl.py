@@ -1951,12 +1951,11 @@ class BaseAutoML(BaseEstimator, ABC):
             with open(os.path.join(self._results_path, "native_compatibility.log"), "w") as fout:
                 fout.write(self._native_diagnostic[:native_compatibility.MAX_OUTPUT_BYTES])
 
-        blueprint_models = []
         if self._explain_level == 2:
             from supervised.utils.blueprint import save_blueprints
 
             try:
-                blueprint_models = save_blueprints(
+                save_blueprints(
                     self._results_path, self._model_subpaths, params
                 )
             except (OSError, ValueError, TypeError) as exc:
@@ -1966,9 +1965,9 @@ class BaseAutoML(BaseEstimator, ABC):
             if os.path.exists(html_path):
                 os.remove(html_path)
 
-        self._save_report(blueprint_models)
+        self._save_report()
 
-    def _save_report(self, blueprint_models=None):
+    def _save_report(self):
         """Refresh report artifacts without changing fitted models or selection."""
         if self._models:
             html_path = os.path.join(self._results_path, "README.html")
@@ -2017,15 +2016,6 @@ class BaseAutoML(BaseEstimator, ABC):
                         "exceeded the available budget. "
                         "[Configurations and memory estimates](resource_skips.json).\n"
                     )
-                if blueprint_models:
-                    fout.write("\n\n## Model blueprints\n\n")
-                    for model_name in blueprint_models:
-                        from urllib.parse import quote
-
-                        model_path = quote(model_name, safe="")
-                        fout.write(
-                            f"- [{model_name}]({model_path}/README.md)\n"
-                        )
                 skipped_weights = getattr(
                     getattr(self, "tuner", None), "_weight_skip_reported", set()
                 )
@@ -3103,7 +3093,7 @@ class BaseAutoML(BaseEstimator, ABC):
 
         self._ml_task = json_data.get("ml_task")
 
-    _report_html_version = 13
+    _report_html_version = 14
 
     report_style = REPORT_STYLE
 
@@ -3118,6 +3108,14 @@ class BaseAutoML(BaseEstimator, ABC):
         content = ""
         with open(md_fname) as fin:
             content = fin.read()
+
+        if page_type == f"automl-report-main-{self._id}":
+            # Older leaderboards repeated model links in a separate blueprint
+            # list. Keep the diagrams in model reports and use the table to open them.
+            content = re.sub(
+                r"(?ms)^## Model blueprints[ \t]*\r?\n.*?(?=^#{1,2}[ \t]|\Z)",
+                "", content,
+            )
 
         # Older reports can omit the blank line between a table and a chart heading.
         content = re.sub(r"(?m)^(\|[^\n]*\|)\r?\n(?=#{1,6}\s)", r"\1\n\n", content)

@@ -138,3 +138,42 @@ python examples/docs/generate_fairness.py --check
 The generator updates all three notebooks, downloadable scripts, configuration
 snippets, and result tables. It compiles notebook code cells and checks the
 script/report/screenshot hashes without fitting models. Docs CI runs `--check`.
+
+## Titanic tutorial
+
+`examples/scripts/binary_classifier_Titanic.py` uses a checksum-pinned labeled
+training CSV, seven inputs, a ticket-grouped final test split, and three internal
+grouped CV folds. It runs with published 1.4.0, two CPU threads and a 120-second
+budget. The previous external test-label file is no longer used.
+
+Run in an isolated environment outside the source import path, then verify the
+saved result without retraining:
+
+```bash
+python examples/docs/audit_titanic.py /path/to/run --data /path/to/data.csv
+python examples/docs/export_report_example.py /path/to/run /tmp/titanic-media \
+  --results-dir automl --model 3_Linear \
+  --leaderboard-height 610 --model-height 640 \
+  --description 'Titanic tutorial trained and reported with published MLJAR AutoML 1.4.0; separate ticket-grouped test evaluation.'
+```
+
+Choose the model from the actual run; do not assume future runs select the same
+one. Inspect both screenshots. Preserve measurements, raw output, source checks,
+audits, and capture hashes in `docs/docs/assets/titanic/`. The source review there
+records the full 891-row label/input cross-check against a second pinned mirror.
+
+```bash
+python examples/docs/generate_titanic.py
+python examples/docs/generate_titanic.py --check
+```
+
+This updates `examples/notebooks/Titanic.ipynb`, the downloadable notebook/script,
+training snippet, and measured result table. It compiles each cell and checks
+script/report/image hashes. The recorded notebook also executed all eight code
+cells against the saved run with `evaluate_only=True` and `AutoML.fit` blocked;
+the script exercised the training path. No second training run was needed.
+
+The Iris and Getting started interactive reports received a separate navigation
+cleanup: only the redundant top-level “Model blueprints” link list was removed.
+Their evidence records both report hashes and the change; model diagrams,
+leaderboard navigation and scores remain from their original runs.

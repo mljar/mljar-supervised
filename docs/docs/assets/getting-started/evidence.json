@@ -10,6 +10,8 @@
   "description": "California Housing example trained and reported with published MLJAR AutoML 1.4.0.",
   "model": "4_Default_LightGBM",
   "capture_browser": "Google Chrome 143.0.7499.146",
-  "report_sha256": "d315912dc616f787e063bd623775cd0803c71e815395252a85367edaede4bc7d",
-  "capture_width": 840
+  "report_sha256": "66b3472d70da66a189443eef6e2fb0325386720be3db399cd33c745ec84c9e1f",
+  "capture_width": 840,
+  "original_report_sha256": "d315912dc616f787e063bd623775cd0803c71e815395252a85367edaede4bc7d",
+  "report_navigation_update": "Removed only the redundant top-level Model blueprints link list; model diagrams, leaderboard links and trained scores are unchanged. Display cleanup after the 1.4.0 release; no retraining."
 }

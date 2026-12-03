@@ -1,0 +1,32 @@
+{
+  "dataset": "Titanic labeled training data",
+  "version": "1.4.0",
+  "commit": "41e3aa70c45c7f927fe68b11311ab72c0d718c62",
+  "train_rows": 712,
+  "test_rows": 179,
+  "features": [
+    "Pclass",
+    "Sex",
+    "Age",
+    "SibSp",
+    "Parch",
+    "Fare",
+    "Embarked"
+  ],
+  "cpu_threads": 2,
+  "training_budget_seconds": 120,
+  "description": "Titanic tutorial trained and reported with published MLJAR AutoML 1.4.0; separate ticket-grouped test evaluation.",
+  "model": "3_Linear",
+  "capture_browser": "Google Chrome 143.0.7499.146",
+  "report_sha256": "6b4af733950cc2753368af23cb6da8d9e67f6e3e6dd80c2cd678234ceda65094",
+  "capture_width": 840,
+  "section_heading": null,
+  "capture_heights": {
+    "leaderboard": 610,
+    "model": 640
+  },
+  "screenshot_sha256": {
+    "leaderboard": "3253dc4584a8cfdf45a68f0fba4f9125d1a37f1ff2da588d072409b27e0e7743",
+    "model": "b96fbb506917d4307bbde4e5c0be90a48a7720b3203acbf2a7aedba305b3f919"
+  }
+}

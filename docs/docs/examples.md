@@ -60,11 +60,15 @@ ten selected inputs.
 </div>
 </div>
 
-These workflows passed script and notebook execution on Python 3.11 and 3.12
-with published MLJAR AutoML 1.4.0b1. Their pages link to dataset attribution,
-recorded versions, measured results, and reload checks. Their screenshots retain
-the appearance of those earlier runs. For a current 1.4.0 example, use
-[Getting started](index.md).
+These tutorials now include measured runs and report screenshots from published
+**MLJAR AutoML 1.4.0**. Each page records the tested environment, dataset source,
+held-out results, and saved-model reload checks. Downloadable notebooks contain
+the same example code; check each page's evidence for what was executed.
+
+For another classification example, [classify Titanic passengers](tutorials/titanic.md):
+keep shared tickets together, compare against a baseline, and explore the
+current model reports. [Download its script](assets/titanic/binary_classifier_Titanic.py)
+or [notebook](assets/titanic/Titanic.ipynb).
 
 ## Choose by learning goal
 
@@ -72,7 +76,7 @@ the appearance of those earlier runs. For a current 1.4.0 example, use
 | --- | --- |
 | Predict a number, such as a measurement | [Concrete strength](tutorials/concrete-strength.md) |
 | Predict a category and understand probabilities | [Customer churn](tutorials/customer-churn.md) |
-| Understand the leaderboard and individual reports | [Read the reports](features/reports.md) |
+| Understand the leaderboard and individual reports | [Read the reports](features/reports.md) or [Titanic walkthrough](tutorials/titanic.md) |
 | Make predictions after closing Python | [Predict another CSV and reload](tutorials/customer-churn.md#predict-another-csv-and-reload) |
 | Use a conversational notebook | [MLJAR Studio](https://mljar.com/studio/) and a beginner notebook above |
 
@@ -89,7 +93,7 @@ recorded version before comparing results.
 | Generate additional features | [Golden features](features/golden_features.md) and [feature discovery](features/feature_discovery.md) | Validation compatibility, compute cost, and measured benefit |
 | Understand model explanations | [Explainability](features/explain.md) | Which explanations are available for your algorithm and explanation level |
 | Read reports in Python or an LLM workflow | [Reports and structured output](features/reports.md) | Validation versus test scores and available model details |
-| Measure fairness and evaluate mitigation | [Binary classification](tutorials/fairness-binary-classification.md), [multiclass](tutorials/fairness-multiclass-classification.md), [regression](tutorials/fairness-regression.md) | Relevant groups and metrics; performance trade-offs |
+| Measure fairness and evaluate mitigation | [Binary classification](tutorials/fairness-binary-classification.md), [multiclass](tutorials/fairness-multiclass-classification.md), [regression](tutorials/fairness-regression.md) | Updated 1.4.0 runs; ordinary CV, separate held-out group metrics, and thresholds that may not pass |
 | Share single-row and batch predictions | [Prediction apps](features/apps.md) | Runtime dependencies, selected-model artifacts, and local execution versus publishing |
 | Try neural tabular models | [RealMLP](features/realmlp.md) and [TabM](features/tabm.md) | Optional backend installation and resource requirements |
 | Try tabular foundation models | [Kumo and TabICLv2](features/sdm.md) | Compatible hardware, first-use model downloads, and saved artifacts |
@@ -98,9 +102,9 @@ recorded version before comparing results.
 ## More existing examples
 
 These entry points remain available while the collection is reviewed and refreshed.
-Their historical results should not be read as new beta measurements.
+The random-data tutorial retains explicitly labeled historical results; those
+are not measurements from the current release.
 
-- [Classify Titanic passengers](tutorials/titanic.md).
 - [Train with IP addresses](tutorials/ip-addresses.md).
 - [Classify synthetic data](tutorials/random.md) for a focused API example.
 - [Share a classification model as an app](tutorials/app-classification.md).

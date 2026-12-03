@@ -52,7 +52,9 @@ python examples/docs/export_report_example.py \
 ```
 
 [Capture evidence](../../docs/docs/assets/readme/iris-report/evidence.json) records
-the source report hash and browser version. The report HTML is copied unchanged.
+the source report hash and browser version. The published HTML subsequently had
+only its redundant top-level blueprint link list removed; both original and
+updated hashes are recorded. The model diagrams and scores are unchanged.
 The README console block only shortens the absolute run-directory prefix; the
 linked raw output is preserved verbatim.
 

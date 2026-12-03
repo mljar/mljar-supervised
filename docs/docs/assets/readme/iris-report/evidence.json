@@ -10,6 +10,8 @@
   "description": "Iris quickstart trained with AutoML() and published MLJAR AutoML 1.4.0; default Explain mode.",
   "model": "6_Default_RandomForest",
   "capture_browser": "Google Chrome 143.0.7499.146",
-  "report_sha256": "ac7ff08b5a87e14c83d7c0d052307d56dde71da1a87b87351763a27223b2832d",
-  "capture_width": 840
+  "report_sha256": "77faaf9bb66f3b80c80e3a96790dc66088e33921df24e118b06698c978d022b0",
+  "capture_width": 840,
+  "original_report_sha256": "ac7ff08b5a87e14c83d7c0d052307d56dde71da1a87b87351763a27223b2832d",
+  "report_navigation_update": "Removed only the redundant top-level Model blueprints link list; model diagrams, leaderboard links and trained scores are unchanged. Display cleanup after the 1.4.0 release; no retraining."
 }

@@ -30,11 +30,14 @@ def saved_report(tmp_path, monkeypatch):
     (tmp_path / "README.md").write_text(
         "# AutoML Leaderboard\n\n[Model](1_Baseline/README.md)\n\n"
         "[Documentation](https://mljar.com/)\n"
+        "\n## Model blueprints\n\n[Model](1_Baseline/README.md)\n"
+        "\n## Later section\n\nPreserved content\n"
     )
     for name in ["1_Baseline", "optuna"]:
         (tmp_path / name).mkdir()
         (tmp_path / name / "README.md").write_text(
             f"# {name}\n\n[Back](../README.md)\n\n[Audit](nested-validation.json)\n"
+            "\n## Model blueprint\n\nModel diagram stays here.\n"
         )
         (tmp_path / name / "nested-validation.json").write_text("{}")
     monkeypatch.delenv("KAGGLE_KERNEL_RUN_TYPE", raising=False)
@@ -46,6 +49,9 @@ def test_report_navigation_and_wrapper(saved_report):
     report = model.report()
     assert isinstance(report, HTML)
     assert report.data == path.read_text()
+    assert '<h2>Model blueprints</h2>' not in report.data
+    assert '<h2>Model blueprint</h2>' in report.data
+    assert 'Preserved content' in report.data
     parser = ReportParser()
     parser.feed(report.data)
     assert any("mljar-automl-report" in classes for classes in parser.classes)
@@ -59,7 +65,7 @@ def test_report_navigation_and_wrapper(saved_report):
     assert any(link.get("href") == "1_Baseline/nested-validation.json" for link in parser.links)
 
 
-@pytest.mark.parametrize("cached_version", [None, 1])
+@pytest.mark.parametrize("cached_version", [None, 1, 13])
 def test_older_cached_report_rebuilt_without_training(
     saved_report, monkeypatch, cached_version
 ):

@@ -1,0 +1,79 @@
+891 passengers; 342 survivors; 7 inputs.
+Train: 712 rows; held-out test: 179 rows; three ticket-grouped CV folds.
+   ______________
+  [______________]
+  /              \      mljar automl
+ |     mljar      |     Automated Machine Learning
+ |     automl     |     v1.4.0
+  \______________/
+
+Mode: Explain
+Training budget: 2m
+CPU thread limit: 2
+GPU availability: could not be checked
+Results directory:
+  /home/piotr/sandbox/mljar-supervised/performance-results/docs-titanic-140-20261203T105725Z/run/automl
+
+Task: binary classification
+Model selection metric: log loss (lower is better)
+
+Validation: custom splits
+Stacking: disabled
+Ensembling: enabled
+
+Planned steps:
+  1. Simple models
+  2. Default models
+  3. Ensemble
+
+Algorithms to try:
+  Simple models: Baseline, Decision Tree, Linear
+  Default models: LightGBM
+
+Models and steps may be skipped if time runs out.
+
+[1/3] Simple models...
+  Up to 3 models to check.
+Custom validation strategy
+Split 0.
+Train 474 samples.
+Validation 238 samples.
+Split 1.
+Train 475 samples.
+Validation 237 samples.
+Split 2.
+Train 475 samples.
+Validation 237 samples.
+  1_Baseline                             log loss 0.665719   2.23s
+  2_DecisionTree                         log loss 0.826925   11.38s
+  3_Linear                               log loss 0.459468   3.57s
+
+[2/3] Default models...
+  Up to 1 model to check.
+  4_Default_LightGBM                     log loss 0.466531   5.4s
+
+[3/3] Ensemble...
+  Up to 1 model to check.
+  Ensemble                               log loss 0.449438   3.78s
+Selected models:
+  3_Linear                               58.33%
+  4_Default_LightGBM                     41.67%
+
+Training finished in 34.47s
+Models trained: 4 (excluding ensembles)
+Selected model: Ensemble
+Validation log loss: 0.449438
+Ensemble weights:
+  3_Linear                               58.33%
+  4_Default_LightGBM                     41.67%
+
+Report:
+  /home/piotr/sandbox/mljar-supervised/performance-results/docs-titanic-140-20261203T105725Z/run/automl/README.md
+           baseline    automl
+log_loss    0.66669  0.402577
+auc             0.5  0.880501
+accuracy   0.614525  0.832402
+precision       0.0  0.809524
+recall          0.0   0.73913
+Fresh-process reload matches.
+Open /home/piotr/sandbox/mljar-supervised/performance-results/docs-titanic-140-20261203T105725Z/run/automl/README.html

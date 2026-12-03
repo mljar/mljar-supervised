@@ -1,0 +1,19 @@
+891 passengers; 342 survivors; 7 inputs.
+  Pclass     Sex   Age  SibSp  Parch     Fare Embarked
+0  Third    male  22.0      1      0   7.2500        S
+1  First  female  38.0      1      0  71.2833        C
+2  Third  female  26.0      0      0   7.9250        S
+3  First  female  35.0      1      0  53.1000        S
+4  Third    male  35.0      0      0   8.0500        S
+Train: 712 rows; held-out test: 179 rows; three ticket-grouped CV folds.
+           baseline    automl
+log_loss    0.66669  0.402577
+auc             0.5  0.880501
+accuracy   0.614525  0.832402
+precision       0.0  0.809524
+recall          0.0   0.73913
+<IPython.core.display.Image object>
+Fresh-process reload matches.
+Open /home/piotr/sandbox/mljar-supervised/performance-results/docs-titanic-140-20261203T105725Z/run/automl/README.html
+<IPython.lib.display.IFrame object at 0x7cabc61df390>
+Notebook evaluation cells executed: 8 ; AutoML.fit was blocked.

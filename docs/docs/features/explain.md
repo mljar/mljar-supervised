@@ -24,8 +24,8 @@ automl.report()
 ```
 
 Each model directory contains `blueprint.svg`, the diagram, and `blueprint.json`,
-its graph representation. The model's `README.md` embeds the SVG, and the main
-AutoML README links to all model reports. The HTML report displays the same diagrams.
+its graph representation. The model's `README.md` embeds the SVG. Click the
+model's row in the leaderboard to open its report and view the diagram.
 No additional packages are needed for blueprint generation.
 
 Blueprints use saved fitted preprocessing and learner metadata. They show the

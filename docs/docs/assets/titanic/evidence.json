@@ -1,0 +1,183 @@
+{
+  "recorded_on": "2026-12-03",
+  "metrics": {
+    "dataset": "Titanic labeled training data",
+    "dataset_url": "https://raw.githubusercontent.com/pplonski/datasets-for-start/b34b7f862500436ed3e0a7f4ff4feb822867af96/Titanic/train.csv",
+    "dataset_sha256": "7d118fef8b6ccf7f81111877bc388536f7b1e498a655e3d649d19aaa010e9f6f",
+    "version": "1.4.0",
+    "commit": "41e3aa70c45c7f927fe68b11311ab72c0d718c62",
+    "python": "3.11.10",
+    "platform": "Linux-6.8.0-79-generic-x86_64-with-glibc2.39",
+    "features": [
+      "Pclass",
+      "Sex",
+      "Age",
+      "SibSp",
+      "Parch",
+      "Fare",
+      "Embarked"
+    ],
+    "train_rows": 712,
+    "test_rows": 179,
+    "train_survivors": 273,
+    "test_survivors": 69,
+    "ticket_groups": 681,
+    "seed": 42,
+    "test_threshold": 0.5,
+    "cpu_threads": 2,
+    "training_budget_seconds": 120,
+    "fit_wall_seconds": 34.4938732770006,
+    "validation_strategy": {
+      "validation_type": "custom",
+      "X_path": "/home/piotr/sandbox/mljar-supervised/performance-results/docs-titanic-140-20261203T105725Z/run/automl/X.data",
+      "y_path": "/home/piotr/sandbox/mljar-supervised/performance-results/docs-titanic-140-20261203T105725Z/run/automl/y.data",
+      "results_path": "/home/piotr/sandbox/mljar-supervised/performance-results/docs-titanic-140-20261203T105725Z/run/automl",
+      "cv_path": "/home/piotr/sandbox/mljar-supervised/performance-results/docs-titanic-140-20261203T105725Z/run/automl/cv.data"
+    },
+    "selected_validation_row": {
+      "name": "Ensemble",
+      "model_type": "Ensemble",
+      "is_stacked": false,
+      "metric_type": "logloss",
+      "metric_value": 0.449437747399012,
+      "train_time": 3.78,
+      "mean_fold_metric_value": null,
+      "selected_boosting_rounds": null
+    },
+    "scores": {
+      "baseline": {
+        "log_loss": 0.6666897029983944,
+        "auc": 0.5,
+        "accuracy": 0.6145251396648045,
+        "precision": 0.0,
+        "recall": 0.0,
+        "confusion_matrix": [
+          [
+            110,
+            0
+          ],
+          [
+            69,
+            0
+          ]
+        ]
+      },
+      "automl": {
+        "log_loss": 0.40257719469532655,
+        "auc": 0.8805006587615284,
+        "accuracy": 0.8324022346368715,
+        "precision": 0.8095238095238095,
+        "recall": 0.7391304347826086,
+        "confusion_matrix": [
+          [
+            98,
+            12
+          ],
+          [
+            18,
+            51
+          ]
+        ]
+      }
+    },
+    "reload_max_absolute_difference": 0.0,
+    "packages": {
+      "mljar-supervised": "1.4.0",
+      "numpy": "2.4.6",
+      "pandas": "3.1.2",
+      "scikit-learn": "1.9.1",
+      "lightgbm": "4.7.0"
+    }
+  },
+  "resources": {
+    "exit_code": 0,
+    "total_process_wall_seconds": 42.55831941100041,
+    "sampled_peak_parent_plus_children_rss_bytes": 1513611264,
+    "rss_sampling_interval_seconds": 0.1,
+    "host_ram_bytes": 269944496128,
+    "logical_cpus": 36,
+    "platform": "Linux-6.8.0-79-generic-x86_64-with-glibc2.39"
+  },
+  "audit": {
+    "passed": true,
+    "checks": [
+      "pinned labeled data",
+      "disjoint ticket groups in test and all CV folds",
+      "source labels and row identities",
+      "all validation mean-fold scores",
+      "all held-out metrics",
+      "saved ensemble blend matches member weights",
+      "fresh-process reload probabilities"
+    ],
+    "validation": {
+      "1_Baseline": {
+        "fold_log_loss": [
+          0.6652096509933472,
+          0.6659737229347229,
+          0.6659737229347229
+        ],
+        "mean_log_loss": 0.6657190322875977
+      },
+      "2_DecisionTree": {
+        "fold_log_loss": [
+          0.5496823787689209,
+          1.1756651401519775,
+          0.7554282546043396
+        ],
+        "mean_log_loss": 0.826925257841746
+      },
+      "3_Linear": {
+        "fold_log_loss": [
+          0.41685134172439575,
+          0.46309149265289307,
+          0.49846169352531433
+        ],
+        "mean_log_loss": 0.45946817596753436
+      },
+      "4_Default_LightGBM": {
+        "fold_log_loss": [
+          0.4423834979534149,
+          0.4585753381252289,
+          0.49863430857658386
+        ],
+        "mean_log_loss": 0.46653104821840924
+      },
+      "Ensemble": {
+        "fold_log_loss": [
+          0.41832154989242554,
+          0.44589605927467346,
+          0.48409563302993774
+        ],
+        "mean_log_loss": 0.44943774739901227
+      }
+    },
+    "ensemble_weights": {
+      "3_Linear": 0.5833333333333334,
+      "4_Default_LightGBM": 0.4166666666666667
+    },
+    "sha256": {
+      "summary.json": "c794a9cea068a9a5a58778717238e3e2fa2cd07a702faf7dc95bef99775e951c",
+      "splits.json": "dd584cb4f9f0ef9eb830cb227c5ca7773ca5c8a8500027264efcd575b04a2d61",
+      "test_predictions.csv": "7ce8aeb679d432eeae61737b4d9cb26fbf0558972b42732ee3c46bb5c16318c5",
+      "automl/README.html": "6b4af733950cc2753368af23cb6da8d9e67f6e3e6dd80c2cd678234ceda65094"
+    }
+  },
+  "source_script_sha256": "ef52c4241eb9317c1facc168e6580b24d14b523bdce3d4cc0a4272afc3d09031",
+  "wheel_sha256": "f70eb94575fa283691ce750db2f71599b1d9dc61adabd769275b97057cdeb822",
+  "label_cross_check": {
+    "url": "https://raw.githubusercontent.com/mwaskom/seaborn-data/a29a0141d20e156043ec257a64c8de3b3a03fd6e/titanic.csv",
+    "sha256": "81787d320d7f7b03df935e91de8bd19e11d45c5bbcab86ef4d4a76dc91b7d4f2",
+    "matched_columns": [
+      "Survived",
+      "Pclass",
+      "Sex",
+      "Age",
+      "SibSp",
+      "Parch",
+      "Fare",
+      "Embarked"
+    ],
+    "matched_rows": 891
+  },
+  "notebook_validation": "All eight generated code cells executed against the saved run with evaluate_only=True and AutoML.fit blocked. Training path executed by the identical standalone script; no second model-training run."
+}
