@@ -83,7 +83,7 @@ The following algorithms can be fitted in this step:
 - `Neural Network`,
 - `Nearest Neighbors`.
 
-Eligible optional Compete algorithms can also participate. For each algorithm, up to `start_random_models-1` models are tuned (there is `-1` because one model is used in the `default_algorithms` step). The exact number cannot be given in advance, because in this step there can be models drawn with the same hyperparameters set, in such case the duplicate models are omitted.
+RealMLP and TabM can also participate. Kumo and TabICLv2 instead use the [ordered foundation-model search](sdm.md); the random-search candidate count below does not describe their search. For each random-search algorithm, up to `start_random_models-1` models are tuned (there is `-1` because one model is used in the `default_algorithms` step). The exact number cannot be given in advance, because in this step there can be models drawn with the same hyperparameters set, in such case the duplicate models are omitted.
 
 For example, if you set:
 
@@ -201,7 +201,7 @@ In the `hill_climbing` step the fine tuning of models is done :muscle:.
 
 There can be several `hill_climbing` steps, they are described with counter at the end of step name. For example, `hill_climbing_1`, `hill_climbing_2`, ... The number of `hill_climbing` steps is controlled with `hill_climbing_steps` parameter in `AutoML` constructor.
 
-In each `hill_climbing` step, the top performing models from each algorithm are tuned further. The number of selected top models is controlled with `top_models_to_improve` parameter from `AutoML.__init__()`.
+In each `hill_climbing` step, the top performing models from each eligible algorithm are tuned further. Kumo and TabICLv2 do not participate in this random parameter tuning. The number of selected top models is controlled with `top_models_to_improve` parameter from `AutoML.__init__()`.
 
 If a model is selected for further tuning, then only one randomly selected hyperparameter from its setting is changed. The selected hyperparameter will be changed in two directions.
 

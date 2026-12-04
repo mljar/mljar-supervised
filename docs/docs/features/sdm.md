@@ -68,7 +68,7 @@ new-data predictions use all training rows as TFM context; validation prediction
 use only the corresponding fold's training rows.
 Kumo's `size` selects a pretrained architecture; TabICLv2 has a fixed architecture.
 
-RC20 uses a deterministic search with one estimator setting per checkpoint.
+Version 1.4.0 uses a deterministic search with one estimator setting per checkpoint.
 SDM preprocessing stays at its backend defaults; normalization, feature/class
 permutations, and softmax temperature are not separate tuning parameters.
 
@@ -140,15 +140,19 @@ to use only large (likewise for medium or small). Larger models require more mem
 the resource checks account for both checkpoint size and larger working buffers.
 Candidates that exceed the budget fail without silently changing size.
 
-Fixed estimator-count overrides may use any positive integer, subject to
-memory admission. `predict_batch_size` defaults to 128. Estimators execute
+Kumo accepts positive estimator-count overrides up to **16**. TabICLv2 accepts
+positive integer counts, subject to memory admission. `predict_batch_size`
+defaults to 128. Estimators execute
 sequentially, with request-local context caching when memory permits. There are no
 learning-rate, depth, epoch, or ordinary early-stopping settings.
 
-Only a reproducible sample of training-fold rows becomes labeled context; each
-class is represented. Preprocessing uses that context only. Reports record the
-original training rows, retained context rows, checkpoint identity, and resource
-estimates. A million-row input does **not** mean a million-row context.
+All training-fold rows become labeled context; the adapter does not subsample
+rows to make a candidate fit. Kumo accepts up to **60,000** training rows and
+TabICLv2 up to **100,000**, subject to memory admission. Preprocessing uses the
+training context only. In nested validation, outer predictions use only the
+outer training partition; prediction on new data uses a separate full-training-data
+context. Reports record context rows, checkpoint identity and resource estimates.
+`max_context_size` is not accepted for new fits.
 
 Numerical, categorical, missing, and unseen categorical values are supported.
 Numerical missing values use context means with missing indicators; constant
@@ -162,8 +166,10 @@ category-count features, rather than silently truncating them.
 Memory admission defaults to 60% of available RAM and 70% of free VRAM. Fixed
 `memory_limit_gb`, `gpu_memory_limit_gb`, `memory_fraction`, and
 `gpu_memory_fraction` overrides are available. Estimates are conservative
-heuristics, not guaranteed maximum dataset sizes. Reduce context or query batch
-size if a candidate exceeds its budget. Prediction time grows with query rows
+heuristics, not guaranteed maximum dataset sizes. For context-memory limits,
+use a smaller Kumo size or a machine with more available memory. Reducing
+`predict_batch_size` can reduce query memory, but does not reduce the context.
+Prediction time grows with query rows
 and context size. Deadlines are checked between query/estimator batches;
 an individual kernel or download cannot be interrupted by these checks.
 
@@ -274,7 +280,7 @@ Apache/BSD notices. Shared weights, model cards, and license notices are copied
 into `sdm_weights` in the results directory, with separate Kumo size subdirectories.
 Retain this directory when moving or sharing results. Redistribution of these weights requires retaining the notices.
 
-Saved learners contain **selected training rows and labels** as context. Your
+Saved learners contain **training-context rows and labels**. Your
 data is processed locally and is not uploaded to Hugging Face. Reload uses the
 saved weights without network access. Set `local_files_only=True` to require
 cached checkpoints for initial fitting; `cache_dir` selects the HF cache.

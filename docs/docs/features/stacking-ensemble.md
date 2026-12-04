@@ -67,9 +67,9 @@ and explicit-split behavior.
 
 The selected models predict the new rows, and their predictions are combined
 using the saved weights. Nested classic and neural models average their
-outer-refitted learners. Kumo and TabICLv2 use a saved context with all training
-rows for new-data prediction; their validation scores still come from held-out
-rows. Full-data TFM preprocessing is fitted separately. Oversized contexts are
+outer-refitted learners. Under nested validation, Kumo and TabICLv2 use a saved
+context with all training rows for new-data prediction; their validation scores
+still come from held-out rows. Full-data TFM preprocessing is fitted separately. Oversized contexts are
 skipped rather than truncated.
 
 Keep the complete saved results directory: an ensemble needs its member models

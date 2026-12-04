@@ -167,6 +167,8 @@ class AutoML(BaseAutoML):
             train_ensemble (boolean): Whether an ensemble gets created at the end of the training.
 
             stack_models (boolean): Whether a models stack gets created at the end of the training. Stack level is 1.
+                Automatic nested validation disables stacking. Eligible stacking
+                requires ordinary, non-repeated K-fold validation.
                 Classification stacking is disabled if any observed class has less than
                 15% of the training rows, even when set to True. Counts exclude missing
                 targets and ignore sample weights. Regression and ordinary ensembles
@@ -366,10 +368,8 @@ class AutoML(BaseAutoML):
                 `-1` preserves the numerical libraries' existing thread settings. These native thread
                 limits are process-wide while the operation runs, not per Python thread.
 
-            verbose (int): Controls the verbosity when fitting and predicting.
-
-                Note:
-                    Still not implemented, please left `1`
+            verbose (int): Nonnegative verbosity setting. Use `0` to hide
+                AutoML progress messages or `1` (the default) to show them.
 
             random_state (int): Controls the randomness of the `AutoML`
 
@@ -378,8 +378,10 @@ class AutoML(BaseAutoML):
                 Names are case-insensitive; spaces, underscores and hyphens are ignored.
                 Overrides remain fixed during random search and hill climbing.
                 Kumo and TabICLv2 accept `precision="fp16"` or `"fp32"`.
-                Without a precision override, CUDA candidates start in FP16 and
-                hill climbing may try FP32 when memory permits. CPU uses FP32.
+                Without a precision override, CUDA uses FP16 and CPU uses FP32.
+                Kumo and TabICLv2 use an ordered search with fixed precision,
+                rather than random search or precision tuning. Kumo uses at most
+                16 estimators. See the algorithm guide for supported overrides.
                 Custom overrides are currently unsupported in Optuna mode.
                 Compete automatically includes RealMLP and TabM mini when their optional dependencies are installed.
                 Providing overrides alone does not select an algorithm.
@@ -402,8 +404,8 @@ class AutoML(BaseAutoML):
             ... )
             >>> automl = AutoML()
             >>> automl.fit(X_train, y_train)
-            >>> y_pred_prob = automl.predict_proba(X_test)
-            >>> print(f"AUROC: {roc_auc_score(y_test, y_pred_prob):.2f}%")
+            >>> y_pred_prob = automl.predict_proba(X_test)[:, 1]
+            >>> print(f"AUROC: {roc_auc_score(y_test, y_pred_prob):.4f}")
 
 
             Multi-Class Classification Example:
