@@ -2,6 +2,7 @@
 import ast
 import hashlib
 import json
+import re
 from pathlib import Path
 
 from packaging.requirements import Requirement
@@ -17,7 +18,17 @@ def main():
     previous = review['previous_review']
     assert hashlib.sha256((ASSETS / previous['file']).read_bytes()).hexdigest() == previous['sha256']
     for name, digest in review['declaration_files'].items():
-        assert hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == digest, f'{name} changed: reconcile the release review.'
+        contents = (ROOT / name).read_bytes()
+        if name == 'setup.py':
+            # Preserve the 1.4.0 review while allowing a package-version-only bump.
+            # Every dependency, extra and other declaration remains hash checked.
+            contents = re.sub(
+                rb'(?m)^    version="[^"]+",$',
+                f'    version="{review["mljar_version"]}",'.encode(),
+                contents,
+                count=1,
+            )
+        assert hashlib.sha256(contents).hexdigest() == digest, f'{name} changed: reconcile the release review.'
     packages = {canonicalize_name(p['package']): p for p in review['packages']}
     assert len(packages) == len(review['packages'])
     requirements = [Requirement(s) for s in review['release_requires_dist']]

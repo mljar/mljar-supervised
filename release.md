@@ -1,3 +1,16 @@
+## mljar-supervised 1.4.1 — unreleased
+
+- Fix overlapping bars in SHAP summary plots by rendering each summary in its
+  own figure. Preserve unrelated figures and close the summary on plotting or
+  saving errors. SHAP importance values and model predictions are unchanged.
+- Remove the duplicate Model blueprints list from the leaderboard. Model reports
+  and their diagrams remain accessible through the leaderboard table, including
+  when refreshing older reports.
+- Refresh tutorials and report screenshots, simplify algorithm documentation,
+  and correct API examples and foundation-model resource/search guidance.
+- Keep training, validation, ensemble policies and dependencies unchanged from
+  1.4.0.
+
 ## mljar-supervised 1.4.0 — 2 December 2026
 
 - Add optional RealMLP, TabM mini, Kumo, and TabICLv2 models in Compete mode.
