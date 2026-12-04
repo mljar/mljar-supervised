@@ -287,3 +287,24 @@ predictions and feature table from `assets/ip-addresses/evidence.json`. Use its
 `--check` mode in CI. Refresh evidence deliberately after changing the example;
 do not relabel an old run. This example teaches preprocessing, not test accuracy
 on network traffic. No report screenshot is needed for its numeric feature table.
+
+## Dependency and license review (1.4.0)
+
+`assets/acknowledgments/dependency-license-inventory.json` records the release
+wheel checksum, its requirements/extras, reviewed package versions, metadata
+URLs and hashes, inspected license-file paths/hashes, and pinned model-card
+and license sources. The beta review is preserved in a separate JSON file.
+These are review records, not a fully resolved environment or a complete SBOM.
+
+The 2026-12-04 raw metadata, downloaded wheels/source archives, extracted notices
+and collection scripts are retained under
+`performance-results/docs-licenses-140-20261204/`. No models were downloaded or
+trained for this review. The Kumo and TabICLv2 review fetched only their pinned
+license/model-card documents, and checked the TabICLv2 notice in the SDM wheel.
+
+Run `python examples/docs/check_dependency_licenses.py` to check the committed
+review offline against the dependency declarations, extras, model revisions,
+shipped MLJAR/pytabkit notices and docs version links. It does not resolve or
+install packages or fetch current licenses. When declarations change, review
+the new release artifacts before refreshing the inventory and page. Do not
+change the review date without collecting evidence.

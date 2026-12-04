@@ -1,7 +1,7 @@
 {
-  "review_date": "2026-10-29",
-  "mljar_version": "1.4.0b2",
-  "scope": "Declared direct dependencies, direct imports supplied transitively, and declared development tools. Not a complete transitive SBOM or legal clearance.",
+  "review_date": "2026-12-04",
+  "mljar_version": "1.4.0",
+  "scope": "Declared release dependencies and extras, external imports supplied transitively, and declared development tools. Package versions are reviewed examples, not a resolved environment, lockfile, complete transitive SBOM or legal clearance.",
   "packages": [
     {
       "package": "numpy",
@@ -20,7 +20,14 @@
         "source": "https://github.com/numpy/numpy",
         "tracker": "https://github.com/numpy/numpy/issues"
       },
-      "notes": "Review version is evidence, not a lockfile or claim about the installed version."
+      "notes": "Review version is evidence, not a lockfile or claim about the installed version.",
+      "metadata_review_date": "2026-12-04",
+      "metadata_sha256": "6aba69155ac7820e8b7c0de1bf19bd75d9df94463879090aaa0ab64eded09412",
+      "declared_license_text_sha256": null,
+      "release_requirements": [
+        "numpy<3.0.0,>=2.0.0"
+      ],
+      "development_requirements": []
     },
     {
       "package": "pandas",
@@ -39,7 +46,14 @@
         "issues": "https://github.com/pandas-dev/pandas/issues",
         "source": "https://github.com/pandas-dev/pandas"
       },
-      "notes": "Review version is evidence, not a lockfile or claim about the installed version."
+      "notes": "Review version is evidence, not a lockfile or claim about the installed version.",
+      "metadata_review_date": "2026-12-04",
+      "metadata_sha256": "d953b59f8fa876c50c9a7f068420431c18151cbb7848757929f0328cfd713554",
+      "declared_license_text_sha256": null,
+      "release_requirements": [
+        "pandas>=2.2.2"
+      ],
+      "development_requirements": []
     },
     {
       "package": "scipy",
@@ -59,7 +73,14 @@
         "source": "https://github.com/scipy/scipy",
         "tracker": "https://github.com/scipy/scipy/issues"
       },
-      "notes": "Review version is evidence, not a lockfile or claim about the installed version."
+      "notes": "Review version is evidence, not a lockfile or claim about the installed version.",
+      "metadata_review_date": "2026-12-04",
+      "metadata_sha256": "003f89e63577c9b3aea547a4971d75f913c77da717308e3f39fc04bef7fc971d",
+      "declared_license_text_sha256": "b63d03a68fb79b74e34eac12de35a9f347861eafd7526ac3192d13e53f57e086",
+      "release_requirements": [
+        "scipy>=1.13.1"
+      ],
+      "development_requirements": []
     },
     {
       "package": "scikit-learn",
@@ -77,7 +98,14 @@
         "source": "https://github.com/scikit-learn/scikit-learn",
         "tracker": "https://github.com/scikit-learn/scikit-learn/issues"
       },
-      "notes": "Review version is evidence, not a lockfile or claim about the installed version."
+      "notes": "Review version is evidence, not a lockfile or claim about the installed version.",
+      "metadata_review_date": "2026-12-04",
+      "metadata_sha256": "e80728679440b469968f0c5c953dba474891fa53ef36818b80afd9889bad5a9a",
+      "declared_license_text_sha256": null,
+      "release_requirements": [
+        "scikit-learn>=1.5.0"
+      ],
+      "development_requirements": []
     },
     {
       "package": "features-goldmine",
@@ -89,12 +117,34 @@
       "declared_license_classifiers": [],
       "metadata_url": "https://pypi.org/pypi/features-goldmine/1.1.0/json",
       "project_urls": null,
-      "notes": "Review version is evidence, not a lockfile or claim about the installed version.",
+      "notes": "The reviewed 1.1.0 wheel and source archive have no license/notice file; PyPI metadata has no license expression, license text or license classifier. Upstream source has Apache-2.0. This observation is specific to 1.1.0.",
       "inspected_source_archive": {
         "url": "https://files.pythonhosted.org/packages/48/c3/28fc5262ddcade118c65ef58f485535e2d922b9544e2b0e7377d34536d6c/features_goldmine-1.1.0.tar.gz",
-        "sha256": "e207541fa0707a3b9c14baf7fcf50fb26e320691f0175563610f1f53c1ba5ad4"
+        "sha256": "e207541fa0707a3b9c14baf7fcf50fb26e320691f0175563610f1f53c1ba5ad4",
+        "reviewed_files": {},
+        "review_date": "2026-12-04"
       },
-      "upstream_license_url": "https://github.com/mljar/features_goldmine/blob/main/LICENSE"
+      "upstream_license_url": "https://github.com/mljar/features_goldmine/blob/206552463c8523ec786b96fc4b13a1df26d1faac/LICENSE",
+      "metadata_review_date": "2026-12-04",
+      "metadata_sha256": "a937955ef1886990486172821d8fdbb15768e149562f536822c2258345d37845",
+      "declared_license_text_sha256": null,
+      "release_requirements": [
+        "features-goldmine<1.2,>=1.1"
+      ],
+      "development_requirements": [],
+      "inspected_wheel": {
+        "filename": "features_goldmine-1.1.0-py3-none-any.whl",
+        "url": "https://files.pythonhosted.org/packages/cd/54/fde34f44002138fc857387c5e133445ee220e341323c3fa497a0b07de622/features_goldmine-1.1.0-py3-none-any.whl",
+        "sha256": "41af86836d40772ffe941af166c01b66f5771890666205baa0ae56f17c49eaf6",
+        "size": 55097,
+        "reviewed_files": {
+          "features_goldmine-1.1.0.dist-info/METADATA": {
+            "sha256": "b854d3b7ede874f4ff443da4a8cdaa236d0a4ad01718ce738e9fc2e865d9d115",
+            "bytes": 18702
+          }
+        },
+        "review_date": "2026-12-04"
+      }
     },
     {
       "package": "xgboost-cpu",
@@ -109,7 +159,14 @@
         "documentation": "https://xgboost.readthedocs.io/en/stable/",
         "repository": "https://github.com/dmlc/xgboost"
       },
-      "notes": "Review version is evidence, not a lockfile or claim about the installed version."
+      "notes": "Review version is evidence, not a lockfile or claim about the installed version.",
+      "metadata_review_date": "2026-12-04",
+      "metadata_sha256": "c5e42996b486692d6f06667dc55b26df6d0d7767a67d4d557589c72d9402b2af",
+      "declared_license_text_sha256": null,
+      "release_requirements": [
+        "xgboost-cpu>=2.1.4; (sys_platform == \"linux\" and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\")) or (sys_platform == \"win32\" and (platform_machine == \"AMD64\" or platform_machine == \"x86_64\"))"
+      ],
+      "development_requirements": []
     },
     {
       "package": "xgboost",
@@ -124,7 +181,14 @@
         "documentation": "https://xgboost.readthedocs.io/en/stable/",
         "repository": "https://github.com/dmlc/xgboost"
       },
-      "notes": "Review version is evidence, not a lockfile or claim about the installed version."
+      "notes": "Review version is evidence, not a lockfile or claim about the installed version.",
+      "metadata_review_date": "2026-12-04",
+      "metadata_sha256": "a17ddd39a55eff59c8e58d111f7d2c42d7181f0a13b72df72a10754805f3d99f",
+      "declared_license_text_sha256": null,
+      "release_requirements": [
+        "xgboost>=2.1.0; (sys_platform != \"linux\" or (platform_machine != \"x86_64\" and platform_machine != \"aarch64\")) and (sys_platform != \"win32\" or (platform_machine != \"AMD64\" and platform_machine != \"x86_64\"))"
+      ],
+      "development_requirements": []
     },
     {
       "package": "lightgbm",
@@ -144,8 +208,42 @@
       "notes": "Review version is evidence, not a lockfile or claim about the installed version.",
       "inspected_source_archive": {
         "url": "https://files.pythonhosted.org/packages/63/8e/4db5e29290d7e619c307fdb8dab0a0514090af2ce3ec483050e024ec6126/lightgbm-4.7.0.tar.gz",
-        "sha256": "f8e20f682c9aabd000bcf4a7ed8aa6f473c1adfecccae34ec24e823d156f4af0"
-      }
+        "sha256": "f8e20f682c9aabd000bcf4a7ed8aa6f473c1adfecccae34ec24e823d156f4af0",
+        "reviewed_files": {
+          "lightgbm-4.7.0/LICENSE": {
+            "sha256": "ca70f15d841f7e76c8bbd284d25300cd4ae2ef1035e7e5252b13b73449464305",
+            "bytes": 1121
+          },
+          "lightgbm-4.7.0/external_libs/fast_double_parser/LICENSE": {
+            "sha256": "017bb2a1e3a633a2827015571ba0d80c5f42d54d4cf9509fe3e301aa20076811",
+            "bytes": 11343
+          },
+          "lightgbm-4.7.0/external_libs/fast_double_parser/LICENSE.BSL": {
+            "sha256": "c343ed99bee51b85f012a1d71dea81569540f8a457e12cbd21bfedee38dc62bc",
+            "bytes": 1367
+          },
+          "lightgbm-4.7.0/external_libs/fmt/LICENSE": {
+            "sha256": "07580f2a3b35709ce703d523f447b242f6dfec7582a8c0df102c7fa2849375f8",
+            "bytes": 1431
+          },
+          "lightgbm-4.7.0/external_libs/nanoarrow/LICENSE.txt": {
+            "sha256": "abdc436530c715318d843424f4f9b7b817f80f592678526942c2070ace3cba71",
+            "bytes": 11556
+          },
+          "lightgbm-4.7.0/external_libs/nanoarrow/NOTICE.txt": {
+            "sha256": "09026abb630fd06cb418815d48535cd46cb102fe6fc307debb586fa2ac49482e",
+            "bytes": 171
+          }
+        },
+        "review_date": "2026-12-04"
+      },
+      "metadata_review_date": "2026-12-04",
+      "metadata_sha256": "e12d729d2bc9febba70dfbf0642a405fd3b8c8f0a96732514b8aa5380473defd",
+      "declared_license_text_sha256": null,
+      "release_requirements": [
+        "lightgbm>=4.3.0"
+      ],
+      "development_requirements": []
     },
     {
       "package": "catboost",
@@ -163,7 +261,14 @@
         "GitHub": "https://github.com/catboost/catboost",
         "Homepage": "https://catboost.ai"
       },
-      "notes": "Review version is evidence, not a lockfile or claim about the installed version."
+      "notes": "Review version is evidence, not a lockfile or claim about the installed version.",
+      "metadata_review_date": "2026-12-04",
+      "metadata_sha256": "3f6336a39a31a4906ec533f1c2b79813cae385dd6bcdd9236894386152114cdf",
+      "declared_license_text_sha256": "aba70acedb03d67ee088f3252d3d6d8bee4c2c0f357bd206eded53907e5bfd0e",
+      "release_requirements": [
+        "catboost>=1.2.8"
+      ],
+      "development_requirements": []
     },
     {
       "package": "joblib",
@@ -178,7 +283,14 @@
         "Homepage": "https://joblib.readthedocs.io",
         "Source": "https://github.com/joblib/joblib"
       },
-      "notes": "Review version is evidence, not a lockfile or claim about the installed version."
+      "notes": "Review version is evidence, not a lockfile or claim about the installed version.",
+      "metadata_review_date": "2026-12-04",
+      "metadata_sha256": "7b5f78a64b3685fd996ea5e641ae14b8990a40f3998a24a9e7adc03d84f7e7fa",
+      "declared_license_text_sha256": null,
+      "release_requirements": [
+        "joblib>=1.0.1"
+      ],
+      "development_requirements": []
     },
     {
       "package": "tabulate",
@@ -192,7 +304,14 @@
       "project_urls": {
         "Homepage": "https://github.com/astanin/python-tabulate"
       },
-      "notes": "Review version is evidence, not a lockfile or claim about the installed version."
+      "notes": "Review version is evidence, not a lockfile or claim about the installed version.",
+      "metadata_review_date": "2026-12-04",
+      "metadata_sha256": "322b7e93eb2cc071467a6576f4a7f282b1b3957418d238030f898de253057821",
+      "declared_license_text_sha256": null,
+      "release_requirements": [
+        "tabulate>=0.8.7"
+      ],
+      "development_requirements": []
     },
     {
       "package": "matplotlib",
@@ -215,7 +334,14 @@
         "Source Code": "https://github.com/matplotlib/matplotlib"
       },
       "notes": "Review version is evidence, not a lockfile or claim about the installed version.",
-      "upstream_license_url": "https://matplotlib.org/stable/project/license.html"
+      "upstream_license_url": "https://matplotlib.org/stable/project/license.html",
+      "metadata_review_date": "2026-12-04",
+      "metadata_sha256": "5f75d7e3ecb136a2b41d647188dd25f670558870661e0f870aedc76643d20606",
+      "declared_license_text_sha256": "0f0751bd95a7c5f9e9199193e22e79b3e1de08d5c444aabec225a4b8313735cd",
+      "release_requirements": [
+        "matplotlib>=3.8.4"
+      ],
+      "development_requirements": []
     },
     {
       "package": "dtreeviz",
@@ -231,7 +357,14 @@
       "project_urls": {
         "Homepage": "https://github.com/parrt/dtreeviz"
       },
-      "notes": "Review version is evidence, not a lockfile or claim about the installed version."
+      "notes": "Review version is evidence, not a lockfile or claim about the installed version.",
+      "metadata_review_date": "2026-12-04",
+      "metadata_sha256": "71d857924316e136c569c07992f4917831e17edc27547623cda309eeca6e8d80",
+      "declared_license_text_sha256": "e5dcffe836b6ec8a58e492419b550e65fb8cbdc308503979e5dacb33ac7ea3b7",
+      "release_requirements": [
+        "dtreeviz>=2.2.2"
+      ],
+      "development_requirements": []
     },
     {
       "package": "shap",
@@ -249,7 +382,14 @@
         "Release Notes": "https://shap.readthedocs.io/en/latest/release_notes.html",
         "Repository": "http://github.com/shap/shap"
       },
-      "notes": "Review version is evidence, not a lockfile or claim about the installed version."
+      "notes": "Review version is evidence, not a lockfile or claim about the installed version.",
+      "metadata_review_date": "2026-12-04",
+      "metadata_sha256": "f5b31bb29fc979b6b6436787ad531ecfe8ab92e1d1dee82a10da0f62964260b1",
+      "declared_license_text_sha256": "abb2896dc3c2a9402f901b88d5035cf0a83d5cf7c17e73642cdf562b0b9d3bc5",
+      "release_requirements": [
+        "shap>=0.46.0"
+      ],
+      "development_requirements": []
     },
     {
       "package": "seaborn",
@@ -269,8 +409,42 @@
       "notes": "Review version is evidence, not a lockfile or claim about the installed version.",
       "inspected_source_archive": {
         "url": "https://files.pythonhosted.org/packages/86/59/a451d7420a77ab0b98f7affa3a1d78a313d2f7281a57afb1a34bae8ab412/seaborn-0.13.2.tar.gz",
-        "sha256": "93e60a40988f4d65e9f4885df477e2fdaff6b73a9ded434c1ab356dd57eefff7"
-      }
+        "sha256": "93e60a40988f4d65e9f4885df477e2fdaff6b73a9ded434c1ab356dd57eefff7",
+        "reviewed_files": {
+          "seaborn-0.13.2/LICENSE.md": {
+            "sha256": "357ad276e086fab501163d4e9a0ae13c2fd0647eb08d2305fbc0ca3813892601",
+            "bytes": 1491
+          },
+          "seaborn-0.13.2/licences/APPDIRS_LICENSE": {
+            "sha256": "82663369410cf3c5099fce03b172af030baa169aef45a5e660d83817772af564",
+            "bytes": 1375
+          },
+          "seaborn-0.13.2/licences/HUSL_LICENSE": {
+            "sha256": "cfd1d7a3a2824aeb1ba88337697be0f4c0d37b5f5ae1c1eff360a9e553053a2b",
+            "bytes": 1059
+          },
+          "seaborn-0.13.2/licences/NUMPYDOC_LICENSE": {
+            "sha256": "426a5a484480f57a295db48c2c04f47bb3274752dd82a7fd6541dfa2cb90f641",
+            "bytes": 1293
+          },
+          "seaborn-0.13.2/licences/PACKAGING_LICENSE": {
+            "sha256": "b70e7e9b742f1cc6f948b34c16aa39ffece94196364bc88ff0d2180f0028fac5",
+            "bytes": 1344
+          },
+          "seaborn-0.13.2/licences/SCIPY_LICENSE": {
+            "sha256": "0615c3b553439d39155885fedd7078a923974e84330f8d5d7660074e7c8826a3",
+            "bytes": 1537
+          }
+        },
+        "review_date": "2026-12-04"
+      },
+      "metadata_review_date": "2026-12-04",
+      "metadata_sha256": "54127c7bf83d0104aa5cf5307dddab643c6c42bf909a93dda92914e147f79edc",
+      "declared_license_text_sha256": null,
+      "release_requirements": [
+        "seaborn>=0.13.2"
+      ],
+      "development_requirements": []
     },
     {
       "package": "optuna-integration",
@@ -289,8 +463,22 @@
       "notes": "Review version is evidence, not a lockfile or claim about the installed version.",
       "inspected_source_archive": {
         "url": "https://files.pythonhosted.org/packages/b0/80/11da348a0cf62e7e4561508215e79bc44f2e7e96e15c810e373f687346b0/optuna_integration-5.0.0.tar.gz",
-        "sha256": "d32d099a37c3d4c8376d10676e67f789429b4489ada70eacdeefa4350499a89e"
-      }
+        "sha256": "d32d099a37c3d4c8376d10676e67f789429b4489ada70eacdeefa4350499a89e",
+        "reviewed_files": {
+          "optuna_integration-5.0.0/LICENSE": {
+            "sha256": "c3df8e8523cf46be4b366ee7dd11578454b10ea5ec5159e57df849513aafe059",
+            "bytes": 1081
+          }
+        },
+        "review_date": "2026-12-04"
+      },
+      "metadata_review_date": "2026-12-04",
+      "metadata_sha256": "7db297e5a93b6202ffc8ae2a766b1b420651b72347d89f04a221ce40b8328a3e",
+      "declared_license_text_sha256": null,
+      "release_requirements": [
+        "optuna-integration>=3.6.0"
+      ],
+      "development_requirements": []
     },
     {
       "package": "mljar-scikit-plot",
@@ -309,8 +497,22 @@
       "notes": "Review version is evidence, not a lockfile or claim about the installed version.",
       "inspected_source_archive": {
         "url": "https://files.pythonhosted.org/packages/73/33/b934329b70948aa7cf88ff26d2f3ff09d3e338723275a506cdcc1b878ad5/mljar-scikit-plot-0.3.12.tar.gz",
-        "sha256": "4a093840bb90e2e31ca49ba22791cd88e74a0b0ff953441cfa9900fdb58c4964"
-      }
+        "sha256": "4a093840bb90e2e31ca49ba22791cd88e74a0b0ff953441cfa9900fdb58c4964",
+        "reviewed_files": {
+          "mljar-scikit-plot-0.3.12/LICENSE": {
+            "sha256": "72a88704b46de5660a0659fc011f8e65b0e5f0ab99e54ab7c198a5167009610c",
+            "bytes": 1076
+          }
+        },
+        "review_date": "2026-12-04"
+      },
+      "metadata_review_date": "2026-12-04",
+      "metadata_sha256": "93cb05e704f53f86b69103ebc0d886e4659ae7decbdea857fd426b7726baa9d9",
+      "declared_license_text_sha256": "abb2896dc3c2a9402f901b88d5035cf0a83d5cf7c17e73642cdf562b0b9d3bc5",
+      "release_requirements": [
+        "mljar-scikit-plot>=0.3.11"
+      ],
+      "development_requirements": []
     },
     {
       "package": "markdown",
@@ -328,7 +530,14 @@
         "Issue Tracker": "https://github.com/Python-Markdown/markdown/issues",
         "Repository": "https://github.com/Python-Markdown/markdown"
       },
-      "notes": "Review version is evidence, not a lockfile or claim about the installed version."
+      "notes": "Review version is evidence, not a lockfile or claim about the installed version.",
+      "metadata_review_date": "2026-12-04",
+      "metadata_sha256": "01108878f6c566ee064595ffa2c0798b5bbaeb275c921001a4583b6afe912d4c",
+      "declared_license_text_sha256": null,
+      "release_requirements": [
+        "markdown"
+      ],
+      "development_requirements": []
     },
     {
       "package": "typing-extensions",
@@ -347,7 +556,14 @@
         "Q & A": "https://github.com/python/typing/discussions",
         "Repository": "https://github.com/python/typing_extensions"
       },
-      "notes": "Review version is evidence, not a lockfile or claim about the installed version."
+      "notes": "Review version is evidence, not a lockfile or claim about the installed version.",
+      "metadata_review_date": "2026-12-04",
+      "metadata_sha256": "2140da00d62dde967f52d0be0ae28444f1d6a3fe603f52c83c23988c32122d5a",
+      "declared_license_text_sha256": null,
+      "release_requirements": [
+        "typing-extensions"
+      ],
+      "development_requirements": []
     },
     {
       "package": "ipython",
@@ -365,7 +581,14 @@
         "Source": "https://github.com/ipython/ipython",
         "Tracker": "https://github.com/ipython/ipython/issues"
       },
-      "notes": "Review version is evidence, not a lockfile or claim about the installed version."
+      "notes": "Review version is evidence, not a lockfile or claim about the installed version.",
+      "metadata_review_date": "2026-12-04",
+      "metadata_sha256": "d98137b661f427db371f33b7182d63feae968d78f725a02f787ea622c0832477",
+      "declared_license_text_sha256": null,
+      "release_requirements": [
+        "ipython"
+      ],
+      "development_requirements": []
     },
     {
       "package": "threadpoolctl",
@@ -379,14 +602,21 @@
       "project_urls": {
         "homepage": "https://github.com/joblib/threadpoolctl"
       },
-      "notes": "Review version is evidence, not a lockfile or claim about the installed version."
+      "notes": "Review version is evidence, not a lockfile or claim about the installed version.",
+      "metadata_review_date": "2026-12-04",
+      "metadata_sha256": "10ac833f6771d081aaf54c4a6d9ba45ce3fbdd20be9c7fbec457f99800c4264f",
+      "declared_license_text_sha256": null,
+      "release_requirements": [
+        "threadpoolctl>=3.1.0"
+      ],
+      "development_requirements": []
     },
     {
       "package": "mercury",
       "scope": "optional",
       "role": "Prediction web app runtime",
       "reviewed_version": "3.2.12",
-      "license_summary": "Apache-2.0",
+      "license_summary": "Apache-2.0; bundled JavaScript components have additional notices",
       "declared_license_expression": null,
       "declared_license_classifiers": [],
       "metadata_url": "https://pypi.org/pypi/mercury/3.2.12/json",
@@ -395,7 +625,115 @@
         "Homepage": "https://github.com/mljar/mercury",
         "Repository": "https://github.com/mljar/mercury.git"
       },
-      "notes": "Review version is evidence, not a lockfile or claim about the installed version."
+      "notes": "Review version is evidence, not a lockfile or claim about the installed version.",
+      "metadata_review_date": "2026-12-04",
+      "metadata_sha256": "4142a74da8ec6a5f70ec7345ecee3f7e909ed80330f8e6e66cf14dd018e06586",
+      "declared_license_text_sha256": "74c50b7c12c634607118bce6c9d4960ffc09514b1dcbe25046cb6a88b4d32fe9",
+      "release_requirements": [
+        "mercury<4,>=3.2.12; extra == \"apps\""
+      ],
+      "development_requirements": [],
+      "inspected_wheel": {
+        "filename": "mercury-3.2.12-py3-none-any.whl",
+        "url": "https://files.pythonhosted.org/packages/f0/bb/a3423df79535672c1ef7e92b84cfb2059b57a90d5c4e6c960e71a3fed8d5/mercury-3.2.12-py3-none-any.whl",
+        "sha256": "0904a023eb6854b3ea9a020d9bade1570342ee06932d6bb135cef3202d617cfb",
+        "size": 7958786,
+        "reviewed_files": {
+          "mercury_app/static/chunk.0c2cf07728c4de62b493.js.LICENSE.txt": {
+            "sha256": "96b8793788f0e0548e061a50d5fe8c92a6a5d3ea76e5efec8a4b914e0457f2b2",
+            "bytes": 490
+          },
+          "mercury_app/static/chunk.1b4180ebd5e91f51350b.js.LICENSE.txt": {
+            "sha256": "cef9b25a484c3a1e90710a1eb64e867be4b2059dd21f62af1bea001ac892fd87",
+            "bytes": 379
+          },
+          "mercury_app/static/chunk.1bc6bf6e9067672dcc49.js.LICENSE.txt": {
+            "sha256": "cef9b25a484c3a1e90710a1eb64e867be4b2059dd21f62af1bea001ac892fd87",
+            "bytes": 379
+          },
+          "mercury_app/static/chunk.35ceee858737256177cf.js.LICENSE.txt": {
+            "sha256": "2dc9f255851809e9cb31685be195fa95daa9582bb4d7aadafdc22c30894c4e5b",
+            "bytes": 55
+          },
+          "mercury_app/static/chunk.46c0f90c4e680d3b2bb6.js.LICENSE.txt": {
+            "sha256": "873a5896ace1f2fdcd3d316b44607591e6f4d18056300e27a0492a4001603f7a",
+            "bytes": 99
+          },
+          "mercury_app/static/chunk.6e78fc26ef72e2592feb.js.LICENSE.txt": {
+            "sha256": "b712b8f96f0d47ee02e5b81ac75ecd61980ee097a9b2981a1ac66f4c70588969",
+            "bytes": 188
+          },
+          "mercury_app/static/chunk.79179ce429d0e35d7d57.js.LICENSE.txt": {
+            "sha256": "417e4d9cd1c713dd76240fbcae19324fafce38cf4a98a6fa78ce59c19fe6d1f9",
+            "bytes": 485
+          },
+          "mercury_app/static/chunk.8053ad5ef34d2b672b01.js.LICENSE.txt": {
+            "sha256": "2dfa0ccb9d0eea73a682d9b55bc9b83da81d0af09dd193ee037e8dfe82ab2c39",
+            "bytes": 483
+          },
+          "mercury_app/static/chunk.81e94070d385e218eb5e.js.LICENSE.txt": {
+            "sha256": "96b8793788f0e0548e061a50d5fe8c92a6a5d3ea76e5efec8a4b914e0457f2b2",
+            "bytes": 490
+          },
+          "mercury_app/static/chunk.9ff7739a9c3eb3af575b.js.LICENSE.txt": {
+            "sha256": "cd1b8bde90ea9eea77b30ccfa335dbe4f69ab2dd76f9ff59758c1008ce366269",
+            "bytes": 237
+          },
+          "mercury_app/static/chunk.af77f9f064179a78261a.js.LICENSE.txt": {
+            "sha256": "92c768d7fed05fe5e0b91061add75828abb107eac2be124ba87be8e2fa3658c6",
+            "bytes": 218
+          },
+          "mercury_app/static/chunk.b201e7f48d161509bba2.js.LICENSE.txt": {
+            "sha256": "305572c027b87c2b5eec7ac7695a4bfa39c35a17bd7a2f7393246f4545d053ee",
+            "bytes": 212
+          },
+          "mercury_app/static/chunk.b8dbc24a79dc02bb358a.js.LICENSE.txt": {
+            "sha256": "78d27c81cf67f4817c9d6d5df6c23d9e2b87b2d6338cdcf9bea5f1f5481648f7",
+            "bytes": 249
+          },
+          "mercury_app/static/chunk.bef0d303a5554c583515.js.LICENSE.txt": {
+            "sha256": "873a5896ace1f2fdcd3d316b44607591e6f4d18056300e27a0492a4001603f7a",
+            "bytes": 99
+          },
+          "mercury_app/static/chunk.c1ecc1a481ae0f285db1.js.LICENSE.txt": {
+            "sha256": "bf244d3f7b0b74c6c3279459baee3d57f6e3d2823bee119d5f39d111008e992e",
+            "bytes": 1144
+          },
+          "mercury_app/static/chunk.c361a5d6988a57a9bb5b.js.LICENSE.txt": {
+            "sha256": "417e4d9cd1c713dd76240fbcae19324fafce38cf4a98a6fa78ce59c19fe6d1f9",
+            "bytes": 485
+          },
+          "mercury_app/static/chunk.dac9dc65af8438fd381d.js.LICENSE.txt": {
+            "sha256": "d49fb5cb77f2f622f79fbfee49eec4d3dab51570ad119d054242acd0535b98d7",
+            "bytes": 160
+          },
+          "mercury_app/static/chunk.eaa65bbfcdc0d3f5f0e4.js.LICENSE.txt": {
+            "sha256": "92c768d7fed05fe5e0b91061add75828abb107eac2be124ba87be8e2fa3658c6",
+            "bytes": 218
+          },
+          "mercury_app/static/chunk.f500f9a1c868bb436e12.js.LICENSE.txt": {
+            "sha256": "2dc9f255851809e9cb31685be195fa95daa9582bb4d7aadafdc22c30894c4e5b",
+            "bytes": 55
+          },
+          "mercury_app/static/chunk.f9074e7db218db484708.js.LICENSE.txt": {
+            "sha256": "2dfa0ccb9d0eea73a682d9b55bc9b83da81d0af09dd193ee037e8dfe82ab2c39",
+            "bytes": 483
+          },
+          "mercury-3.2.12.data/data/share/jupyter/labextensions/@mljar/mercury-extension/static/third-party-licenses.json": {
+            "sha256": "91d917c1d630b6e497d3be3a4dad9bc30d15c241afe1b75d151e28059f94b6bc",
+            "bytes": 14185
+          },
+          "mercury-3.2.12.dist-info/METADATA": {
+            "sha256": "e1a0269884bdf2a591609c6854e15ff66e934b79963712a643db72078ffe18f1",
+            "bytes": 24275
+          },
+          "mercury-3.2.12.dist-info/licenses/LICENSE": {
+            "sha256": "6c74ecc4b34b8bbe16371fd9f42ddb4835bea8dd0e52704e1c6136f6358f204b",
+            "bytes": 11350
+          }
+        },
+        "review_date": "2026-12-04"
+      }
     },
     {
       "package": "structured-data-models",
@@ -415,7 +753,109 @@
       "notes": "Review version is evidence, not a lockfile or claim about the installed version.",
       "inspected_source_archive": {
         "url": "https://files.pythonhosted.org/packages/97/33/cb15b007fc67fe53c9bff242e1ca9b7d57229ac39f82e3081db828405d1b/structured_data_models-0.2.1.tar.gz",
-        "sha256": "035ead2627dff755987287fd13f7864b3a7be2c4b0bdc060a94add8d93c29a26"
+        "sha256": "035ead2627dff755987287fd13f7864b3a7be2c4b0bdc060a94add8d93c29a26",
+        "reviewed_files": {
+          "structured_data_models-0.2.1/LICENSE": {
+            "sha256": "4f321b887d0350e672e06c8a8bc85cff17ee2d1f3c360617079041ceee324c81",
+            "bytes": 11432
+          },
+          "structured_data_models-0.2.1/THIRD_PARTY_LICENSES.md": {
+            "sha256": "4e37ad4b57c8e7659df9501e2a2aeb8ad7aac6b28f587f455ca39053ee54457a",
+            "bytes": 2528
+          },
+          "structured_data_models-0.2.1/sdm/models/kumo/relational/NOTICE": {
+            "sha256": "3852a3ca4cd71a7cdbd27f2ddd0027ec1fe99d00f3f0869ce385c6faf054c261",
+            "bytes": 206
+          },
+          "structured_data_models-0.2.1/sdm/models/tabfm/LICENSE": {
+            "sha256": "9bf1e58d8330d67fc8061e2f698e27c410752dca646eefdea1485c55207c025c",
+            "bytes": 11730
+          },
+          "structured_data_models-0.2.1/sdm/models/tabiclv2/LICENSE": {
+            "sha256": "95a2695caa235ece69159253ad030c753a25c3c6cd138864f3f82091d792c5de",
+            "bytes": 1690
+          },
+          "structured_data_models-0.2.1/third_party/contributor-covenant/LICENSE": {
+            "sha256": "6d1b2995f5937472f00bf977aa67e18a401ce2f0e2f5eab71dd643155aaf8915",
+            "bytes": 1085
+          },
+          "structured_data_models-0.2.1/third_party/pytorch/LICENSE": {
+            "sha256": "bd018feef8825e88181c84eb7e3aa4eafb8f08a20d9fd6ef948569610c4a3e43",
+            "bytes": 3464
+          },
+          "structured_data_models-0.2.1/third_party/tabpfn-extensions/LICENSE": {
+            "sha256": "bfc2c50f433a92e1b2ca0071018d4e8f526845ada4ab5cdbe4b9a86860ed2103",
+            "bytes": 11346
+          }
+        },
+        "review_date": "2026-12-04"
+      },
+      "metadata_review_date": "2026-12-04",
+      "metadata_sha256": "b24c4643c56d82c289f3c3aa1f653b7a4fb9551ad37c53c7c2abdf957d549a3f",
+      "declared_license_text_sha256": null,
+      "release_requirements": [
+        "structured-data-models==0.2.1; extra == \"kumo\"",
+        "structured-data-models==0.2.1; extra == \"tabiclv2\"",
+        "structured-data-models==0.2.1; extra == \"tfm\"",
+        "structured-data-models==0.2.1; extra == \"all\""
+      ],
+      "development_requirements": [],
+      "inspected_wheel": {
+        "filename": "structured_data_models-0.2.1-py3-none-any.whl",
+        "url": "https://files.pythonhosted.org/packages/8f/0e/cf1f2d36c52deb723b3d2e26f655c5adc28648853e62c1dec67e94d84de4/structured_data_models-0.2.1-py3-none-any.whl",
+        "sha256": "4fa9a422dc3c55033cdb14096cae024b743b543ef2a8feb4b7cffb21c966f3da",
+        "size": 283697,
+        "reviewed_files": {
+          "sdm/models/kumo/relational/NOTICE": {
+            "sha256": "3852a3ca4cd71a7cdbd27f2ddd0027ec1fe99d00f3f0869ce385c6faf054c261",
+            "bytes": 206
+          },
+          "sdm/models/tabfm/LICENSE": {
+            "sha256": "9bf1e58d8330d67fc8061e2f698e27c410752dca646eefdea1485c55207c025c",
+            "bytes": 11730
+          },
+          "sdm/models/tabiclv2/LICENSE": {
+            "sha256": "95a2695caa235ece69159253ad030c753a25c3c6cd138864f3f82091d792c5de",
+            "bytes": 1690
+          },
+          "structured_data_models-0.2.1.dist-info/licenses/LICENSE": {
+            "sha256": "4f321b887d0350e672e06c8a8bc85cff17ee2d1f3c360617079041ceee324c81",
+            "bytes": 11432
+          },
+          "structured_data_models-0.2.1.dist-info/licenses/THIRD_PARTY_LICENSES.md": {
+            "sha256": "4e37ad4b57c8e7659df9501e2a2aeb8ad7aac6b28f587f455ca39053ee54457a",
+            "bytes": 2528
+          },
+          "structured_data_models-0.2.1.dist-info/licenses/sdm/models/kumo/relational/NOTICE": {
+            "sha256": "3852a3ca4cd71a7cdbd27f2ddd0027ec1fe99d00f3f0869ce385c6faf054c261",
+            "bytes": 206
+          },
+          "structured_data_models-0.2.1.dist-info/licenses/sdm/models/tabfm/LICENSE": {
+            "sha256": "9bf1e58d8330d67fc8061e2f698e27c410752dca646eefdea1485c55207c025c",
+            "bytes": 11730
+          },
+          "structured_data_models-0.2.1.dist-info/licenses/sdm/models/tabiclv2/LICENSE": {
+            "sha256": "95a2695caa235ece69159253ad030c753a25c3c6cd138864f3f82091d792c5de",
+            "bytes": 1690
+          },
+          "structured_data_models-0.2.1.dist-info/licenses/third_party/contributor-covenant/LICENSE": {
+            "sha256": "6d1b2995f5937472f00bf977aa67e18a401ce2f0e2f5eab71dd643155aaf8915",
+            "bytes": 1085
+          },
+          "structured_data_models-0.2.1.dist-info/licenses/third_party/pytorch/LICENSE": {
+            "sha256": "bd018feef8825e88181c84eb7e3aa4eafb8f08a20d9fd6ef948569610c4a3e43",
+            "bytes": 3464
+          },
+          "structured_data_models-0.2.1.dist-info/licenses/third_party/tabpfn-extensions/LICENSE": {
+            "sha256": "bfc2c50f433a92e1b2ca0071018d4e8f526845ada4ab5cdbe4b9a86860ed2103",
+            "bytes": 11346
+          },
+          "structured_data_models-0.2.1.dist-info/METADATA": {
+            "sha256": "38e8da14bd0799baa125166fa6684e7604be24050bd2f27e834ee45678718288",
+            "bytes": 8409
+          }
+        },
+        "review_date": "2026-12-04"
       }
     },
     {
@@ -423,7 +863,7 @@
       "scope": "optional",
       "role": "Tensor computation and neural model runtime",
       "reviewed_version": "2.15.0",
-      "license_summary": "BSD-style core; distribution contains multiple licenses",
+      "license_summary": "BSD-3-Clause core; distribution declares multiple licenses",
       "declared_license_expression": "Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND ISC AND MIT AND Zlib",
       "declared_license_classifiers": [],
       "metadata_url": "https://pypi.org/pypi/torch/2.15.0/json",
@@ -434,7 +874,19 @@
         "Issue Tracker": "https://github.com/pytorch/pytorch/issues",
         "Repository": "https://github.com/pytorch/pytorch"
       },
-      "notes": "Review version is evidence, not a lockfile or claim about the installed version."
+      "notes": "Review version is evidence, not a lockfile or claim about the installed version.",
+      "metadata_review_date": "2026-12-04",
+      "metadata_sha256": "d4cc526b712833ee86cab592fa629f0d2b48e39b13ba0f8f58d7d8fe5f010452",
+      "declared_license_text_sha256": null,
+      "release_requirements": [
+        "torch<3,>=2.7; extra == \"kumo\"",
+        "torch<3,>=2.7; extra == \"tabiclv2\"",
+        "torch<3,>=2.7; extra == \"tfm\"",
+        "torch<3,>=2.7; extra == \"realmlp\"",
+        "torch<3,>=2.7; extra == \"tabm\"",
+        "torch<3,>=2.7; extra == \"all\""
+      ],
+      "development_requirements": []
     },
     {
       "package": "huggingface-hub",
@@ -450,7 +902,17 @@
       "project_urls": {
         "Homepage": "https://github.com/huggingface/huggingface_hub"
       },
-      "notes": "Review version is evidence, not a lockfile or claim about the installed version."
+      "notes": "Review version is evidence, not a lockfile or claim about the installed version.",
+      "metadata_review_date": "2026-12-04",
+      "metadata_sha256": "38460714e858ad9a72963d1b4a9e1f8e9b5dd95b00eccd9c3b2d9110a88fad45",
+      "declared_license_text_sha256": "2af71558e438db0b73a20beab92dc278a94e1bbe974c00c1a33e3ab62d53a608",
+      "release_requirements": [
+        "huggingface_hub<3,>=1; extra == \"kumo\"",
+        "huggingface_hub<3,>=1; extra == \"tabiclv2\"",
+        "huggingface_hub<3,>=1; extra == \"tfm\"",
+        "huggingface_hub<3,>=1; extra == \"all\""
+      ],
+      "development_requirements": []
     },
     {
       "package": "psutil",
@@ -464,7 +926,21 @@
       "project_urls": {
         "Homepage": "https://github.com/giampaolo/psutil"
       },
-      "notes": "Review version is evidence, not a lockfile or claim about the installed version."
+      "notes": "Review version is evidence, not a lockfile or claim about the installed version.",
+      "metadata_review_date": "2026-12-04",
+      "metadata_sha256": "84f9d2597c3c15fe19d1ce069bfdbf25951dc423dc51d67c3979468c029b6415",
+      "declared_license_text_sha256": "118dbcd2d5c9f9b296a9ede9fcc469c5840f7b98ad2c88461055bf2ceda38037",
+      "release_requirements": [
+        "psutil>=5.0; extra == \"kumo\"",
+        "psutil>=5.0; extra == \"tabiclv2\"",
+        "psutil>=5.0; extra == \"tfm\"",
+        "psutil>=5.0; extra == \"realmlp\"",
+        "psutil>=5.0; extra == \"tabm\"",
+        "psutil>=5.0; extra == \"all\""
+      ],
+      "development_requirements": [
+        "psutil>=5.0"
+      ]
     },
     {
       "package": "pytabkit",
@@ -485,7 +961,40 @@
       "notes": "Review version is evidence, not a lockfile or claim about the installed version.",
       "inspected_source_archive": {
         "url": "https://files.pythonhosted.org/packages/b1/17/b55fc1de8dcdc806ef53047623d74ebb1fc94011f22fc5e90ca9813de568/pytabkit-1.7.2.tar.gz",
-        "sha256": "1924564958193b324aac64c6c6e5e2030a83a6d158e7c8fcf3e45f7e9c98f035"
+        "sha256": "1924564958193b324aac64c6c6e5e2030a83a6d158e7c8fcf3e45f7e9c98f035",
+        "reviewed_files": {
+          "pytabkit-1.7.2/LICENSE.txt": {
+            "sha256": "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1",
+            "bytes": 11357
+          }
+        },
+        "review_date": "2026-12-04"
+      },
+      "metadata_review_date": "2026-12-04",
+      "metadata_sha256": "17a2cc4a8f3db36086f5b62966a55fa057100b59b6b26be7d66eb912145d8c3d",
+      "declared_license_text_sha256": "2af71558e438db0b73a20beab92dc278a94e1bbe974c00c1a33e3ab62d53a608",
+      "release_requirements": [
+        "pytabkit<1.8,>=1.7.2; extra == \"realmlp\"",
+        "pytabkit<1.8,>=1.7.2; extra == \"tabm\"",
+        "pytabkit<1.8,>=1.7.2; extra == \"all\""
+      ],
+      "development_requirements": [],
+      "inspected_wheel": {
+        "filename": "pytabkit-1.7.2-py3-none-any.whl",
+        "url": "https://files.pythonhosted.org/packages/50/f1/f24b3ba503481fcbfdd860ec53e6c6e22dc9e43e72a5b320a6610de2ae8a/pytabkit-1.7.2-py3-none-any.whl",
+        "sha256": "245597ac32309e76afefde2a97c280a50c154c976c1f4fb8a416e46ebe5ad499",
+        "size": 364052,
+        "reviewed_files": {
+          "pytabkit-1.7.2.dist-info/METADATA": {
+            "sha256": "de121be201be3288c95af567e15cbc86b162e095400d0af51b20de4a5107610e",
+            "bytes": 21718
+          },
+          "pytabkit-1.7.2.dist-info/licenses/LICENSE.txt": {
+            "sha256": "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1",
+            "bytes": 11357
+          }
+        },
+        "review_date": "2026-12-04"
       }
     },
     {
@@ -505,7 +1014,12 @@
         "homepage": "https://optuna.org/",
         "repository": "https://github.com/optuna/optuna"
       },
-      "notes": "Review version is evidence, not a lockfile or claim about the installed version."
+      "notes": "Review version is evidence, not a lockfile or claim about the installed version.",
+      "metadata_review_date": "2026-12-04",
+      "metadata_sha256": "fa8541ae85fc6be6347023ad1ceec27c0f22e03f558717aef308bc4747a1812e",
+      "declared_license_text_sha256": null,
+      "release_requirements": [],
+      "development_requirements": []
     },
     {
       "package": "packaging",
@@ -520,7 +1034,12 @@
         "Documentation": "https://packaging.pypa.io/",
         "Source": "https://github.com/pypa/packaging"
       },
-      "notes": "Review version is evidence, not a lockfile or claim about the installed version."
+      "notes": "Review version is evidence, not a lockfile or claim about the installed version.",
+      "metadata_review_date": "2026-12-04",
+      "metadata_sha256": "0216463770b436ebc1c240cfc7ad17b5cfb0247fe7c83c68d44eefd251b13f43",
+      "declared_license_text_sha256": null,
+      "release_requirements": [],
+      "development_requirements": []
     },
     {
       "package": "matplotlib-inline",
@@ -534,7 +1053,12 @@
       "project_urls": {
         "Homepage": "https://github.com/ipython/matplotlib-inline"
       },
-      "notes": "Review version is evidence, not a lockfile or claim about the installed version."
+      "notes": "Review version is evidence, not a lockfile or claim about the installed version.",
+      "metadata_review_date": "2026-12-04",
+      "metadata_sha256": "222ebe76dc130bb2ebf601b5b2517f233c83b3a2b8cdc0f101c3416466e711b0",
+      "declared_license_text_sha256": null,
+      "release_requirements": [],
+      "development_requirements": []
     },
     {
       "package": "pytorch-lightning",
@@ -554,7 +1078,12 @@
         "Homepage": "https://github.com/Lightning-AI/lightning",
         "Source Code": "https://github.com/Lightning-AI/lightning"
       },
-      "notes": "Review version is evidence, not a lockfile or claim about the installed version."
+      "notes": "Review version is evidence, not a lockfile or claim about the installed version.",
+      "metadata_review_date": "2026-12-04",
+      "metadata_sha256": "109c87d186ceff613f7a009ed09503eb84fd9acf04757112d2fa754ee922615b",
+      "declared_license_text_sha256": "2af71558e438db0b73a20beab92dc278a94e1bbe974c00c1a33e3ab62d53a608",
+      "release_requirements": [],
+      "development_requirements": []
     },
     {
       "package": "pytest",
@@ -573,7 +1102,14 @@
         "Source": "https://github.com/pytest-dev/pytest",
         "Tracker": "https://github.com/pytest-dev/pytest/issues"
       },
-      "notes": "Review version is evidence, not a lockfile or claim about the installed version."
+      "notes": "Review version is evidence, not a lockfile or claim about the installed version.",
+      "metadata_review_date": "2026-12-04",
+      "metadata_sha256": "9bfb2ab87f53ac4e1770fb14b2431e5a4a1db5d8bd39189f441b92d8b59e94cc",
+      "declared_license_text_sha256": null,
+      "release_requirements": [],
+      "development_requirements": [
+        "pytest>=9.0.3"
+      ]
     },
     {
       "package": "black",
@@ -590,7 +1126,14 @@
         "Issues": "https://github.com/psf/black/issues",
         "Repository": "https://github.com/psf/black"
       },
-      "notes": "Review version is evidence, not a lockfile or claim about the installed version."
+      "notes": "Review version is evidence, not a lockfile or claim about the installed version.",
+      "metadata_review_date": "2026-12-04",
+      "metadata_sha256": "9e67289961cb2c9e2609b01d2445a98ca6d8049cf0a785a72b5345a3e5c1c2ae",
+      "declared_license_text_sha256": null,
+      "release_requirements": [],
+      "development_requirements": [
+        "black"
+      ]
     },
     {
       "package": "pytest-cov",
@@ -609,7 +1152,14 @@
         "Issue Tracker": "https://github.com/pytest-dev/pytest-cov/issues",
         "Sources": "https://github.com/pytest-dev/pytest-cov"
       },
-      "notes": "Review version is evidence, not a lockfile or claim about the installed version."
+      "notes": "Review version is evidence, not a lockfile or claim about the installed version.",
+      "metadata_review_date": "2026-12-04",
+      "metadata_sha256": "2f14c20e86c2a4aece613433b31653ba37f4dd9dce122c9a66ba13df4d1adbaa",
+      "declared_license_text_sha256": null,
+      "release_requirements": [],
+      "development_requirements": [
+        "pytest-cov"
+      ]
     },
     {
       "package": "coveralls",
@@ -627,7 +1177,14 @@
         "Docs": "https://coveralls-python.rtfd.io/",
         "Repository": "https://github.com/TheKevJames/coveralls-python"
       },
-      "notes": "Review version is evidence, not a lockfile or claim about the installed version."
+      "notes": "Review version is evidence, not a lockfile or claim about the installed version.",
+      "metadata_review_date": "2026-12-04",
+      "metadata_sha256": "f34e63b32b7ca3f0c924f87e0019ce3e4366447343d32087e0b91877810019de",
+      "declared_license_text_sha256": "e5dcffe836b6ec8a58e492419b550e65fb8cbdc308503979e5dacb33ac7ea3b7",
+      "release_requirements": [],
+      "development_requirements": [
+        "coveralls"
+      ]
     },
     {
       "package": "mkdocs-material",
@@ -648,7 +1205,14 @@
         "Migration": "https://zensical.org/docs/compatibility/mkdocs/migration/",
         "Source": "https://github.com/squidfunk/mkdocs-material"
       },
-      "notes": "Review version is evidence, not a lockfile or claim about the installed version."
+      "notes": "Review version is evidence, not a lockfile or claim about the installed version.",
+      "metadata_review_date": "2026-12-04",
+      "metadata_sha256": "ecb4d7970e532f6f10058b320109d5f39ffb9bde3f71e9b9edf8bec6db813d40",
+      "declared_license_text_sha256": null,
+      "release_requirements": [],
+      "development_requirements": [
+        "mkdocs-material[imaging]>=9.5.32"
+      ]
     },
     {
       "package": "Pygments",
@@ -666,7 +1230,14 @@
         "Homepage": "https://pygments.org",
         "Source": "https://github.com/pygments/pygments"
       },
-      "notes": "Review version is evidence, not a lockfile or claim about the installed version."
+      "notes": "Review version is evidence, not a lockfile or claim about the installed version.",
+      "metadata_review_date": "2026-12-04",
+      "metadata_sha256": "330104a10adc8a587e3f98f4e207557125ca0c1d489e129334da5acb2b813a03",
+      "declared_license_text_sha256": null,
+      "release_requirements": [],
+      "development_requirements": [
+        "Pygments>=2.20.0"
+      ]
     },
     {
       "package": "mkdocstrings",
@@ -687,7 +1258,14 @@
         "Issues": "https://github.com/mkdocstrings/mkdocstrings/issues",
         "Repository": "https://github.com/mkdocstrings/mkdocstrings"
       },
-      "notes": "Review version is evidence, not a lockfile or claim about the installed version."
+      "notes": "Review version is evidence, not a lockfile or claim about the installed version.",
+      "metadata_review_date": "2026-12-04",
+      "metadata_sha256": "8e745d75342ac2645781b9216338b43e50d61ab2618534f5fea3ed13234daafa",
+      "declared_license_text_sha256": null,
+      "release_requirements": [],
+      "development_requirements": [
+        "mkdocstrings"
+      ]
     },
     {
       "package": "mkdocstrings-python",
@@ -708,24 +1286,209 @@
         "Issues": "https://github.com/mkdocstrings/python/issues",
         "Repository": "https://github.com/mkdocstrings/python"
       },
-      "notes": "Review version is evidence, not a lockfile or claim about the installed version."
+      "notes": "Review version is evidence, not a lockfile or claim about the installed version.",
+      "metadata_review_date": "2026-12-04",
+      "metadata_sha256": "4f1b3fd530f11a2b85fb7315679ac7e49c27cc484a59331d45d0a88fdb6d598b",
+      "declared_license_text_sha256": null,
+      "release_requirements": [],
+      "development_requirements": [
+        "mkdocstrings-python"
+      ]
     }
   ],
-  "source_revision": "92e1e67e019a876aa47a7e8993608c4e123a142b",
+  "source_revision": "41e3aa70c45c7f927fe68b11311ab72c0d718c62",
   "models": [
     {
       "model": "Kumo Tabular",
       "repository": "nvidia/Kumo-Tabular",
       "revision": "3c3e10bbdb590ace29e7026847f92db3c603096d",
       "license_name": "OpenMDW License Agreement 1.1",
-      "license_source": "https://huggingface.co/nvidia/Kumo-Tabular/blob/3c3e10bbdb590ace29e7026847f92db3c603096d/LICENSE"
+      "license_source": "https://huggingface.co/nvidia/Kumo-Tabular/blob/3c3e10bbdb590ace29e7026847f92db3c603096d/LICENSE",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/Kumo-Tabular/resolve/3c3e10bbdb590ace29e7026847f92db3c603096d/LICENSE",
+          "sha256": "44b43ed7b8e0f987dc5e90fb6cb4b901eccf0b14dc9f17a9033951603851d37d",
+          "bytes": 2693
+        },
+        {
+          "url": "https://huggingface.co/nvidia/Kumo-Tabular/resolve/3c3e10bbdb590ace29e7026847f92db3c603096d/README.md",
+          "sha256": "9cc7f9c680e3bb478f16b5109a58692c1df863cd1db6f2da972bf6871f53b2c6",
+          "bytes": 1342
+        }
+      ],
+      "review_date": "2026-12-04"
     },
     {
       "model": "TabICLv2",
       "repository": "jingang/TabICL",
       "revision": "4dcd344ece2c00be9e831fdd35bed57b5ad83e19",
       "declared_license_expression": "BSD-3-Clause",
-      "license_source": "https://huggingface.co/jingang/TabICL/blob/4dcd344ece2c00be9e831fdd35bed57b5ad83e19/README.md"
+      "license_source": "https://huggingface.co/jingang/TabICL/blob/4dcd344ece2c00be9e831fdd35bed57b5ad83e19/README.md",
+      "sources": [
+        {
+          "url": "https://huggingface.co/jingang/TabICL/resolve/4dcd344ece2c00be9e831fdd35bed57b5ad83e19/README.md",
+          "sha256": "af2a149343cb949f10cca93212d61d67c5be9f7305fbb9c3d7ca1412267a09fd",
+          "bytes": 1170
+        }
+      ],
+      "bundled_license": {
+        "distribution": "structured-data-models==0.2.1",
+        "path": "sdm/models/tabiclv2/LICENSE",
+        "sha256": "95a2695caa235ece69159253ad030c753a25c3c6cd138864f3f82091d792c5de"
+      },
+      "review_date": "2026-12-04"
     }
-  ]
+  ],
+  "previous_review": {
+    "date": "2026-10-29",
+    "mljar_version": "1.4.0b2",
+    "file": "dependency-license-inventory-1.4.0b2.json",
+    "sha256": "089f905f4678c80641e72e50e5b61352f9463a7937199d115972654803152f67"
+  },
+  "release_artifact": {
+    "filename": "mljar_supervised-1.4.0-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/92/b5/b84e8ced1138c1f60b4a61152e10b94fbe5442dd26f0fe6a840c37bfafea/mljar_supervised-1.4.0-py3-none-any.whl",
+    "sha256": "f70eb94575fa283691ce750db2f71599b1d9dc61adabd769275b97057cdeb822",
+    "size": 341426,
+    "reviewed_files": {
+      "mljar_supervised-1.4.0.dist-info/licenses/LICENSE": {
+        "sha256": "177d1cd3338b4a52bae7eae7fefd4912d353bd590b7f6595edfaedf584352b07",
+        "bytes": 1073
+      },
+      "mljar_supervised-1.4.0.dist-info/licenses/LICENSE-pytabkit.txt": {
+        "sha256": "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1",
+        "bytes": 11357
+      },
+      "mljar_supervised-1.4.0.dist-info/METADATA": {
+        "sha256": "6d49b9f697fe0cba219c1ad71477786b262ac8f424d3bf682540f62c7660dd23",
+        "bytes": 29051
+      }
+    }
+  },
+  "release_requires_dist": [
+    "numpy<3.0.0,>=2.0.0",
+    "pandas>=2.2.2",
+    "scipy>=1.13.1",
+    "scikit-learn>=1.5.0",
+    "features-goldmine<1.2,>=1.1",
+    "xgboost-cpu>=2.1.4; (sys_platform == \"linux\" and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\")) or (sys_platform == \"win32\" and (platform_machine == \"AMD64\" or platform_machine == \"x86_64\"))",
+    "xgboost>=2.1.0; (sys_platform != \"linux\" or (platform_machine != \"x86_64\" and platform_machine != \"aarch64\")) and (sys_platform != \"win32\" or (platform_machine != \"AMD64\" and platform_machine != \"x86_64\"))",
+    "lightgbm>=4.3.0",
+    "catboost>=1.2.8",
+    "joblib>=1.0.1",
+    "tabulate>=0.8.7",
+    "matplotlib>=3.8.4",
+    "dtreeviz>=2.2.2",
+    "shap>=0.46.0",
+    "seaborn>=0.13.2",
+    "optuna-integration>=3.6.0",
+    "mljar-scikit-plot>=0.3.11",
+    "markdown",
+    "typing-extensions",
+    "ipython",
+    "threadpoolctl>=3.1.0",
+    "mercury<4,>=3.2.12; extra == \"apps\"",
+    "structured-data-models==0.2.1; extra == \"kumo\"",
+    "torch<3,>=2.7; extra == \"kumo\"",
+    "huggingface_hub<3,>=1; extra == \"kumo\"",
+    "psutil>=5.0; extra == \"kumo\"",
+    "structured-data-models==0.2.1; extra == \"tabiclv2\"",
+    "torch<3,>=2.7; extra == \"tabiclv2\"",
+    "huggingface_hub<3,>=1; extra == \"tabiclv2\"",
+    "psutil>=5.0; extra == \"tabiclv2\"",
+    "structured-data-models==0.2.1; extra == \"tfm\"",
+    "torch<3,>=2.7; extra == \"tfm\"",
+    "huggingface_hub<3,>=1; extra == \"tfm\"",
+    "psutil>=5.0; extra == \"tfm\"",
+    "pytabkit<1.8,>=1.7.2; extra == \"realmlp\"",
+    "torch<3,>=2.7; extra == \"realmlp\"",
+    "psutil>=5.0; extra == \"realmlp\"",
+    "pytabkit<1.8,>=1.7.2; extra == \"tabm\"",
+    "torch<3,>=2.7; extra == \"tabm\"",
+    "psutil>=5.0; extra == \"tabm\"",
+    "structured-data-models==0.2.1; extra == \"all\"",
+    "torch<3,>=2.7; extra == \"all\"",
+    "huggingface_hub<3,>=1; extra == \"all\"",
+    "psutil>=5.0; extra == \"all\"",
+    "pytabkit<1.8,>=1.7.2; extra == \"all\""
+  ],
+  "release_provides_extra": [
+    "feature-discovery",
+    "apps",
+    "kumo",
+    "tabiclv2",
+    "tfm",
+    "realmlp",
+    "tabm",
+    "all"
+  ],
+  "development_requirements": [
+    "pytest>=9.0.3",
+    "black",
+    "pytest-cov",
+    "psutil>=5.0",
+    "coveralls",
+    "mkdocs-material[imaging]>=9.5.32",
+    "Pygments>=2.20.0",
+    "mkdocstrings",
+    "mkdocstrings-python"
+  ],
+  "declaration_files": {
+    "requirements.txt": "06995abdba01de49423036be7201846962e2b4e70dab6931272a5194d46c2cf9",
+    "requirements_dev.txt": "02bbaa3c8b75add01b33f87e89e01498c1a779c09ccc40289d2135d398787adf",
+    "setup.py": "d65e467cb052e638682b9bbb36625cb65780aa2c39af4f180ba0d3b9c1ddc527"
+  },
+  "upstream_license_checks": {
+    "goldmine-license": {
+      "url": "https://raw.githubusercontent.com/mljar/features_goldmine/206552463c8523ec786b96fc4b13a1df26d1faac/LICENSE",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "review_date": "2026-12-04"
+    },
+    "tabm-license": {
+      "url": "https://raw.githubusercontent.com/yandex-research/tabm/b53fd7cf2d9be2d66b918ca6cf66e0365e4ce11c/LICENSE",
+      "sha256": "24330ebf083bc17c1db833b0109ef6ffc9019449330e9e4ec9797c061185c7a6",
+      "review_date": "2026-12-04"
+    }
+  },
+  "release_external_imports": {
+    "IPython": "ipython",
+    "catboost": "catboost",
+    "dtreeviz": "dtreeviz",
+    "features_goldmine": "features-goldmine",
+    "huggingface_hub": "huggingface-hub",
+    "joblib": "joblib",
+    "lightgbm": "lightgbm",
+    "markdown": "markdown",
+    "matplotlib": "matplotlib",
+    "matplotlib_inline": "matplotlib-inline",
+    "numpy": "numpy",
+    "optuna": "optuna",
+    "optuna_integration": "optuna-integration",
+    "packaging": "packaging",
+    "pandas": "pandas",
+    "psutil": "psutil",
+    "pytabkit": "pytabkit",
+    "pytorch_lightning": "pytorch-lightning",
+    "scikitplot": "mljar-scikit-plot",
+    "scipy": "scipy",
+    "sdm": "structured-data-models",
+    "shap": "shap",
+    "sklearn": "scikit-learn",
+    "tabulate": "tabulate",
+    "threadpoolctl": "threadpoolctl",
+    "torch": "torch",
+    "typing_extensions": "typing-extensions",
+    "xgboost": "xgboost"
+  },
+  "verification": {
+    "all_release_requirements_covered": true,
+    "reviewed_versions_satisfy_declared_ranges": true,
+    "external_imports_covered": true,
+    "checkpoint_revisions_match_release_wheel": true,
+    "adapted_pytabkit_license_shipped": true,
+    "package_count": 39,
+    "metadata_sources_rechecked": 39,
+    "wheel_archives_inspected": 5,
+    "source_archives_inspected": 7
+  }
 }

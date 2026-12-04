@@ -89,6 +89,7 @@ jobs:
           python examples/docs/generate_prediction_apps.py --check
           python examples/docs/generate_random.py --check
           python examples/docs/generate_ip_addresses.py --check
+          python examples/docs/check_dependency_licenses.py
 
       - name: Build docs
         run: mkdocs build --strict -f docs/mkdocs.yml

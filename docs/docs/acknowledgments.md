@@ -13,7 +13,7 @@ We also thank everyone who writes documentation, fixes bugs, and helps other use
 
 Below you can see which projects we use, what they do, and their licenses.
 A license explains how software may be used, changed, and shared.
-MLJAR's own code uses the [MIT license](https://github.com/mljar/mljar-supervised/blob/master/LICENSE).
+MLJAR's own code uses the [MIT license](https://github.com/mljar/mljar-supervised/blob/41e3aa70c45c7f927fe68b11311ab72c0d718c62/LICENSE).
 The projects we use keep their own licenses.
 
 ## The tools behind our models
@@ -59,7 +59,8 @@ These packages help AutoML work. Click a package name to visit its PyPI page.
 Your computer uses either `xgboost-cpu` or `xgboost`, depending on the platform.
 
 The license column gives the main license. Some packages include other projects
-with their own license terms; those are marked below.
+with their own license terms; those are marked below. Version links identify the
+specific packages reviewed, not versions pinned by AutoML or a recommended lockfile.
 
 | Package | Used for | License summary |
 | --- | --- | --- |
@@ -87,9 +88,11 @@ with their own license terms; those are marked below.
 
 ### A few license details
 
-- **Features Goldmine:** its [source code](https://github.com/mljar/features_goldmine/blob/main/LICENSE)
-  uses Apache-2.0. The published 1.1.0 package is missing the license file and
-  license information on PyPI. These should be added in a future release.
+- **Features Goldmine:** its [source code](https://github.com/mljar/features_goldmine/blob/206552463c8523ec786b96fc4b13a1df26d1faac/LICENSE)
+  uses Apache-2.0. Rechecked on 4 December 2026: the **1.1.0 wheel and source
+  archive** omit the license file, and their PyPI metadata has no license
+  declaration. This is a packaging gap for that reviewed version; the linked
+  source license is the evidence for the Apache-2.0 entry.
 - **Matplotlib:** it has [its own license](https://matplotlib.org/stable/project/license.html),
   based on the Python Software Foundation license.
 - **Packages that include other code:** keep the license files that come with them
@@ -108,9 +111,9 @@ use `[all,apps]`. See the [installation guide](install.md) for commands.
 
 | Package | Used for | License summary |
 | --- | --- | --- |
-| [mercury](https://pypi.org/project/mercury/3.2.12/) | Running prediction web apps | Apache-2.0 |
+| [mercury](https://pypi.org/project/mercury/3.2.12/) | Running prediction web apps | Apache-2.0; bundled JavaScript has additional notices |
 | [structured-data-models](https://pypi.org/project/structured-data-models/0.2.1/) | Running Kumo and TabICLv2 | Apache-2.0; includes BSD-3-Clause and other notices |
-| [torch](https://pypi.org/project/torch/2.15.0/) | Running neural models and calculations | BSD-style license for core code; includes other licenses |
+| [torch](https://pypi.org/project/torch/2.15.0/) | Running neural models and calculations | BSD-3-Clause for core code; distribution declares multiple licenses |
 | [huggingface-hub](https://pypi.org/project/huggingface-hub/2.3.0/) | Downloading saved models | Apache-2.0 |
 | [psutil](https://pypi.org/project/psutil/7.2.2/) | Resource and memory monitoring | BSD-3-Clause |
 | [pytabkit](https://pypi.org/project/pytabkit/1.7.2/) | Running RealMLP and TabM mini | Apache-2.0 |
@@ -138,8 +141,11 @@ The links below point to the exact versions used by this AutoML release.
 | Kumo Tabular, small / medium / large, classifier and regressor | [Kumo Tabular — reviewed version](https://huggingface.co/nvidia/Kumo-Tabular/tree/3c3e10bbdb590ace29e7026847f92db3c603096d) | [OpenMDW License Agreement 1.1](https://huggingface.co/nvidia/Kumo-Tabular/blob/3c3e10bbdb590ace29e7026847f92db3c603096d/LICENSE) |
 | TabICLv2 classifier and regressor, `v2-20260212` | [TabICLv2 — reviewed version](https://huggingface.co/jingang/TabICL/tree/4dcd344ece2c00be9e831fdd35bed57b5ad83e19) | BSD-3-Clause, listed in the [model description](https://huggingface.co/jingang/TabICL/blob/4dcd344ece2c00be9e831fdd35bed57b5ad83e19/README.md) |
 
-MLJAR saves the model descriptions and license files with these models. Keep
-those files if you share a saved model or a prediction app.
+For Kumo, MLJAR saves the pinned model card and `LICENSE`. For TabICLv2, it
+saves the pinned model card and the BSD-3-Clause notice bundled in
+`structured-data-models==0.2.1`. These revisions were checked against the released
+1.4.0 wheel, not just the current repository. Keep the saved notices with models
+you distribute, and review the linked terms for your use.
 
 RealMLP and TabM mini learn from your data without downloading a pretrained model.
 
@@ -147,7 +153,7 @@ RealMLP and TabM mini learn from your data without downloading a pretrained mode
 
 Our TabM training code builds on pytabkit. Thank you to David Holzmüller and
 contributors. We keep their credit in the code and include their Apache-2.0
-license in [`LICENSE-pytabkit.txt`](https://github.com/mljar/mljar-supervised/blob/master/LICENSE-pytabkit.txt).
+license in [`LICENSE-pytabkit.txt`](https://github.com/mljar/mljar-supervised/blob/41e3aa70c45c7f927fe68b11311ab72c0d718c62/LICENSE-pytabkit.txt).
 
 ## Tools that help us build AutoML
 
@@ -167,7 +173,21 @@ to install them just to train a model. We also use psutil, listed above, during 
 
 ## About this list
 
-Last checked: **29 October 2026**, for **MLJAR AutoML 1.4.0b2**.
+Last checked: **4 December 2026**, for **MLJAR AutoML 1.4.0**.
+
+This review checked the published 1.4.0 wheel's dependency declarations and
+optional extras, the release source's development requirements, and external
+imports in the wheel. It refreshed PyPI metadata for **39 package versions**,
+inspected license/notice files in **five wheels and seven source archives**, and
+checked the two pinned model repositories. The listed versions remain examples
+within the declared requirement ranges; they were not installed together as a
+compatibility test.
+
+The 1.4.0 wheel contains both MLJAR's `LICENSE` and `LICENSE-pytabkit.txt`.
+The detailed inventory records artifact URLs and SHA-256 hashes, reviewed
+license-file paths, and the source of each model-license entry. The
+[earlier beta review](assets/acknowledgments/dependency-license-inventory-1.4.0b2.json)
+is preserved separately.
 
 This page lists the packages named in our installation files, the other packages
 our code uses directly, and our development tools. It does not list every package
