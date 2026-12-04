@@ -24,19 +24,28 @@ relative to `docs/docs/`.
 
 | Priority | Pages | What remains |
 | --- | --- | --- |
-| 1 | Report plotting | Reproduce and fix the Housing SHAP summary issue below. The reference audit did not rerun every optional backend or installation combination. |
+| — | Current review scope | No remaining identified issue in this review. Optional-backend/platform coverage remains limited to the recorded checks; this is not an exhaustive audit. |
 
-## Separate report plotting follow-up
+## Housing SHAP summary repair
 
-Visual inspection found overlapping bars in the saved Housing
-`4_Default_LightGBM/learner_fold_0_shap_summary.png`. The separately generated
-model-level `shap_importance.png` agrees with the saved importance CSV and is the
-image now used in the explainability page. Investigate Matplotlib figure reuse
-in `PlotSHAP.summary()` and reproduce with a pre-existing figure before changing
-plotting code. Existing trained model files were not edited.
+Fixed on 2026-12-04. `PlotSHAP.summary()` reused the current Matplotlib figure,
+so bars from an earlier plot appeared beneath SHAP's bars. It now creates a
+fresh figure and closes only that figure, including on rendering/saving errors.
+Regression tests cover repeated calls, multiclass bars, preservation of other
+figures and unchanged importance values. The new tests reproduced the failure
+before the fix.
+
+Regenerated the Housing summary from the unchanged saved LightGBM model and
+its original 1,000 validation rows. All predictions and mean absolute SHAP
+importances match the saved artifacts. Replaced only the summary PNG in the
+local report and added the corrected image to the documentation. The original
+PNG is backed up under `performance-results/docs-housing-shap-fix-20261204/`.
+See `docs/docs/assets/explainability/housing-summary-repair.json` for hashes and
+`examples/docs/regenerate_housing_shap.py` for the evaluation-only procedure.
 
 ## CI checked during this pass
 
-All four workflows (Tests, Docs, Optional neural models and Feature discovery)
-passed for `5f5dc19`. The API review has separate local checks listed in its
-evidence file; CI for its new commit is checked after pushing.
+All five workflows (Tests, Docs, Optional neural models, Native compatibility
+guard and Feature discovery) passed for `0f68b48`. For the SHAP repair, 16 local
+plotting tests, all eight explanation-image hash checks and the strict docs
+build passed. CI for the new repair commit is checked after pushing.

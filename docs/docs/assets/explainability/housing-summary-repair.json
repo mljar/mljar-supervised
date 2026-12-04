@@ -1,0 +1,21 @@
+{
+  "method": "Recomputed SHAP from the unchanged saved model and all 1000 recorded validation rows; no fitting.",
+  "source_run": "performance-results/docs-housing-140-20261202/AutoML_Housing",
+  "training_version": "1.4.0",
+  "plotting_source_sha256": "669a8f6f59a7b93922ce4f954ac517b2840a19a638bf14e5c178d3975b204c3b",
+  "model_sha256": "a5babcbb022b18d5e66a17f957f997b36213716d639d0ad398a333ee4fdf1d68",
+  "summary_sha256": "d06c265843761d30efcd36aec3d51b842a05e6b6e2cefa5f5096f994c9d8c47d",
+  "validation_rows": 1000,
+  "features": 8,
+  "saved_predictions_match": true,
+  "saved_importances_match": true,
+  "source_run_unchanged": true,
+  "unrelated_figure_preserved": true,
+  "versions": {
+    "shap": "0.51.0",
+    "matplotlib": "3.11.2",
+    "lightgbm": "4.7.0"
+  },
+  "original_summary_sha256": "96de8533087a1a307177fe6911dbcb0e343f6f27116858b0ea3add7f6c8bae8b",
+  "report_update": "After read-only regeneration and verification, replaced only learner_fold_0_shap_summary.png in the saved report; original image retained in the repair output."
+}

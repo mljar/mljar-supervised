@@ -239,7 +239,9 @@ validation rows are sampled for these plots.
 
 The following plots are from the published **1.4.0** California Housing LightGBM
 run. They use the learner's model-output scale, including its target scaling,
-so the axes are not dollar amounts.
+so the axes are not dollar amounts. The summary image was regenerated from the
+saved model to correct overlapping bars; predictions and importance values are
+unchanged.
 
 ### SHAP importance
 
@@ -247,7 +249,7 @@ Longer bars mean a larger average absolute contribution to model output across
 the explained validation rows. This is a different calculation from permutation
 importance, so the rankings can differ.
 
-![LightGBM SHAP importance: median income has the largest average absolute contribution.](../assets/explainability/shap_importance.png)
+![LightGBM SHAP importance: median income has the largest average absolute contribution.](../assets/explainability/learner_fold_0_shap_summary.png)
 
 ### SHAP dependence plots
 

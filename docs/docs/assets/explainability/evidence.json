@@ -1,7 +1,7 @@
 {
   "recorded_on": "2026-12-03",
   "training_version": "1.4.0",
-  "method": "Unchanged images copied from saved published-1.4.0 runs; no retraining.",
+  "method": "Images from saved published-1.4.0 runs; no retraining. The Housing learner summary was regenerated on 2026-12-04 with isolated-figure plotting; other images are unchanged.",
   "files": {
     "learning_curves.png": {
       "source": "performance-results/docs-housing-140-20261202/AutoML_Housing/4_Default_LightGBM/learning_curves.png",
@@ -30,8 +30,12 @@
     "iris-tree.svg": {
       "source": "performance-results/readme-default-140-20261203T092429Z/AutoML_1/2_DecisionTree/learner_fold_0_tree.svg",
       "sha256": "0a57680aeec49f57a4caa2ed0d8b2e847fbefb5e02f2acc03dcb3751b3f13e1d"
+    },
+    "learner_fold_0_shap_summary.png": {
+      "source": "performance-results/docs-housing-shap-fix-20261204/learner_fold_0_shap_summary.png",
+      "sha256": "d06c265843761d30efcd36aec3d51b842a05e6b6e2cefa5f5096f994c9d8c47d"
     }
   },
   "coefficients_source": "performance-results/docs-titanic-140-20261203T105725Z/run/automl/3_Linear/README.md",
-  "shap_plot_choice": "Use the model-level shap_importance.png generated from saved importance CSVs. The individual learner summary image has overlapping bars from a prior plot and is not used here."
+  "shap_plot_choice": "Use the corrected learner summary. Its eight importances match the saved CSV; predictions match all 1000 recorded validation rows. See housing-summary-repair.json."
 }
