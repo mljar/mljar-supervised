@@ -243,16 +243,19 @@ class AutoML(BaseAutoML):
 
                 - If `mode` is "Explain", `golden_features` = False.
                 - If `mode` is "Perform", `golden_features` = False.
-                - If `mode` is "Compete", `golden_features` = False.
+                - If `mode` is "Compete", `golden_features` = True.
 
                 If `boolean` value is set then the number of Golden Features is set automatically.
                 It is set to min(100, max(10, 0.1*number_of_input_features)).
 
-                A positive `int` requests that many Golden Features, subject to available candidates.
-                In nested validation, discovery uses the first sampled inner split
-                of the first outer fold and reuses the formulas across all folds.
-                This target-based sharing introduces cross-outer validation leakage.
-                Leave disabled for independent outer validation.
+                In Compete, this is the shortlist size per discovery fold. A separate
+                five-fold search uses all training rows; only formulas shortlisted
+                in all five folds are retained. The final count can be smaller or zero.
+                Up to three non-TFM families try these shared formulas; Kumo and
+                TabICLv2 do not use Golden Features. Discovery uses labels, so shared
+                formulas affect validation independence. Set False for independent
+                outer validation and keep test data outside fit(). In other modes,
+                an explicit positive int requests that many features per learner.
 
             feature_discovery (boolean or "auto"): Generate up to three reusable feature
                 sets with the included features-goldmine package and try them on the

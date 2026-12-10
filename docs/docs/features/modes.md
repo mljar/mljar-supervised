@@ -97,12 +97,14 @@ AutoML builds ensembles by default. A new member must improve validation error
 by **1%**, at every dataset size. Existing members can be reweighted without
 that threshold. [How ensemble selection works](stacking-ensemble.md).
 
-Golden features, feature selection, feature discovery, KMeans features, and
-boost-on-errors are **off by default**. You can enable supported stages explicitly;
+From 1.4.1, **Golden Features are enabled by default in Compete**: a separate
+five-fold search on all training rows retains only 5/5 matches, which are tried
+on non-TFM families. Set `golden_features=False` to disable them. Feature selection,
+feature discovery, KMeans features, and boost-on-errors remain **off by default**.
+You can enable supported stages explicitly;
 see [Golden Features](golden_features.md), [feature selection](features_selection.md)
-and [feature discovery](feature_discovery.md). Shared feature selection across
-nested folds can introduce validation leakage; those experimental runs are
-marked in their reports.
+and [feature discovery](feature_discovery.md). Shared label-informed discovery
+affects validation independence; use a separate untouched test set.
 
 ## Advanced settings
 
@@ -218,7 +220,8 @@ your own splits. For the available arguments, see the [API reference](../api.md)
     **Feature-engineering stage ratios**
 
     Golden features, feature discovery, and KMeans are separate, sequential stages
-    when enabled. All three are disabled by default.
+    when enabled. Golden Features are enabled by default in Compete from 1.4.1;
+    the other two remain disabled by default.
     Their combined scheduling budget is distributed as 30% golden features, 50%
     feature discovery, and 20% KMeans. Each allocation covers feature preparation and
     training the models that use those features; it is not a guaranteed runtime.

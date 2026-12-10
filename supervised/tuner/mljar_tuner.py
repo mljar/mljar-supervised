@@ -141,6 +141,9 @@ class MljarTuner:
         return True
 
     def _can_apply_golden_features(self):
+        from supervised.preprocessing.goldenfeatures_recurrence import TFM_FAMILIES
+        if not any(a not in (*TFM_FAMILIES, 'Baseline') for a in self._algorithms):
+            return False
         if self._data_info is None:
             return False
 
@@ -1297,6 +1300,9 @@ class MljarTuner:
         df_models, algorithms = self.df_models_algorithms(
             current_models, time_limit=model_selection_time_limit
         )
+
+        from supervised.preprocessing.goldenfeatures_recurrence import TFM_FAMILIES
+        df_models = df_models[~df_models['model_type'].isin((*TFM_FAMILIES, 'Baseline', 'Ensemble'))]
 
         generated_params = []
         for i in range(min(3, df_models.shape[0])):

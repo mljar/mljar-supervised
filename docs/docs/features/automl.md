@@ -120,16 +120,17 @@ Set `mix_encoding=False` to disable it.
 
 Golden features combine numerical input columns with arithmetic operations and
 rank the resulting candidates. AutoML tries these features with up to three
-eligible high-performing models, reusing their hyperparameters. Generated
+eligible non-TFM families, reusing their best candidates' hyperparameters. Generated
 features are candidates for validation, not a guarantee of better predictions.
-Candidate names use the `_GoldenFeatures` suffix. Ordinary validation saves
-formulas separately for each learner under `golden_seeded/`; nested validation
-saves shared formulas under `shared_nested_features/`.
+Candidate names use the `_GoldenFeatures` suffix. Compete saves shared formulas
+under `golden_features_recurrence/`. Other modes with ordinary validation save
+formulas separately for each learner under `golden_seeded/`.
 
 See [Golden Features](golden_features.md) for transformation details.
-This stage is off by default. Set `golden_features=True` to try it. Nested
-validation shares formulas across outer folds; see the linked page for the
-validation-leakage limits.
+This stage is enabled by default in Compete from 1.4.1. It searches five splits
+of all training data and retains only 5/5 matches. Kumo and TabICLv2 are excluded.
+Set `golden_features=False` to opt out. Shared label-informed formulas affect
+validation independence; see the linked page for details.
 
 ## `feature_discovery`
 

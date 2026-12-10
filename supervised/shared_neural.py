@@ -142,26 +142,17 @@ class SharedNeuralSelection:
                 selection_aggregation="mean_fold", checkpoint_interval=self.interval,
             )
             self.set_selected_epoch(learner.model, best_epoch)
-            candidate = staged / Path(destination).name
-            learner.save(str(candidate))
-            learner.unload()
-            # Confirm serialization retained the chosen weights before publishing.
+            # Portable checkpoints reload on CPU. Compare on that same device
+            # before and after serialization, rather than against GPU reductions.
             repeat, fold = divmod(index, framework.validation.get_n_splits())
             _, valid = framework.validation.get_split(fold, repeat)
             prep = framework.preprocessings[index]
             X_valid, _, _ = prep.transform(valid["X"], None)
-            prediction = np.asarray(prep.inverse_scale_target(learner.predict(X_valid)))
+            candidate = staged / Path(destination).name
+            prediction = self._save_verified_checkpoint(learner, candidate, prep, X_valid)
             frame = frames[learner.uid]
             columns = [c for c in frame if "prediction" in c]
             prediction = prediction.reshape(len(frame), len(columns))
-            reference = frame[columns].to_numpy()
-            # GPU float32 reductions can differ slightly after serialization.
-            # Regression predictions are in original target units, so scale the
-            # absolute tolerance with those units instead of a fixed 1e-5.
-            atol = max(1e-5, float(np.std(reference)) * 1e-6)
-            if not np.allclose(prediction, reference, rtol=1e-5, atol=atol):
-                raise AutoMLException(f"{self.algorithm} shared checkpoint predictions changed after reload "
-                                     f"(max difference {np.max(np.abs(prediction-reference))})")
             frame[columns] = prediction
             (staged / f"{learner.name}_training.log.json").write_text(
                 json.dumps(learner.training_info, indent=2)
@@ -188,6 +179,22 @@ class SharedNeuralSelection:
         pd.DataFrame(scores).to_csv(self.path / f"{self.report_name}_scores.csv", index=False)
         framework.params[self.report_name] = summary
         framework.final_loss = None
+
+    def _save_verified_checkpoint(self, learner, candidate, preprocessing, X_valid):
+        learner.model.to("cpu")
+        learner.device = "cpu"
+        reference = np.asarray(preprocessing.inverse_scale_target(learner.predict(X_valid))).copy()
+        learner.save(str(candidate))
+        learner.unload()
+        prediction = np.asarray(preprocessing.inverse_scale_target(learner.predict(X_valid)))
+        atol = max(1e-5, float(np.std(reference)) * 1e-6)
+        if prediction.shape != reference.shape or not np.allclose(
+            prediction, reference, rtol=1e-5, atol=atol
+        ):
+            raise AutoMLException(
+                f"{self.algorithm} shared checkpoint predictions changed after reload on CPU"
+            )
+        return prediction
 
     def _finalize_seeds(self, framework):
         count = framework.params["neural_seed_count"]

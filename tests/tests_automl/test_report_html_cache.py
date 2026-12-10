@@ -131,3 +131,13 @@ def test_legacy_confusion_matrix_heading_is_not_a_table_row(saved_report):
     assert '## Confusion Matrix' not in html
     assert html.count('<tr>') == 3
     assert markdown.read_bytes() == before
+
+
+def test_golden_features_audit_link_is_rebased_for_combined_html(saved_report):
+    model, path = saved_report
+    markdown = path.parent / '1_Baseline' / 'README.md'
+    markdown.write_text('# Model\n\n[Golden Features discovery audit](../golden_features_recurrence/discovery.json)\n')
+    html = model.report().data
+    assert 'href="golden_features_recurrence/discovery.json"' in html
+    assert 'href="../golden_features_recurrence/discovery.json"' not in html
+    assert '../golden_features_recurrence/discovery.json' in markdown.read_text()

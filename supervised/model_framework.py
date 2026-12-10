@@ -936,8 +936,9 @@ class ModelFramework:
         if self.params.get("nested_validation"):
             nested = self.params['nested_validation']
             sign = -1 if Metric.optimize_negative(metric_name) else 1
+            outer_description = ('outer predictions' if nested.get('validation_leakage') else 'untouched outer predictions')
             desc += (f"\nMean outer-fold {metric_name}: **{sign * nested['outer_mean_loss']:.6f}**.\n"
-                     "\nInner CV ranks candidates; untouched outer predictions determine ensemble weights. "
+                     f"\nInner CV ranks candidates; {outer_description} determine ensemble weights. "
                      "Learning curves are retained under each outer fold's inner model.\n"
                      "\n[Split and refit audit](nested-validation.json).\n")
         elif self._validation_predictions_fname is not None:
@@ -948,6 +949,23 @@ class ModelFramework:
                 "and repeats. Additional metrics below use predictions averaged "
                 "across repeats.\n"
             )
+        features = self.preprocessing_params.get('shared_nested_features', {})
+        if features.get('version') == 'five_fold_unanimous_v1':
+            from html import escape
+            symbols = {'sum': '+', 'diff': '-', 'multiply': '*', 'ratio': '/'}
+            def cell(value):
+                return escape(str(value)).replace('|', '&#124;').replace('\n', ' ')
+            desc += "\n## Golden Features\n\n"
+            desc += "| Feature | Formula | Discovery count |\n| --- | --- | --- |\n"
+            for formula in features['formulas']:
+                if features.get('retained') is not None and formula['column'] not in features['retained']:
+                    continue
+                expression = f"{formula['feature1']} {symbols[formula['operation']]} {formula['feature2']}"
+                desc += (f"| {cell(formula['column'])} | {cell(expression)} | "
+                         f"{formula['occurrences']}/5 |\n")
+            desc += ("\nGolden Features were selected in all five discovery folds using all training labels. "
+                     "The shared formulas make validation scores exploratory. "
+                     "[Golden Features discovery audit](../golden_features_recurrence/discovery.json).\n")
         shared = self.params.get("shared_boosting")
         if self._neural_seed_count > 1:
             desc += (

@@ -7,6 +7,7 @@ import sys
 import textwrap
 
 from supervised.utils.metric import Metric
+from supervised.utils.report_structured import get_report_loss
 
 
 def duration(seconds):
@@ -89,9 +90,9 @@ def validation_label(strategy):
         if policy.get('evaluated_inner_folds', policy['inner_folds']) < policy['inner_folds']:
             return (f"nested {policy['outer_folds']} outer folds; "
                     f"{policy['evaluated_inner_folds']} sampled of {policy['inner_folds']} inner splits per outer "
-                    "(sampled inner mean for candidate scores; outer predictions for ensembling)")
+                    "(inner mean for tuning; outer mean for displayed scores; outer predictions for ensembling)")
         return (f"nested {policy['outer_folds']} outer x {policy['inner_folds']} inner CV "
-                "(inner mean for candidate scores; outer predictions for ensembling)")
+                "(inner mean for tuning; outer mean for displayed scores; outer predictions for ensembling)")
     kind = strategy["validation_type"]
     stratified = "stratified " if strategy.get("stratify") else ""
     if kind == "kfold":
@@ -173,7 +174,7 @@ class TrainingConsole:
         if a._fit_level == "adjust_validation":
             return
         self.write(f"  {model.get_name():<38} "
-                   f"{metric_label(a._eval_metric)} {metric_value(a._eval_metric, model.get_final_loss()):.6f}"
+                   f"{metric_label(a._eval_metric)} {metric_value(a._eval_metric, get_report_loss(model)):.6f}"
                    f"   {duration(model.get_train_time())}")
         prediction_time = getattr(model, "_single_prediction_time", None)
         if prediction_time is not None:
@@ -196,6 +197,6 @@ class TrainingConsole:
         self.write(f"Models trained: {sum(m.get_type() != 'Ensemble' for m in a._models)} (excluding ensembles)")
         self.write(f"Selected model: {best.get_name()}")
         self.write(f"Validation {metric_label(a._eval_metric)}: "
-                   f"{metric_value(a._eval_metric, best.get_final_loss()):.6f}")
+                   f"{metric_value(a._eval_metric, get_report_loss(best)):.6f}")
         self.ensemble_weights(best)
         self.write(f"\nReport:\n  {os.path.abspath(os.path.join(a._results_path, 'README.md'))}")

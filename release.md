@@ -1,5 +1,22 @@
 ## mljar-supervised 1.4.1 — unreleased
 
+- Enable Golden Features by default in Compete. Run separate shuffled five-fold
+  discovery on all training rows (stratified for classification), and keep only
+  formulas shortlisted in all five folds. Try them on up to three non-TFM
+  families using their best eligible candidates; Kumo and TabICLv2 retain the
+  original columns. Original candidates remain available for ensembling.
+- Save shared formula definitions, discovery splits, votes, input checksums and
+  label-use provenance. Fit missing-value medians within each model's training
+  partition. Incomplete discovery never relaxes the 5/5 rule. Charge discovery
+  to the existing training budget. Set `golden_features=False` to opt out;
+  shared label-informed discovery makes affected validation scores exploratory.
+- Show the same outer-mean validation scores in nested training logs and reports.
+  Print selected Golden Features formulas, include formula/vote tables in model
+  reports, and preserve working discovery-audit links in combined HTML reports.
+  Record specific budget, eligibility and incomplete-discovery skip reasons.
+- Verify shared neural checkpoints with CPU predictions before and after reload,
+  avoiding false failures caused by comparing GPU and CPU numerical reductions.
+  Keep the prediction-consistency tolerance unchanged.
 - Fix overlapping bars in SHAP summary plots by rendering each summary in its
   own figure. Preserve unrelated figures and close the summary on plotting or
   saving errors. SHAP importance values and model predictions are unchanged.
@@ -8,8 +25,8 @@
   when refreshing older reports.
 - Refresh tutorials and report screenshots, simplify algorithm documentation,
   and correct API examples and foundation-model resource/search guidance.
-- Keep training, validation, ensemble policies and dependencies unchanged from
-  1.4.0.
+- Keep validation splits, ensemble selection, feature-selection defaults and
+  dependencies unchanged from 1.4.0.
 
 ## mljar-supervised 1.4.0 — 2 December 2026
 

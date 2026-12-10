@@ -7,20 +7,20 @@ from supervised import AutoML
 from supervised.ensemble import Ensemble
 
 @pytest.mark.parametrize('mode',['Explain','Perform','Compete','Optuna'])
-def test_feature_stages_default_off_in_all_modes(mode):
+def test_feature_stage_defaults(mode):
     a=AutoML(mode=mode)
-    assert a._get_golden_features() is False
+    assert a._get_golden_features() is (mode == 'Compete')
     assert a._get_features_selection() is False
     assert a._get_feature_discovery() is False
     assert Ensemble().min_new_model_improvement == .01
     assert Ensemble().validation_score_aggregation == 'mean_fold'
 
-def test_compete_default_fit_omits_feature_stages_and_reloads(tmp_path):
+def test_compete_explicit_opt_out_omits_feature_stages_and_reloads(tmp_path):
     X,y=make_regression(n_samples=160,n_features=4,n_informative=2,noise=1,random_state=12)
     X=pd.DataFrame(X,columns=['a','b','c','d']);root=tmp_path/'run'
     a=AutoML(results_path=str(root),mode='Compete',algorithms=['Decision Tree'],
         total_time_limit=180,start_random_models=1,hill_climbing_steps=0,n_jobs=2,
-        explain_level=0,verbose=0)
+        explain_level=0,verbose=0,golden_features=False)
     a.fit(X,y)
     assert not (root/'shared_nested_features').exists()
     assert not (root/'errors.md').exists()

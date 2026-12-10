@@ -1438,16 +1438,20 @@ class BaseAutoML(BaseEstimator, ABC):
             # RC15 starts with original features and fold-fitted preprocessing.
             self._stack_models = False
             if self._validation_strategy['nested_cv'].get('shared_feature_policy') != 'first_inner_v1':
-                self._golden_features = False
+                if self._mode != 'Compete':
+                    self._golden_features = False
                 self._features_selection = False
             self._feature_discovery = False
             self._boost_on_errors = False
             self._kmeans_features = False
             self.verbose_print("Nested validation: inner CV scores candidates; outer predictions select the ensemble. "
                                "Stacking is disabled.")
-            if self._golden_features or self._features_selection:
-                self.verbose_print("Golden Features and feature selection share the first sampled inner split. "
-                                   "Reusing target-selected features across outer folds introduces validation leakage.")
+            if self._features_selection:
+                self.verbose_print("Feature selection shares the first sampled inner split across outer folds.")
+
+        if self._mode == 'Compete' and self._golden_features:
+            self.verbose_print("Golden Features: five-fold discovery on all training rows; only 5/5 matches "
+                               "are tried on non-TFM models. Shared label-informed discovery affects validation independence.")
 
         if sensitive_features is not None:
             self._fairness_metric = self._get_fairness_metric()
@@ -1586,8 +1590,12 @@ class BaseAutoML(BaseEstimator, ABC):
                         )
 
                 generated_params = []
-                if step in self._all_params:
+                reused_stage = step in self._all_params
+                if reused_stage:
                     generated_params = self._all_params[step]
+                elif step == 'golden_features' and self._mode == 'Compete':
+                    from supervised.preprocessing.goldenfeatures_recurrence import prepare_stage
+                    generated_params = prepare_stage(self, tuner)
                 elif (self._validation_strategy.get('nested_cv', {}).get('shared_feature_policy') == 'first_inner_v1'
                       and step in ('golden_features', 'insert_random_feature', 'features_selection')):
                     from supervised.nested_features import prepare_stage
@@ -1614,6 +1622,15 @@ class BaseAutoML(BaseEstimator, ABC):
                             and os.path.exists(os.path.join(self._results_path, 'shared_nested_features', 'selection.json'))):
                         self.verbose_print('  Shared feature selection saved; selected-feature candidates follow.')
                         continue
+                    if step == 'golden_features' and self._mode == 'Compete':
+                        status_path = os.path.join(self._results_path, 'golden_features_recurrence', 'stage-status.json')
+                        if os.path.exists(status_path):
+                            with open(status_path) as fin:
+                                stage_status = json.load(fin)
+                            if stage_status.get('status') == 'skipped':
+                                if reused_stage:
+                                    self.verbose_print(f"  Golden Features: {stage_status['message']}")
+                                continue
                     if "_update_" not in step:
                         self.verbose_print(
                             f"  Skipped {step_label(step).lower()}: no new candidates."
@@ -2528,7 +2545,7 @@ class BaseAutoML(BaseEstimator, ABC):
     def _get_golden_features(self):
         self._validate_golden_features()
         if self.golden_features == "auto":
-            return False
+            return self._get_mode() == 'Compete'
         else:
             return deepcopy(self.golden_features)
 
@@ -3093,7 +3110,7 @@ class BaseAutoML(BaseEstimator, ABC):
 
         self._ml_task = json_data.get("ml_task")
 
-    _report_html_version = 14
+    _report_html_version = 15
 
     report_style = REPORT_STYLE
 
@@ -3165,6 +3182,10 @@ class BaseAutoML(BaseEstimator, ABC):
             old = 'href="../README.html"'
             new = f"onclick=\"toggleShow('{me}-{self._id}');toggleShow('automl-report-main-{self._id}')\" "
             content_html = content_html.replace(old, new)
+            content_html = content_html.replace(
+                'href="../golden_features_recurrence/discovery.json"',
+                'href="golden_features_recurrence/discovery.json"',
+            )
             # Blueprint member links navigate between inline model reports.
             from urllib.parse import quote
 

@@ -26,7 +26,7 @@ def seal(value):
 def validate(value):
     if value.get('sha256') != digest({k: v for k, v in value.items() if k != 'sha256'}):
         raise AutoMLException('Shared feature definition checksum mismatch')
-    if value.get('version') != 'first_inner_v1':
+    if value.get('version') not in ('first_inner_v1', 'five_fold_unanimous_v1'):
         raise AutoMLException('Unsupported shared feature definition')
 
 
@@ -233,10 +233,17 @@ def variants(automl, tuner, spec, selection):
     from supervised.algorithms.registry import AlgorithmsRegistry
     df, _ = tuner.df_models_algorithms(automl._models,
         time_limit=None if automl._total_time_limit is None else automl._total_time_limit * .1)
+    if spec['formulas']:
+        from supervised.preprocessing.goldenfeatures_recurrence import TFM_FAMILIES
+        df = df[~df['model_type'].isin(TFM_FAMILIES)]
     if selection:
         df = df.drop_duplicates('model_type')
     else:
-        df = df[~df['name'].str.contains('GoldenFeatures|SelectedFeatures', regex=True)].head(3)
+        from supervised.preprocessing.goldenfeatures_recurrence import TFM_FAMILIES
+        df = df[~df['model_type'].isin((*TFM_FAMILIES, 'Baseline', 'Ensemble'))]
+        df = df[~df['name'].str.contains('GoldenFeatures|SelectedFeatures', regex=True)]
+        df = df[np.isfinite(df['score'])].sort_values('score', kind='stable')
+        df = df.drop_duplicates('model_type').head(3)
     result = []
     for parent in df['model']:
         p = copy.deepcopy(parent.params)

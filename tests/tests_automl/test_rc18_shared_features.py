@@ -57,7 +57,8 @@ def test_integrated_stages_controls_outer_predictions_and_reload(tmp_path,golden
     model.fit(X,y)
     assert not (root/'errors.md').exists()
     folder=root/'shared_nested_features'
-    assert (folder/'golden.json').exists()==golden
+    golden_path = root/'golden_features_recurrence/golden.json'
+    assert golden_path.exists()==golden
     assert (folder/'selection.json').exists()==selection
     names=[m.get_name() for m in model._models]
     assert any('_GoldenFeatures' in n for n in names)==golden
@@ -85,9 +86,10 @@ def test_integrated_stages_controls_outer_predictions_and_reload(tmp_path,golden
             restored = ModelFramework.load(str(root), candidate.get_name())
             pd.testing.assert_frame_equal(candidate.predict(X.iloc[:10]), restored.predict(X.iloc[:10]))
     if golden:
-        manifest=json.loads((folder/'golden.json').read_text())
+        manifest=json.loads(golden_path.read_text())
         provenance=manifest['provenance']
-        assert set(provenance['first_outer_rows']).isdisjoint(provenance['train_rows']+provenance['validation_rows'])
+        assert provenance['selection_scope'] == 'all_training_five_fold_unanimous'
+        assert all(f['occurrences'] == 5 for f in manifest['formulas'])
     pred=model.predict_all(X.iloc[:10]);pd.testing.assert_frame_equal(pred,AutoML(results_path=str(root)).predict_all(X.iloc[:10]))
 
 

@@ -290,7 +290,8 @@ def train_nested(model, results_path, subpath):
         feature_spec = model.preprocessing_params['shared_nested_features']
         model.params['nested_validation'].update(
             shared_features_sha256=feature_spec['sha256'], validation_leakage=True,
-            feature_selection_scope='first_sampled_inner_split_of_first_outer')
+            feature_selection_scope=feature_spec.get('provenance', {}).get(
+                'selection_scope', 'first_sampled_inner_split_of_first_outer'))
     _write(root / 'nested-validation.json', dict(model.params['nested_validation'], folds=audit))
     model._additional_metrics = model.get_additional_metrics()
     if model.get_type() in ('Kumo', 'TabICLv2'):

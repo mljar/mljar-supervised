@@ -230,9 +230,13 @@ report = automl.report_structured(format="dict")
 values and categorical inputs, can construct numeric combinations with golden
 features, and can use feature discovery to propose additional sets of columns.
 Feature selection can also test models with fewer inputs.
-Golden Features, feature selection, and feature discovery (`features-goldmine`)
-are **off by default**, including in Compete. Automatic nested validation also
-disables feature discovery. To experiment with discovery, explicitly choose
+In **Compete**, Golden Features are enabled by default: a separate five-fold
+search on all training rows keeps only formulas shortlisted in **all five folds**.
+AutoML tries them with up to three non-TFM families; Kumo and TabICLv2 keep the
+original inputs. Set `golden_features=False` to disable this stage.
+Feature selection and feature discovery (`features-goldmine`) remain off by
+default. Automatic nested validation also disables feature discovery.
+To experiment with Goldmine discovery, explicitly choose
 ordinary shuffled cross-validation and keep a separate test set:
 
 ```python
@@ -268,9 +272,10 @@ for prediction. It currently supports shuffled split and ordinary K-fold
 validation; nested, custom, grouped, and time-ordered validation need a different
 workflow. Set `stratify=False` in the example for regression.
 
-Do not enable the legacy Golden Features or feature-selection stages to obtain
-leakage-free nested scores: they reuse target-selected features across outer
-folds. Separate fold-local experiments have not been enabled in the defaults.
+Shared Golden Features use training labels to choose formulas before reusing them
+across validation folds. Their validation scores are therefore exploratory;
+evaluate on a separate untouched test set. Set `golden_features=False` and keep
+feature selection disabled when independent outer validation is required.
 
 [Golden features](https://supervised.mljar.com/features/golden_features/) ·
 [Feature discovery](https://supervised.mljar.com/features/feature_discovery/) ·
