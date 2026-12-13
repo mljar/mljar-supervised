@@ -169,6 +169,24 @@ class LabelBinarizerTest(unittest.TestCase):
         # do not touch continuous attribute
         self.assertTrue("col3" in df_test.columns)
 
+    def test_to_and_from_json_numeric_categories(self):
+        # numeric categories are saved as strings in json,
+        # they should still be matched after loading
+        for dtype in ["category", "object"]:
+            df = pd.DataFrame({"col1": pd.Series([1, 2, 3, 1, 2], dtype=dtype)})
+            lb = LabelBinarizer()
+            lb.fit(df, "col1")
+            new_lb = LabelBinarizer()
+            new_lb.from_json(json.loads(json.dumps(lb.to_json())))
+
+            df_test = pd.DataFrame({"col1": pd.Series([3, 1, 1, 2], dtype=dtype)})
+            df_test = new_lb.transform(df_test, "col1")
+
+            self.assertTrue("col1" not in df_test.columns)
+            self.assertEqual([0, 1, 1, 0], df_test["col1_1"].tolist())
+            self.assertEqual([0, 0, 0, 1], df_test["col1_2"].tolist())
+            self.assertEqual([1, 0, 0, 0], df_test["col1_3"].tolist())
+
     def test_inverse_transform_2_unique_strings(self):
         d = {"col1": ["a", "a", "c"]}
         df = pd.DataFrame(data=d)
