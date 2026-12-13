@@ -23,7 +23,14 @@ class LabelBinarizer(object):
 
     def _encoded_columns(self, values, column):
         unique = self._uniq_values[1:] if len(self._uniq_values) == 2 else self._uniq_values
-        return {f"{column}_{v}": (values == v).astype(int) for v in unique}
+        # to_json()/from_json() keep unique values as strings, so numeric
+        # categories (1, 2, 3) come back as "1", "2", "3" and never equal the
+        # raw values. Compare the string form as well.
+        values_as_str = values.astype(str)
+        return {
+            f"{column}_{v}": ((values == v) | (values_as_str == str(v))).astype(int)
+            for v in unique
+        }
 
     def transform(self, X, column):
         # Construct the frame once, retaining assignment order (including an
