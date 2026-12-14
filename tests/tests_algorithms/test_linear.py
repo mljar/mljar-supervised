@@ -105,3 +105,39 @@ class LinearAlgorithmTest(unittest.TestCase):
         self.assertFalse(model.is_fitted())
         model.fit(self.X, self.y)
         self.assertTrue(model.is_fitted())
+
+
+def test_logistic_constructor_without_n_jobs(monkeypatch):
+    import supervised.algorithms.linear as linear
+
+    original = linear.LogisticRegression
+
+    def without_n_jobs(*, max_iter, tol, random_state):
+        return original(max_iter=max_iter, tol=tol, random_state=random_state)
+
+    monkeypatch.setattr(linear, 'LogisticRegression', without_n_jobs)
+    for task, classes in [('binary_classification', 2), ('multiclass_classification', 3)]:
+        X, y = datasets.make_classification(n_samples=90, n_features=5,
+            n_informative=3, n_redundant=0, n_classes=classes, random_state=17)
+        learner = LinearAlgorithm({'ml_task': task, 'n_jobs': 2, 'seed': 17})
+        learner.fit(X, y)
+        predictions = learner.predict(X)
+        assert predictions.shape == ((90,) if classes == 2 else (90, 3))
+        assert learner.model.max_iter == 500
+        assert learner.model.random_state == 17
+
+
+def test_logistic_constructor_preserves_supported_n_jobs(monkeypatch):
+    import supervised.algorithms.linear as linear
+
+    original = linear.LogisticRegression
+    received = []
+
+    def with_n_jobs(*, max_iter, tol, random_state, n_jobs):
+        received.append(n_jobs)
+        return original(max_iter=max_iter, tol=tol, random_state=random_state)
+
+    monkeypatch.setattr(linear, 'LogisticRegression', with_n_jobs)
+    LinearAlgorithm({'ml_task': 'binary_classification', 'n_jobs': 2})
+    LinearAlgorithm({'ml_task': 'binary_classification'})
+    assert received == [2, -1]

@@ -1,3 +1,4 @@
+import inspect
 import logging
 import os
 
@@ -29,10 +30,12 @@ class LinearAlgorithm(ClassifierMixin, SklearnAlgorithm):
         logger.debug("LinearAlgorithm.__init__")
         self.max_iters = 1
         self.library_version = sklearn.__version__
-        self.model = LogisticRegression(
-            max_iter=500, tol=5e-4, n_jobs=self.params.get("n_jobs", -1),
-            random_state=self.params.get("seed", 1)
-        )
+        options = dict(max_iter=500, tol=5e-4, random_state=self.params.get("seed", 1))
+        # Newer scikit-learn versions removed this constructor parameter.
+        # Preserve its configured value on versions that still accept it.
+        if "n_jobs" in inspect.signature(LogisticRegression).parameters:
+            options["n_jobs"] = self.params.get("n_jobs", -1)
+        self.model = LogisticRegression(**options)
 
     def is_fitted(self):
         return (

@@ -1,5 +1,7 @@
 ## mljar-supervised 1.4.1 — unreleased
 
+- Keep Linear classification compatible with scikit-learn versions that removed
+  `LogisticRegression.n_jobs`, while preserving the setting on older versions.
 - Enable Golden Features by default in Compete. Run separate shuffled five-fold
   discovery on all training rows (stratified for classification), and keep only
   formulas shortlisted in all five folds. Try them on up to three non-TFM

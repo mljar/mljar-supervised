@@ -71,7 +71,16 @@ def test_discovery_training_reports_and_reload(
     assert discovered
     assert len(discovered) <= 9
     assert not (root / "errors.md").exists()
-    assert any("GoldenFeatures_FeatureDiscovery" in m.get_name() for m in discovered)
+    golden = json.loads((root / "golden_features_recurrence" / "golden.json").read_text())
+    if golden["formulas"]:
+        assert any("GoldenFeatures_FeatureDiscovery" in m.get_name() for m in discovered)
+    else:
+        # Five-fold unanimity can select nothing. Feature discovery must still
+        # work with the original columns, without inventing Golden Features.
+        assert not any("GoldenFeatures" in m.get_name() for m in model._models)
+    if task == "regression":
+        # Keep coverage of composing both transformations, not just the empty case.
+        assert golden["formulas"]
     for m in discovered:
         assert "## Feature discovery" in (root / m.get_name() / "README.md").read_text()
         expected = m.predict(X.iloc[:20])

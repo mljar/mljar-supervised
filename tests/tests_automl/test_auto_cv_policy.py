@@ -100,7 +100,8 @@ def test_fit_resolves_folds_and_reload_preserves_policy(tmp_path, budget, explic
         assert "Stacking: disabled (small dataset)" in output
         assert "1. Simple models\n  2. Default models" in output
         assert "[1/2] Simple models..." in output
-        assert "Validation AUC: " + f"{-model._best_model.get_final_loss():.6f}" in output
+        outer_loss = model._best_model.params["nested_validation"]["outer_mean_loss"]
+        assert "Validation AUC: " + f"{-outer_loss:.6f}" in output
         assert f"Report:\n  {root / 'README.md'}" in output
         assert "Adjust validation. Remove" not in output
         assert "will stack" not in output
