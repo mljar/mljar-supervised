@@ -49,16 +49,17 @@ parts.extend([f'<text x="28" y="{footer_y}" font-size="13" fill="#52697a">Record
 
 # Image links keep the call-to-action styling on GitHub without custom CSS.
 buttons = [
-    ('quickstart', 'Quickstart', 144, 68, '#0099cc', '#000000',
+    ('quickstart', 'Quickstart', 144, 68, True,
      '<path d="m2 4 5 5-5 5M10 14h6"/>'),
-    ('tutorials', 'Tutorials', 144, 56, '#bfd7ea', '#004666',
+    ('tutorials', 'Tutorials', 144, 56, False,
      '<path d="M9 4v13M9 5C6 2 3 2 1 3v12c3-1 5 0 8 2 3-2 5-3 8-2V3c-2-1-5-1-8 2z"/>'),
-    ('studio', 'MLJAR Studio', 172, 96, '#97d088', '#004666',
+    ('studio', 'MLJAR Studio', 172, 96, False,
      '<path d="M3 2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H7l-5 4V4a2 2 0 0 1 1-2zM6 6h7M6 10h5"/>'),
 ]
-# Official palette: https://mljar.com/brand/. Black on cyan keeps text readable.
-for slug, label, width, label_width, fill, ink, icon in buttons:
-    border = fill
+for slug, label, width, label_width, primary, icon in buttons:
+    fill = '#004666' if primary else '#ffffff'
+    ink = '#ffffff' if primary else '#004666'
+    border = fill if primary else '#bfd7ea'
     # Center the whole group: an 18px icon, a 10px gap, and the label.
     # Explicit text widths keep centering stable across SVG font fallbacks.
     group_x = (width - 18 - 10 - label_width) / 2
@@ -68,4 +69,4 @@ for slug, label, width, label_width, fill, ink, icon in buttons:
 <g transform="translate({group_x:g},12)" fill="none" stroke="{ink}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">{icon}</g>
 <text x="{group_x + 28:g}" y="26" textLength="{label_width}" lengthAdjust="spacingAndGlyphs" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="{ink}">{escape(label)}</text>
 </svg>'''
-    (ASSETS/f'button-{slug}-brand.svg').write_text(svg+'\n')
+    (ASSETS/f'button-{slug}-classic.svg').write_text(svg+'\n')

@@ -12,9 +12,9 @@
 </p>
 
 <p align="center">
-  <a href="#quickstart"><img src="docs/docs/assets/readme/button-quickstart-brand.svg" alt="Quickstart" width="144" height="42" /></a>
-  <a href="https://supervised.mljar.com/examples/"><img src="docs/docs/assets/readme/button-tutorials-brand.svg" alt="Explore tutorials" width="144" height="42" /></a>
-  <a href="https://mljar.com/studio/"><img src="docs/docs/assets/readme/button-studio-brand.svg" alt="Explore MLJAR Studio" width="172" height="42" /></a>
+  <a href="#quickstart"><img src="docs/docs/assets/readme/button-quickstart-classic.svg" alt="Quickstart" width="144" height="42" /></a>
+  <a href="https://supervised.mljar.com/examples/"><img src="docs/docs/assets/readme/button-tutorials-classic.svg" alt="Explore tutorials" width="144" height="42" /></a>
+  <a href="https://mljar.com/studio/"><img src="docs/docs/assets/readme/button-studio-classic.svg" alt="Explore MLJAR Studio" width="172" height="42" /></a>
 </p>
 
 <p align="center">
@@ -205,7 +205,7 @@ Use a new results path when starting another training run.
 creates a leaderboard and reports for individual models. Follow a model link to
 inspect its settings, validation results, and available explanations.
 
-[![Iris leaderboard in the MLJAR AutoML 1.4.0 report, showing six models and their ensemble.](docs/docs/assets/readme/iris-report/leaderboard.png)](https://supervised.mljar.com/assets/readme/iris-report/report.html)
+[![Iris leaderboard in the MLJAR AutoML 1.4.0 report, showing six models and their ensemble.](docs/docs/assets/readme/iris-report/leaderboard@3x.png)](https://supervised.mljar.com/assets/readme/iris-report/report.html)
 
 *The report from the default Iris quickstart above, trained with 1.4.0.
 [Open the full report](https://supervised.mljar.com/assets/readme/iris-report/report.html).*
@@ -213,7 +213,7 @@ inspect its settings, validation results, and available explanations.
 Model reports can include feature importance, learning curves, confusion matrices,
 and SHAP explanations, depending on the model and `explain_level`.
 
-[![Random Forest model report in MLJAR AutoML 1.4.0, with its validation score, settings, and validation details.](docs/docs/assets/readme/iris-report/model.png)](https://supervised.mljar.com/assets/readme/iris-report/report.html)
+[![Random Forest model report in MLJAR AutoML 1.4.0, with its validation score, settings, and validation details.](docs/docs/assets/readme/iris-report/model@3x.png)](https://supervised.mljar.com/assets/readme/iris-report/report.html)
 
 *The Iris Random Forest report. Open the full report and choose
 `6_Default_RandomForest` to explore its explanations.*

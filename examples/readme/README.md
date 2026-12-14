@@ -55,6 +55,19 @@ python examples/docs/export_report_example.py \
 the source report hash and browser version. The published HTML subsequently had
 only its redundant top-level blueprint link list removed; both original and
 updated hashes are recorded. The model diagrams and scores are unchanged.
+
+The README uses fresh 3× captures: 2520 × 2040 pixels for the leaderboard and
+2520 × 3120 for the model page. The logical viewport remains 840 pixels wide;
+Chrome renders the HTML at higher pixel density instead of enlarging an old PNG.
+Recapture the existing exported report without training or replacing its HTML:
+
+```bash
+python examples/readme/capture_report.py docs/docs/assets/readme/iris-report
+```
+
+The `@3x.png` filenames avoid cached low-resolution images. Capture evidence
+records the device scale, browser version, and hashes of the new screenshots.
+
 The README console block only shortens the absolute run-directory prefix; the
 linked raw output is preserved verbatim.
 
@@ -162,11 +175,9 @@ The header combines the official MLJAR vector mark from
 `website-mljar/public/images/logo/logo_blue_white.svg` with an AutoML wordmark.
 The copied mark is at `docs/docs/images/brand/mljar-mark.svg`; only editor metadata
 was removed. Light and dark variants use the same logo geometry.
-The three buttons use the [official brand palette](https://mljar.com/brand/):
-cyan (`#0099cc`) for Quickstart, light blue (`#bfd7ea`) for Tutorials, and
-green (`#97d088`) for MLJAR Studio, with dark text for readability.
-Their `button-*-brand.svg` filenames distinguish them from the earlier outlined
-buttons so cached README images do not hide the palette update.
+The buttons retain the original style: navy Quickstart with white text, and
+white Tutorials and Studio buttons with navy text and light-blue outlines.
+Their `button-*-classic.svg` filenames avoid cached versions of the colored buttons.
 
 Regenerate both lockups and the leaderboard preview with:
 
