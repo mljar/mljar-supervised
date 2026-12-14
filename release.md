@@ -1,4 +1,4 @@
-## mljar-supervised 1.4.1 — unreleased
+## mljar-supervised 1.4.1 — 14 December 2026
 
 - Enable Golden Features by default in Compete: keep formulas selected in all
   five discovery folds and try them on non-TFM models. Kumo and TabICLv2 keep
