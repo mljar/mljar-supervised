@@ -165,6 +165,8 @@ was removed. Light and dark variants use the same logo geometry.
 The three buttons use the [official brand palette](https://mljar.com/brand/):
 cyan (`#0099cc`) for Quickstart, light blue (`#bfd7ea`) for Tutorials, and
 green (`#97d088`) for MLJAR Studio, with dark text for readability.
+Their `button-*-brand.svg` filenames distinguish them from the earlier outlined
+buttons so cached README images do not hide the palette update.
 
 Regenerate both lockups and the leaderboard preview with:
 

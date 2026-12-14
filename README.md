@@ -12,9 +12,9 @@
 </p>
 
 <p align="center">
-  <a href="#quickstart"><img src="docs/docs/assets/readme/button-quickstart.svg" alt="Quickstart" width="144" height="42" /></a>
-  <a href="https://supervised.mljar.com/examples/"><img src="docs/docs/assets/readme/button-tutorials.svg" alt="Explore tutorials" width="144" height="42" /></a>
-  <a href="https://mljar.com/studio/"><img src="docs/docs/assets/readme/button-studio.svg" alt="Explore MLJAR Studio" width="172" height="42" /></a>
+  <a href="#quickstart"><img src="docs/docs/assets/readme/button-quickstart-brand.svg" alt="Quickstart" width="144" height="42" /></a>
+  <a href="https://supervised.mljar.com/examples/"><img src="docs/docs/assets/readme/button-tutorials-brand.svg" alt="Explore tutorials" width="144" height="42" /></a>
+  <a href="https://mljar.com/studio/"><img src="docs/docs/assets/readme/button-studio-brand.svg" alt="Explore MLJAR Studio" width="172" height="42" /></a>
 </p>
 
 <p align="center">

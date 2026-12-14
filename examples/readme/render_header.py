@@ -68,4 +68,4 @@ for slug, label, width, label_width, fill, ink, icon in buttons:
 <g transform="translate({group_x:g},12)" fill="none" stroke="{ink}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">{icon}</g>
 <text x="{group_x + 28:g}" y="26" textLength="{label_width}" lengthAdjust="spacingAndGlyphs" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="{ink}">{escape(label)}</text>
 </svg>'''
-    (ASSETS/f'button-{slug}.svg').write_text(svg+'\n')
+    (ASSETS/f'button-{slug}-brand.svg').write_text(svg+'\n')
