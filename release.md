@@ -1,34 +1,17 @@
 ## mljar-supervised 1.4.1 — unreleased
 
-- Keep Linear classification compatible with scikit-learn versions that removed
-  `LogisticRegression.n_jobs`, while preserving the setting on older versions.
-- Enable Golden Features by default in Compete. Run separate shuffled five-fold
-  discovery on all training rows (stratified for classification), and keep only
-  formulas shortlisted in all five folds. Try them on up to three non-TFM
-  families using their best eligible candidates; Kumo and TabICLv2 retain the
-  original columns. Original candidates remain available for ensembling.
-- Save shared formula definitions, discovery splits, votes, input checksums and
-  label-use provenance. Fit missing-value medians within each model's training
-  partition. Incomplete discovery never relaxes the 5/5 rule. Charge discovery
-  to the existing training budget. Set `golden_features=False` to opt out;
-  shared label-informed discovery makes affected validation scores exploratory.
-- Show the same outer-mean validation scores in nested training logs and reports.
-  Print selected Golden Features formulas, include formula/vote tables in model
-  reports, and preserve working discovery-audit links in combined HTML reports.
-  Record specific budget, eligibility and incomplete-discovery skip reasons.
-- Verify shared neural checkpoints with CPU predictions before and after reload,
-  avoiding false failures caused by comparing GPU and CPU numerical reductions.
-  Keep the prediction-consistency tolerance unchanged.
-- Fix overlapping bars in SHAP summary plots by rendering each summary in its
-  own figure. Preserve unrelated figures and close the summary on plotting or
-  saving errors. SHAP importance values and model predictions are unchanged.
-- Remove the duplicate Model blueprints list from the leaderboard. Model reports
-  and their diagrams remain accessible through the leaderboard table, including
-  when refreshing older reports.
-- Refresh tutorials and report screenshots, simplify algorithm documentation,
-  and correct API examples and foundation-model resource/search guidance.
-- Keep validation splits, ensemble selection, feature-selection defaults and
-  dependencies unchanged from 1.4.0.
+- Enable Golden Features by default in Compete: keep formulas selected in all
+  five discovery folds and try them on non-TFM models. Kumo and TabICLv2 keep
+  their original inputs.
+- Show discovered formulas and fold counts in logs/reports, align nested log
+  scores with report scores, and explain discovery skips.
+- Fix neural checkpoint reload checks, newer scikit-learn compatibility,
+  overlapping SHAP bars, and report links.
+- Refresh documentation, tutorials, and report screenshots.
+
+Golden Features discovery uses all training labels, so affected validation
+scores are exploratory. Evaluate on an untouched test set, or disable this
+stage with `golden_features=False`.
 
 ## mljar-supervised 1.4.0 — 2 December 2026
 

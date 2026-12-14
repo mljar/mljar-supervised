@@ -18,12 +18,15 @@
 </p>
 
 <p align="center">
-  <a href="release.md"><img src="https://img.shields.io/badge/Release-1.4.0-0099cc" alt="Release: 1.4.0" /></a>
+  <a href="release.md"><img src="https://img.shields.io/badge/Release-1.4.1-0099cc" alt="Release: 1.4.1" /></a>
   <a href="https://supervised.mljar.com/install/"><img src="https://img.shields.io/badge/Python-3.11%E2%80%933.14-004666" alt="Supported Python versions: 3.11, 3.12, 3.13, and 3.14" /></a>
   <a href="https://github.com/mljar/mljar-supervised/actions/workflows/run-tests.yml"><img src="https://github.com/mljar/mljar-supervised/actions/workflows/run-tests.yml/badge.svg" alt="Tests: latest workflow status" /></a>
 </p>
 
 ## One AutoML to rule them all
+
+**New in 1.4.1:** Compete discovers Golden Features with a five-fold agreement
+rule and tries them on non-TFM models. See the [release notes](release.md).
 
 **New in 1.4:** RealMLP, TabM mini, Kumo, and TabICLv2 join the classic
 algorithms in MLJAR AutoML. Compare three model families through the same Python
@@ -35,7 +38,7 @@ interface and see their validation results in one leaderboard.
 | New neural architectures | RealMLP, TabM mini | Add the optional `[realmlp]` or `[tabm]` package extras |
 | Tabular foundation models (TFMs) | Kumo, TabICLv2 | Add `[tfm]`; pretrained models download on first use |
 
-This README describes **MLJAR AutoML 1.4.0**. See the
+This README describes **MLJAR AutoML 1.4.1**. See the
 [installation guide](https://supervised.mljar.com/install/)
 for CPU/GPU setup. Optional models run in **Compete** mode and depend on your
 hardware and available memory.
@@ -45,10 +48,10 @@ hardware and available memory.
 
 ## Quickstart
 
-In an activated Python virtual environment, install version 1.4.0:
+In an activated Python virtual environment, install version 1.4.1:
 
 ```bash
-python -m pip install "mljar-supervised==1.4.0"
+python -m pip install "mljar-supervised==1.4.1"
 ```
 
 Supports **Python 3.11, 3.12, 3.13, and 3.14**.
@@ -364,7 +367,7 @@ automl.app(title="Iris species prediction")
 The base package generates the files. Install the optional runtime to run them:
 
 ```bash
-python -m pip install 'mljar-supervised[apps]==1.4.0'
+python -m pip install 'mljar-supervised[apps]==1.4.1'
 ```
 
 ```python
@@ -503,14 +506,14 @@ historical split are not promises about another dataset or machine.
 Install the base package or add the extras needed for your workflow. Recorded
 tutorial results retain their original 1.4.0b1 version and environment details.
 
-| Install 1.4.0 | Additional capabilities |
+| Install 1.4.1 | Additional capabilities |
 | --- | --- |
-| `python -m pip install 'mljar-supervised==1.4.0'` | Standard algorithms, reports, and feature discovery |
-| `python -m pip install 'mljar-supervised[realmlp]==1.4.0'` or `'mljar-supervised[tabm]==1.4.0'` | Shared RealMLP/TabM backend dependencies |
-| `python -m pip install 'mljar-supervised[tfm]==1.4.0'` | Kumo/TabICLv2 backend; weights download on first use |
-| `python -m pip install 'mljar-supervised[apps]==1.4.0'` | Runtime for generated prediction apps |
-| `python -m pip install 'mljar-supervised[all]==1.4.0'` | All optional model backends |
-| `python -m pip install 'mljar-supervised[all,apps]==1.4.0'` | Optional model backends and app runtime |
+| `python -m pip install 'mljar-supervised==1.4.1'` | Standard algorithms, reports, and feature discovery |
+| `python -m pip install 'mljar-supervised[realmlp]==1.4.1'` or `'mljar-supervised[tabm]==1.4.1'` | Shared RealMLP/TabM backend dependencies |
+| `python -m pip install 'mljar-supervised[tfm]==1.4.1'` | Kumo/TabICLv2 backend; weights download on first use |
+| `python -m pip install 'mljar-supervised[apps]==1.4.1'` | Runtime for generated prediction apps |
+| `python -m pip install 'mljar-supervised[all]==1.4.1'` | All optional model backends |
+| `python -m pip install 'mljar-supervised[all,apps]==1.4.1'` | Optional model backends and app runtime |
 
 The package requires Python 3.11+. Local Linux CPU checks passed on 3.13 and
 3.14; that does not establish support for every platform, CUDA build, or
