@@ -110,6 +110,17 @@ python examples/readme/render_media.py performance-results/readme-visual-b1
 
 Rendering needs matplotlib, numpy, and pandas. The charts have a white background,
 MLJAR colors, explicit values, and text labels; color is not the only distinction.
+The README uses vector SVG charts for sharp text at any zoom. PNG copies are
+exported at 320 dpi for other uses.
+
+Regenerate the vector tutorial previews from saved predictions and metrics:
+
+```bash
+python examples/readme/render_tutorial_previews.py performance-results/docs-tutorials-140-20261203T095344Z
+```
+
+This verifies the concrete dataset hash and recorded MAE, and the churn confusion
+matrix counts. It does not train models or change the recorded results.
 
 ## Media sources
 
@@ -151,6 +162,9 @@ The header combines the official MLJAR vector mark from
 `website-mljar/public/images/logo/logo_blue_white.svg` with an AutoML wordmark.
 The copied mark is at `docs/docs/images/brand/mljar-mark.svg`; only editor metadata
 was removed. Light and dark variants use the same logo geometry.
+The three buttons use the [official brand palette](https://mljar.com/brand/):
+cyan (`#0099cc`) for Quickstart, light blue (`#bfd7ea`) for Tutorials, and
+green (`#97d088`) for MLJAR Studio, with dark text for readability.
 
 Regenerate both lockups and the leaderboard preview with:
 

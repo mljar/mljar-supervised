@@ -41,7 +41,8 @@ axes[1].axhline(.8, color='#705139', ls='--', lw=1.5)
 axes[1].text(.5, .82, 'Chosen threshold: 0.80', ha='center', fontsize=10, color='#705139')
 fig.subplots_adjust(bottom=.23, top=.85, wspace=.3)
 fig.text(.5, .04, 'Synthetic data · same 200 test rows · MLJAR 1.4.0b1', ha='center', fontsize=11)
-fig.savefig(out / 'fairness-comparison.png', dpi=160, facecolor='white')
+fig.savefig(out / 'fairness-comparison.png', dpi=320, facecolor='white')
+fig.savefig(out / 'fairness-comparison.svg', facecolor='white')
 plt.close(fig)
 
 lb = pd.read_csv(args.run / 'feature_engineering/leaderboard.csv')
@@ -58,7 +59,8 @@ ax.set_title('Additional features, evaluated with the same Linear model', loc='l
 ax.spines[['left', 'bottom']].set_color('#bfd7ea')
 fig.subplots_adjust(left=.22, right=.96, bottom=.25, top=.81)
 fig.text(.5, .045, 'Synthetic length × width example · one shared validation split · MLJAR 1.4.0b1', ha='center', fontsize=10)
-fig.savefig(out / 'feature-comparison.png', dpi=160, facecolor='white')
+fig.savefig(out / 'feature-comparison.png', dpi=320, facecolor='white')
+fig.savefig(out / 'feature-comparison.svg', facecolor='white')
 plt.close(fig)
 
 # Code-native illustrations are capability diagrams, not product screenshots.

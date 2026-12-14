@@ -263,7 +263,7 @@ Feature discovery is included in the base installation. In a small synthetic
 example, it generated `length_mul_width`, `material_te` (target encoding), and
 `material_freq`, among other columns. The saved report records their definitions.
 
-[![Validation RMSE on synthetic data: original columns 3.660, golden features 1.959, feature discovery 0.473. Lower is better.](docs/docs/assets/readme/feature-comparison.png)](https://supervised.mljar.com/features/feature_discovery/)
+[![Validation RMSE on synthetic data: original columns 3.660, golden features 1.959, feature discovery 0.473. Lower is better.](docs/docs/assets/readme/feature-comparison.svg)](https://supervised.mljar.com/features/feature_discovery/)
 
 *Measured with 1.4.0b1, the same Linear algorithm, and the same validation split.
 The synthetic target includes a length × width interaction, so this illustrates
@@ -333,7 +333,7 @@ fairness_search = AutoML(
 fairness_search.fit(X_train, y_train, sensitive_features=sensitive_train)
 ```
 
-[![On 200 synthetic test rows, accuracy changes from 0.775 to 0.740 and demographic parity ratio from 0.477 to 0.610 after mitigation. Both ratios remain below 0.8.](docs/docs/assets/readme/fairness-comparison.png)](https://supervised.mljar.com/tutorials/fairness-binary-classification/)
+[![On 200 synthetic test rows, accuracy changes from 0.775 to 0.740 and demographic parity ratio from 0.477 to 0.610 after mitigation. Both ratios remain below 0.8.](docs/docs/assets/readme/fairness-comparison.svg)](https://supervised.mljar.com/tutorials/fairness-binary-classification/)
 
 *This synthetic example uses two artificial groups. The ratio compares their
 positive prediction rates; closer to 1 means more similar rates. Mitigation
@@ -489,7 +489,7 @@ script, a notebook, dataset attribution, measured results, and real reports.
 
 | Predict a number from a CSV | Predict which customers may leave |
 | --- | --- |
-| [![Measured versus predicted concrete strength on held-out mixture groups.](docs/docs/assets/concrete-strength/predicted-vs-measured.png)](https://supervised.mljar.com/tutorials/concrete-strength/) | [![Baseline and AutoML confusion matrices for held-out customers at threshold 0.5.](docs/docs/assets/customer-churn/confusion-matrix.png)](https://supervised.mljar.com/tutorials/customer-churn/) |
+| [![Measured versus predicted concrete strength on held-out mixture groups.](docs/docs/assets/concrete-strength/predicted-vs-measured.svg)](https://supervised.mljar.com/tutorials/concrete-strength/) | [![Baseline and AutoML confusion matrices for held-out customers at threshold 0.5.](docs/docs/assets/customer-churn/confusion-matrix.svg)](https://supervised.mljar.com/tutorials/customer-churn/) |
 | **Start here · Engineering · Regression** | **Start here · Business · Classification** |
 | Estimate concrete strength from ingredients and age. Learn to measure error in MPa and keep related measurements together. | Estimate churn probabilities from service usage. Understand missed customers, false alarms, and a fixed decision threshold. |
 | [Read the tutorial](https://supervised.mljar.com/tutorials/concrete-strength/) · [Script](examples/scripts/concrete_strength.py) · [Notebook](examples/notebooks/concrete_strength.ipynb) | [Read the tutorial](https://supervised.mljar.com/tutorials/customer-churn/) · [Script](examples/scripts/customer_churn.py) · [Notebook](examples/notebooks/customer_churn.ipynb) |
