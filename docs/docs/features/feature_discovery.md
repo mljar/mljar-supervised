@@ -8,11 +8,11 @@ Feature discovery uses the included `features-goldmine` package to generate up t
 three feature sets and evaluate them with the best current models. It runs after
 golden features, before KMeans features and subsequent tuning.
 
-Feature discovery is included in the 1.4.0 base package.
+Feature discovery has been included in the base package since 1.4.0.
 Install it with:
 
 ```bash
-python -m pip install "mljar-supervised==1.4.0"
+python -m pip install "mljar-supervised==1.4.1"
 ```
 
 No extra tag is needed. `[feature-discovery]` is retained as a compatibility alias.
@@ -24,6 +24,7 @@ from supervised import AutoML
 automl = AutoML(
     mode="Compete",
     total_time_limit=3600,
+    golden_features=False,  # Evaluate Goldmine feature discovery on its own.
     feature_discovery=True,
     validation_strategy={
         "validation_type": "kfold",
