@@ -32,13 +32,16 @@ class TextTransformer(object):
                 action="ignore", category=pd.errors.PerformanceWarning
             )
             ii = ~pd.isnull(X[self._old_column])
-            x = X[self._old_column][ii]
-            vect = self._vectorizer.transform(x)
 
             for f in self._new_columns:
                 X[f] = 0.0
 
-            X.loc[ii, self._new_columns] = vect.toarray()
+            # Missing documents have zero TF-IDF features. In particular, the
+            # single-row prediction-time check can contain no text at all.
+            # sklearn rejects an empty batch, so only vectorize observed rows.
+            if ii.any():
+                vect = self._vectorizer.transform(X.loc[ii, self._old_column])
+                X.loc[ii, self._new_columns] = vect.toarray()
             X.drop(self._old_column, axis=1, inplace=True)
         return X
 
