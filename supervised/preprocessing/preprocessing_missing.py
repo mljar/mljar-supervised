@@ -34,6 +34,22 @@ class PreprocessingMissingValues(object):
                 self._datetime_columns += [column]
 
     def _get_fill_value(self, x):
+        # A training fold may contain only missing values even when the full
+        # column is populated. Save a fixed, dtype-compatible fallback; never
+        # infer it from validation/prediction data or unused category labels.
+        if x.isna().all():
+            if pd.api.types.is_bool_dtype(x.dtype):
+                return False
+            if pd.api.types.is_numeric_dtype(x.dtype):
+                if (
+                    self._na_fill_method == self.FILL_NA_MIN
+                    and not pd.api.types.is_unsigned_integer_dtype(x.dtype)
+                ):
+                    return -1
+                return 0
+            if pd.api.types.is_datetime64_any_dtype(x.dtype):
+                return pd.Timestamp("1970-01-01", tz=x.dt.tz)
+            return self.MISSING_VALUE
         # categorical type
         if PreprocessingUtils.get_type(x) == PreprocessingUtils.CATEGORICAL:
             if self._na_fill_method == PreprocessingMissingValues.FILL_NA_MIN:
@@ -69,6 +85,11 @@ class PreprocessingMissingValues(object):
                 # Preprocessing owns a shallow frame copy. Replace the column
                 # instead of writing through its shared backing array.
                 filled = X[column].copy()
+                if (
+                    isinstance(filled.dtype, pd.CategoricalDtype)
+                    and value not in filled.cat.categories
+                ):
+                    filled = filled.cat.add_categories([value])
                 filled.loc[ind] = value
                 X[column] = filled
         return X
