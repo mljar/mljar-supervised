@@ -22,8 +22,21 @@ class LabelBinarizer(object):
                 self._new_columns.append(column + "_" + str(v))
 
     def _encoded_columns(self, values, column):
-        unique = self._uniq_values[1:] if len(self._uniq_values) == 2 else self._uniq_values
-        return {f"{column}_{v}": (values == v).astype(int) for v in unique}
+        unique = (
+            self._uniq_values[1:] if len(self._uniq_values) == 2 else self._uniq_values
+        )
+        # Older JSON encoders stored numeric categories as strings. Keep those
+        # files readable, without treating missing values as literal categories
+        # such as "nan" or "None".
+        values_as_str = values.astype(str)
+        return {
+            f"{column}_{v}": (
+                (values == v) | (values.notna() & (values_as_str == str(v)))
+            )
+            .fillna(False)
+            .astype(int)
+            for v in unique
+        }
 
     def transform(self, X, column):
         # Construct the frame once, retaining assignment order (including an
@@ -51,26 +64,31 @@ class LabelBinarizer(object):
         return X
 
     def to_json(self):
-        self._uniq_values = [str(i) for i in list(self._uniq_values)]
         data_json = {
             "new_columns": list(self._new_columns),
-            "unique_values": self._uniq_values,
+            "unique_values": [str(v) for v in self._uniq_values],
             "old_column": self._old_column,
             "old_column_dtype": self._old_column_dtype,
         }
 
-        if (
-            "True" in self._uniq_values
-            and "False" in self._uniq_values
-            and len(self._uniq_values) == 2
+        # Retain numeric equality (e.g. 1 == 1.0) after JSON reload, while
+        # keeping the existing string labels used by target/report consumers.
+        # Serialization must not change the fitted encoder's values.
+        if all(
+            isinstance(v, (int, float, bool, np.integer, np.floating, np.bool_))
+            for v in self._uniq_values
         ):
-            self._uniq_values = [False, True]
+            data_json["numeric_values"] = [
+                v.item() if isinstance(v, np.generic) else v for v in self._uniq_values
+            ]
 
         return data_json
 
     def from_json(self, data_json):
         self._new_columns = data_json.get("new_columns", None)
-        self._uniq_values = data_json.get("unique_values", None)
+        self._uniq_values = data_json.get(
+            "numeric_values", data_json.get("unique_values", None)
+        )
         self._old_column = data_json.get("old_column", None)
         self._old_column_dtype = data_json.get("old_column_dtype", None)
 
