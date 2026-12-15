@@ -1,5 +1,6 @@
 import shutil
 import unittest
+import warnings
 
 import numpy as np
 import pandas as pd
@@ -56,6 +57,36 @@ class AutoMLHandleImbalanceTest(unittest.TestCase):
         self.assertEqual(X.shape[0], 130)
         self.assertEqual(X.shape[1], 3)
         self.assertEqual(y.shape[0], 130)
+
+    def test_handle_drastic_imbalance_warns(self):
+        a = AutoML(results_path=self.automl_dir)
+        a._ml_task = MULTICLASS_CLASSIFICATION
+        a._validation_strategy = {"validation_type": "kfold", "k_folds": 25}
+
+        rows = 100
+        X = pd.DataFrame({"f1": np.random.rand(rows)})
+        y = np.ones(rows)
+        y[:8] = 0
+        y[10:12] = 2
+        y = pd.Series(y, name="target")
+
+        with warnings.catch_warnings(record=True) as w:
+            warnings.simplefilter("always")
+            a._handle_drastic_imbalance(X, y)
+        user_warnings = [x for x in w if issubclass(x.category, UserWarning)]
+        self.assertEqual(len(user_warnings), 1)
+        message = str(user_warnings[0].message)
+        self.assertIn("Added 40 duplicated samples", message)
+        self.assertIn("fewer than 25 samples", message)
+        self.assertEqual(X.shape[0], 140)
+
+        # no warning when every class already has enough samples
+        with warnings.catch_warnings(record=True) as w:
+            warnings.simplefilter("always")
+            a._handle_drastic_imbalance(X, y)
+        self.assertEqual(
+            [x for x in w if issubclass(x.category, UserWarning)], []
+        )
 
     def test_handle_drastic_imbalance_sample_weight(self):
         a = AutoML(
