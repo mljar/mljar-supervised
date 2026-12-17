@@ -17,10 +17,12 @@ from supervised.preprocessing.preprocessing_utils import PreprocessingUtils
 from supervised.utils.config import LOG_LEVEL
 from supervised.utils.metric import (
     CatBoostEvalMetricAveragePrecision,
+    CatBoostEvalMetricFbeta,
     CatBoostEvalMetricMSE,
     CatBoostEvalMetricPearson,
     CatBoostEvalMetricSpearman,
     CatBoostEvalMetricUserDefined,
+    FBETA_METRICS,
 )
 
 logger = logging.getLogger(__name__)
@@ -34,6 +36,8 @@ def catboost_eval_metric(ml_task, eval_metric):
     if eval_metric in ("f1_micro", "f1_macro", "f1_weighted") and ml_task != REGRESSION:
         average = eval_metric.removeprefix("f1_").capitalize()
         return f"TotalF1:average={average}"
+    if eval_metric in FBETA_METRICS and ml_task != REGRESSION:
+        return eval_metric
     if eval_metric == "user_defined_metric":
         return eval_metric
     metric_name_mapping = {
@@ -142,6 +146,11 @@ class CatBoostAlgorithm(BaseAlgorithm):
         elif cat_params["eval_metric"] == "average_precision":
             cat_params["eval_metric"] = CatBoostEvalMetricAveragePrecision()
             self.log_metric_name = "CatBoostEvalMetricAveragePrecision"
+        elif cat_params["eval_metric"] in FBETA_METRICS:
+            cat_params["eval_metric"] = CatBoostEvalMetricFbeta(
+                cat_params["eval_metric"]
+            )
+            self.log_metric_name = "CatBoostEvalMetricFbeta"
         elif cat_params["eval_metric"] == "mse":
             cat_params["eval_metric"] = CatBoostEvalMetricMSE()
             self.log_metric_name = "CatBoostEvalMetricMSE"
@@ -326,6 +335,8 @@ class CatBoostAlgorithm(BaseAlgorithm):
             "f1_macro",
             "f1_weighted",
         ):
+            return self.params["eval_metric_name"]
+        if self.params.get("eval_metric_name") in FBETA_METRICS:
             return self.params["eval_metric_name"]
         metric = self.params.get("eval_metric")
         if metric is None:

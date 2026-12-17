@@ -39,6 +39,31 @@ include all classes represented by the probability outputs, including classes
 absent from a validation fold. Undefined per-class F1 scores contribute zero.
 Sample weights are supported.
 
+### F-beta metrics
+
+Use the `f2` and `f0.5` metric families for imbalanced classification. F2 weights
+recall higher than precision, while F0.5 weights precision higher than recall.
+Each family is available as `f2`/`f0.5` (positive-class for binary classification,
+micro for multiclass), `_micro`, `_macro`, and `_weighted`:
+
+```python
+from supervised import AutoML
+
+automl = AutoML(ml_task="binary_classification", eval_metric="f2")
+automl.fit(X_train, y_train)
+```
+
+| Metric | Averaging |
+| --- | --- |
+| `f2`, `f0.5` | Positive-class F-beta for binary classification; micro F-beta for multiclass classification. |
+| `f2_micro`, `f0.5_micro` | Aggregate true positives, false positives, and false negatives across classes. |
+| `f2_macro`, `f0.5_macro` | Mean of per-class F-beta scores, with equal weight for each class. |
+| `f2_weighted`, `f0.5_weighted` | Mean of per-class F-beta scores, weighted by class support. |
+
+F-beta metrics use the same class handling, zero-division behavior, and sample
+weight support as F1. The default `f2`/`f0.5` follows the input shape, preserving
+F1's existing binary and multiclass conventions.
+
 `automl.score(X_test, y_test)` returns accuracy for classification and R² for
 regression, following scikit-learn conventions. It does not use `eval_metric`.
 To compute macro F1 on held-out predictions:

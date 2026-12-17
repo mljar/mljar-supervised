@@ -20,9 +20,11 @@ from supervised.algorithms.registry import (
 from supervised.utils.config import LOG_LEVEL
 from supervised.utils.metric import (
     F1_METRICS,
+    FBETA_METRICS,
     lightgbm_eval_metric_accuracy,
     lightgbm_eval_metric_average_precision,
     lightgbm_eval_metric_f1,
+    lightgbm_eval_metric_fbeta,
     lightgbm_eval_metric_pearson,
     lightgbm_eval_metric_r2,
     lightgbm_eval_metric_spearman,
@@ -46,6 +48,8 @@ def lightgbm_objective(ml_task, automl_eval_metric):
 
 def lightgbm_eval_metric(ml_task, automl_eval_metric):
     if automl_eval_metric in F1_METRICS and ml_task != REGRESSION:
+        return "custom", automl_eval_metric
+    if automl_eval_metric in FBETA_METRICS and ml_task != REGRESSION:
         return "custom", automl_eval_metric
     if automl_eval_metric == "user_defined_metric":
         return "custom", automl_eval_metric
@@ -154,6 +158,11 @@ class LightgbmAlgorithm(BaseAlgorithm):
             elif self.params["custom_eval_metric_name"] in F1_METRICS:
                 self.custom_eval_metric = partial(
                     lightgbm_eval_metric_f1,
+                    metric_name=self.params["custom_eval_metric_name"],
+                )
+            elif self.params["custom_eval_metric_name"] in FBETA_METRICS:
+                self.custom_eval_metric = partial(
+                    lightgbm_eval_metric_fbeta,
                     metric_name=self.params["custom_eval_metric_name"],
                 )
             elif self.params["custom_eval_metric_name"] == "average_precision":

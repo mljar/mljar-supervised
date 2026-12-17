@@ -17,7 +17,7 @@ from supervised.tuner.optuna.nn import NeuralNetworkObjective
 from supervised.tuner.optuna.random_forest import RandomForestObjective
 from supervised.tuner.optuna.xgboost import XgboostObjective
 from supervised.utils.jsonencoder import MLJSONEncoder
-from supervised.utils.metric import Metric
+from supervised.utils.metric import FBETA_METRICS, Metric
 
 
 class OptunaTuner:
@@ -46,6 +46,7 @@ class OptunaTuner:
             "f1_micro",
             "f1_macro",
             "f1_weighted",
+            *FBETA_METRICS,
             "average_precision",
             "accuracy",
             "user_defined_metric",

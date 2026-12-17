@@ -11,10 +11,12 @@ from supervised.algorithms.registry import (
 from supervised.algorithms.xgboost import xgboost_eval_metric, xgboost_objective
 from supervised.utils.metric import (
     F1_METRICS,
+    FBETA_METRICS,
     Metric,
     xgboost_eval_metric_accuracy,
     xgboost_eval_metric_average_precision,
     xgboost_eval_metric_f1,
+    xgboost_eval_metric_fbeta,
     xgboost_eval_metric_mse,
     xgboost_eval_metric_pearson,
     xgboost_eval_metric_r2,
@@ -73,6 +75,12 @@ class XgboostObjective:
             self.custom_eval_metric = partial(
                 xgboost_eval_metric_f1, metric_name=self.eval_metric_name, maximize=True
             )
+        elif self.eval_metric_name in FBETA_METRICS:
+            self.custom_eval_metric = partial(
+                xgboost_eval_metric_fbeta,
+                metric_name=self.eval_metric_name,
+                maximize=True,
+            )
         elif self.eval_metric_name == "average_precision":
             self.custom_eval_metric = xgboost_eval_metric_average_precision
         elif self.eval_metric_name == "accuracy":
@@ -119,7 +127,12 @@ class XgboostObjective:
                 callbacks=[pruning_callback],
                 verbose_eval=False,
                 custom_metric=self.custom_eval_metric,
-                maximize=True if self.eval_metric_name in F1_METRICS else None,
+                maximize=(
+                    True
+                    if self.eval_metric_name in F1_METRICS
+                    or self.eval_metric_name in FBETA_METRICS
+                    else None
+                ),
             )
             preds = bst.predict(
                 self.dvalidation, iteration_range=(0, bst.best_iteration)

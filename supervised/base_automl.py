@@ -55,7 +55,7 @@ from supervised.utils.data_validation import (
 )
 from supervised.utils.jsonencoder import MLJSONEncoder
 from supervised.utils.leaderboard_plots import LeaderboardPlots
-from supervised.utils.metric import Metric, UserDefinedEvalMetric
+from supervised.utils.metric import FBETA_METRICS, Metric, UserDefinedEvalMetric
 from supervised.utils.training_console import TrainingConsole, step_label
 from supervised.utils.report_structured import (
     AUTOMATION_CONSOLE_TEXT,
@@ -2842,22 +2842,27 @@ class BaseAutoML(BaseEstimator, ABC):
             "f1_micro",
             "f1_macro",
             "f1_weighted",
+            *FBETA_METRICS,
             "average_precision",
             "accuracy",
         ]:
             raise ValueError(
-                f"Metric {self.eval_metric} is not allowed in ML task: {self._get_ml_task()}. \
-                    Use 'logloss', 'auc', 'f1', 'f1_micro', 'f1_macro', 'f1_weighted', 'average_precision', or 'accuracy'"
+                f"Metric {self.eval_metric} is not allowed in ML task: {self._get_ml_task()}. "
+                "Use 'logloss', 'auc', 'f1', 'f1_micro', 'f1_macro', 'f1_weighted', "
+                "'f2', 'f2_micro', 'f2_macro', 'f2_weighted', 'f0.5', 'f0.5_micro', "
+                "'f0.5_macro', 'f0.5_weighted', 'average_precision', or 'accuracy'"
             )
 
         elif (
             self._get_ml_task() == MULTICLASS_CLASSIFICATION
         ) and self.eval_metric not in [
-            "logloss", "f1", "f1_micro", "f1_macro", "f1_weighted", "accuracy"
+            "logloss", "f1", "f1_micro", "f1_macro", "f1_weighted", *FBETA_METRICS, "accuracy"
         ]:
             raise ValueError(
-                f"Metric {self.eval_metric} is not allowed in ML task: {self._get_ml_task()}. \
-                    Use 'logloss', 'f1', 'f1_micro', 'f1_macro', 'f1_weighted', or 'accuracy'"
+                f"Metric {self.eval_metric} is not allowed in ML task: {self._get_ml_task()}. "
+                "Use 'logloss', 'f1', 'f1_micro', 'f1_macro', 'f1_weighted', 'f2', "
+                "'f2_micro', 'f2_macro', 'f2_weighted', 'f0.5', 'f0.5_micro', "
+                "'f0.5_macro', 'f0.5_weighted', or 'accuracy'"
             )
 
         elif self._get_ml_task() == REGRESSION and self.eval_metric not in [

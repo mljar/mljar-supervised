@@ -26,7 +26,7 @@ from supervised.utils.additional_metrics import AdditionalMetrics
 from supervised.utils.artifact_paths import portable_artifact_path, resolve_artifact_path
 from supervised.utils.config import LOG_LEVEL
 from supervised.utils.jsonencoder import MLJSONEncoder
-from supervised.utils.metric import Metric
+from supervised.utils.metric import FBETA_METRICS, Metric
 from supervised.validation.validation_step import ValidationStep
 
 logger = logging.getLogger(__name__)
@@ -922,9 +922,16 @@ class ModelFramework:
         desc += "\n## Optimized metric\n"
         metric_name = self.get_metric_name()
         averaging = {
-            "f1_micro": "micro", "f1_macro": "macro", "f1_weighted": "weighted"
+            "f1_micro": "micro",
+            "f1_macro": "macro",
+            "f1_weighted": "weighted",
+            **{
+                name: average
+                for name, (_, average) in FBETA_METRICS.items()
+                if average is not None
+            },
         }.get(metric_name)
-        if metric_name == "f1":
+        if metric_name in ("f1", "f2", "f0.5"):
             averaging = (
                 "micro" if self._ml_task == MULTICLASS_CLASSIFICATION
                 else "binary positive-class"

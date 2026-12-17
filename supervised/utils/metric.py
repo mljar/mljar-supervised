@@ -10,7 +10,7 @@ import scipy as sp
 from sklearn.metrics import (
     accuracy_score,
     average_precision_score,
-    f1_score,
+    fbeta_score,
     log_loss,
     mean_absolute_error,
     mean_absolute_percentage_error,
@@ -57,9 +57,19 @@ def negative_r2(y_true, y_predicted, sample_weight=None):
 
 F1_AVERAGES = {"f1_micro": "micro", "f1_macro": "macro", "f1_weighted": "weighted"}
 F1_METRICS = ("f1", *F1_AVERAGES)
+FBETA_METRICS = {
+    "f2": (2.0, None),
+    "f2_micro": (2.0, "micro"),
+    "f2_macro": (2.0, "macro"),
+    "f2_weighted": (2.0, "weighted"),
+    "f0.5": (0.5, None),
+    "f0.5_micro": (0.5, "micro"),
+    "f0.5_macro": (0.5, "macro"),
+    "f0.5_weighted": (0.5, "weighted"),
+}
 
 
-def negative_f1(y_true, y_predicted, sample_weight=None, average=None):
+def negative_fbeta(y_true, y_predicted, beta=1.0, sample_weight=None, average=None):
     if isinstance(y_true, pd.DataFrame):
         y_true = np.array(y_true)
     if isinstance(y_predicted, pd.DataFrame):
@@ -79,9 +89,10 @@ def negative_f1(y_true, y_predicted, sample_weight=None, average=None):
         y_predicted = np.argmax(y_predicted, axis=1)
         average = average or "micro"
 
-    val = f1_score(
+    val = fbeta_score(
         y_true,
         y_predicted,
+        beta=beta,
         sample_weight=sample_weight,
         average=average,
         labels=labels,
@@ -89,6 +100,16 @@ def negative_f1(y_true, y_predicted, sample_weight=None, average=None):
     )
 
     return -val
+
+
+def negative_f1(y_true, y_predicted, sample_weight=None, average=None):
+    return negative_fbeta(
+        y_true,
+        y_predicted,
+        beta=1.0,
+        sample_weight=sample_weight,
+        average=average,
+    )
 
 
 def negative_accuracy(y_true, y_predicted, sample_weight=None):
@@ -183,6 +204,23 @@ def xgboost_eval_metric_f1(preds, dtrain, metric_name="f1", maximize=False):
     return metric_name, -score if maximize else score
 
 
+def xgboost_eval_metric_fbeta(preds, dtrain, metric_name="f2", maximize=False):
+    # Xgboost needs to minimize eval_metric
+    target = dtrain.get_label()
+    weight = dtrain.get_weight()
+    if len(weight) == 0:
+        weight = None
+    beta, average = FBETA_METRICS[metric_name]
+    score = negative_fbeta(
+        target,
+        preds,
+        beta=beta,
+        sample_weight=weight,
+        average=average,
+    )
+    return metric_name, -score if maximize else score
+
+
 def xgboost_eval_metric_average_precision(preds, dtrain):
     # Xgboost needs to minimize eval_metric
     target = dtrain.get_label()
@@ -238,6 +276,31 @@ def lightgbm_eval_metric_f1(preds, dtrain, metric_name="f1"):
     return (
         metric_name,
         -negative_f1(target, preds, weight, average=F1_AVERAGES.get(metric_name)),
+        True,
+    )
+
+
+def lightgbm_eval_metric_fbeta(preds, dtrain, metric_name="f2"):
+    target = dtrain.get_label()
+    weight = dtrain.get_weight()
+    if weight is not None and len(weight) == 0:
+        weight = None
+
+    # Older LightGBM versions pass flattened class-major probabilities; modern
+    # versions pass a matrix. Infer classes from its size, including absent labels.
+    if preds.ndim == 1 and preds.size > len(target):
+        preds = np.reshape(preds, (len(target), -1), order="F")
+
+    beta, average = FBETA_METRICS[metric_name]
+    return (
+        metric_name,
+        -negative_fbeta(
+            target,
+            preds,
+            beta=beta,
+            sample_weight=weight,
+            average=average,
+        ),
         True,
     )
 
@@ -307,6 +370,41 @@ class CatBoostEvalMetricAveragePrecision(object):
             weight = np.array(weight)
 
         return -negative_average_precision(target, preds, weight), 0
+
+
+class CatBoostEvalMetricFbeta(object):
+    def __init__(self, metric_name="f2"):
+        self.metric_name = metric_name
+        self.beta, self.average = FBETA_METRICS[metric_name]
+
+    def get_final_error(self, error, weight):
+        return error
+
+    def is_max_optimal(self):
+        return True
+
+    def evaluate(self, approxes, target, weight):
+        assert len(target) == len(approxes[0])
+
+        target = np.array(target)
+        if weight is not None:
+            weight = np.array(weight)
+        if len(approxes) == 1:
+            preds = np.array(approxes[0])
+            preds = 1.0 / (1.0 + np.exp(-preds))
+        else:
+            preds = np.column_stack([np.array(approx) for approx in approxes])
+
+        return (
+            -negative_fbeta(
+                target,
+                preds,
+                beta=self.beta,
+                sample_weight=weight,
+                average=self.average,
+            ),
+            0,
+        )
 
 
 class CatBoostEvalMetricMSE(object):
@@ -395,6 +493,7 @@ class Metric(object):
             "spearman",  # negative
             "pearson",  # negative
             *F1_METRICS,  # negative
+            *FBETA_METRICS,  # negative
             "average_precision",  # negative
             "accuracy",  # negative
             "user_defined_metric",
@@ -421,6 +520,9 @@ class Metric(object):
             self.metric = negative_pearson
         elif self.name in F1_METRICS:
             self.metric = partial(negative_f1, average=F1_AVERAGES.get(self.name))
+        elif self.name in FBETA_METRICS:
+            beta, average = FBETA_METRICS[self.name]
+            self.metric = partial(negative_fbeta, beta=beta, average=average)
         elif self.name == "average_precision":
             self.metric = negative_average_precision
         elif self.name == "accuracy":
@@ -461,6 +563,7 @@ class Metric(object):
             "spearman",
             "pearson",
             *F1_METRICS,
+            *FBETA_METRICS,
             "average_precision",
             "accuracy",
         ]
@@ -473,6 +576,7 @@ class Metric(object):
             "spearman",
             "pearson",
             *F1_METRICS,
+            *FBETA_METRICS,
             "average_precision",
             "accuracy",
         ]

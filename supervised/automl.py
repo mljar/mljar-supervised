@@ -176,8 +176,8 @@ class AutoML(BaseAutoML):
 
             eval_metric (str or function): The metric to be used in early stopping and to compare models.
 
-                - for binary classification: `logloss`, `auc`, `f1`, `f1_micro`, `f1_macro`, `f1_weighted`, `average_precision`, `accuracy` - default is logloss (if left "auto")
-                - for multiclass classification: `logloss`, `f1`, `f1_micro`, `f1_macro`, `f1_weighted`, `accuracy` - default is `logloss` (if left "auto")
+                - for binary classification: `logloss`, `auc`, `f1`, `f1_micro`, `f1_macro`, `f1_weighted`, `f2`, `f2_micro`, `f2_macro`, `f2_weighted`, `f0.5`, `f0.5_micro`, `f0.5_macro`, `f0.5_weighted`, `average_precision`, `accuracy` - default is logloss (if left "auto")
+                - for multiclass classification: `logloss`, `f1`, `f1_micro`, `f1_macro`, `f1_weighted`, `f2`, `f2_micro`, `f2_macro`, `f2_weighted`, `f0.5`, `f0.5_micro`, `f0.5_macro`, `f0.5_weighted`, `accuracy` - default is `logloss` (if left "auto")
                 - for regression: `rmse`, `mse`, `mae`, `r2`, `mape`, `spearman`, `pearson` - default is `rmse` (if left "auto")
 
                 `f1` keeps its existing behavior: positive-class F1 for binary tasks and micro F1
@@ -185,6 +185,8 @@ class AutoML(BaseAutoML):
                 each class by its support. `f1_micro` aggregates counts across all classes and
                 equals accuracy for single-label classification. `score()` returns accuracy for
                 classification regardless of `eval_metric`.
+                `f2` and `f0.5` use the same binary and multiclass averaging rules for
+                F-beta with beta=2 and beta=0.5, respectively.
 
                 You can also pass a custom Python function directly. The expected interface is:
 
