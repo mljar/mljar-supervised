@@ -5,7 +5,7 @@ import pytest
 
 from supervised.tuner.algorithm_early_stopping import AlgorithmEarlyStopping
 from supervised.tuner.time_controller import TimeController
-from supervised.utils.metric import F1_METRICS, Metric
+from supervised.utils.metric import FBETA_METRICS, F1_METRICS, Metric
 
 
 def candidate(algorithm="Weak", config=0, **extra):
@@ -34,7 +34,7 @@ def history(metric="logloss", scale=1, offset=0, weak=3):
 
 @pytest.mark.parametrize("metric", ["logloss", "rmse", "mse", "mae", "mape", "auc",
                                   "r2", "pearson", "spearman", "accuracy", "acc",
-                                  "average_precision", *F1_METRICS, "user_defined_metric"])
+                                  "average_precision", *F1_METRICS, *FBETA_METRICS, "user_defined_metric"])
 def test_one_rule_for_every_supported_metric(metric):
     p = history(metric)
     assert p.decision("not_so_random", candidate())["normalized_gap"] == pytest.approx(.3)

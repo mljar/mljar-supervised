@@ -24,6 +24,7 @@ from supervised.tuner.preprocessing_tuner import PreprocessingTuner
 from supervised.tuner.random_parameters import RandomParameters
 from supervised.tuner.sdm_search import FAMILIES, VERSION as SDM_SEARCH_VERSION, configurations
 from supervised.utils.config import LOG_LEVEL
+from supervised.utils.metric import FBETA_METRICS
 from supervised.utils.utils import dump_data, load_data
 
 logger = logging.getLogger(__name__)
@@ -1562,7 +1563,9 @@ class MljarTuner:
             model_params["metric"] = metric
             model_params["custom_eval_metric_name"] = custom_metric
         if model_info["class"].algorithm_short_name == "CatBoost":
-            if self._eval_metric in ("f1_micro", "f1_macro", "f1_weighted"):
+            if self._eval_metric in ("f1_micro", "f1_macro", "f1_weighted") or (
+                self._eval_metric in FBETA_METRICS
+            ):
                 model_params["eval_metric_name"] = self._eval_metric
             model_params["eval_metric"] = catboost_eval_metric(
                 self._ml_task, self._eval_metric

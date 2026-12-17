@@ -9,10 +9,12 @@ from supervised.algorithms.registry import (
 )
 from supervised.utils.metric import (
     CatBoostEvalMetricAveragePrecision,
+    CatBoostEvalMetricFbeta,
     CatBoostEvalMetricMSE,
     CatBoostEvalMetricPearson,
     CatBoostEvalMetricSpearman,
     CatBoostEvalMetricUserDefined,
+    FBETA_METRICS,
     Metric,
 )
 
@@ -63,6 +65,8 @@ class CatBoostObjective:
             self.custom_eval_metric = CatBoostEvalMetricPearson()
         elif self.eval_metric_name == "average_precision":
             self.custom_eval_metric = CatBoostEvalMetricAveragePrecision()
+        elif self.eval_metric_name in FBETA_METRICS:
+            self.custom_eval_metric = CatBoostEvalMetricFbeta(self.eval_metric_name)
         elif self.eval_metric_name == "mse":
             self.custom_eval_metric = CatBoostEvalMetricMSE()
         elif self.eval_metric_name == "user_defined_metric":

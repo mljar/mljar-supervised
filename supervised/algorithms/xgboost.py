@@ -20,9 +20,11 @@ from supervised.algorithms.registry import (
 from supervised.utils.config import LOG_LEVEL
 from supervised.utils.metric import (
     F1_METRICS,
+    FBETA_METRICS,
     xgboost_eval_metric_accuracy,
     xgboost_eval_metric_average_precision,
     xgboost_eval_metric_f1,
+    xgboost_eval_metric_fbeta,
     xgboost_eval_metric_mse,
     xgboost_eval_metric_pearson,
     xgboost_eval_metric_r2,
@@ -122,6 +124,11 @@ class XgbAlgorithm(BaseAlgorithm):
         elif self.params.get("eval_metric", "") in F1_METRICS:
             self.custom_eval_metric = partial(
                 xgboost_eval_metric_f1, metric_name=self.params.get("eval_metric", "")
+            )
+        elif self.params.get("eval_metric", "") in FBETA_METRICS:
+            self.custom_eval_metric = partial(
+                xgboost_eval_metric_fbeta,
+                metric_name=self.params.get("eval_metric", ""),
             )
         elif self.params.get("eval_metric", "") == "average_precision":
             self.custom_eval_metric = xgboost_eval_metric_average_precision
@@ -309,6 +316,7 @@ class XgbAlgorithm(BaseAlgorithm):
                 "spearman",
                 "pearson",
                 *F1_METRICS,
+                *FBETA_METRICS,
                 "average_precision",
                 "accuracy",
             ]:

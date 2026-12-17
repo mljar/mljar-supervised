@@ -12,10 +12,12 @@ from supervised.algorithms.registry import (
 )
 from supervised.utils.metric import (
     F1_METRICS,
+    FBETA_METRICS,
     Metric,
     lightgbm_eval_metric_accuracy,
     lightgbm_eval_metric_average_precision,
     lightgbm_eval_metric_f1,
+    lightgbm_eval_metric_fbeta,
     lightgbm_eval_metric_pearson,
     lightgbm_eval_metric_r2,
     lightgbm_eval_metric_spearman,
@@ -89,6 +91,10 @@ class LightgbmObjective:
         elif self.eval_metric.name in F1_METRICS:
             self.custom_eval_metric = partial(
                 lightgbm_eval_metric_f1, metric_name=self.eval_metric.name
+            )
+        elif self.eval_metric.name in FBETA_METRICS:
+            self.custom_eval_metric = partial(
+                lightgbm_eval_metric_fbeta, metric_name=self.eval_metric.name
             )
         elif self.eval_metric.name == "average_precision":
             self.custom_eval_metric = lightgbm_eval_metric_average_precision
