@@ -31,7 +31,7 @@ def test_exhausted_budget_skips_kmeans_without_key_error(tmp_path, monkeypatch, 
         n_jobs=1,
     )
 
-    with pytest.raises(AutoMLException, match="No models produced"):
+    with pytest.raises(AutoMLException, match="total_time_limit.*too small to train any model"):
         model.fit(X, y)
 
     output = capsys.readouterr().out

@@ -928,6 +928,33 @@ class BaseAutoML(BaseEstimator, ABC):
                 for step, candidates in self._all_params.items()
                 for p in candidates if "budget_skip" in p]
 
+    def _no_models_message(self):
+        """Error message for a run that produced no model.
+
+        When the time budget was exhausted (or candidates were skipped
+        because of it), say so explicitly: a bare "No models produced"
+        sends users debugging their data when the fix is simply a larger
+        ``total_time_limit`` (see issue #578).
+        """
+        start_time = self._start_time
+        time_ctrl = getattr(self, "_time_ctrl", None)
+        if time_ctrl is not None:
+            start_time = min(start_time, time_ctrl._start_time)
+        budget_exhausted = (
+            self._total_time_limit is not None
+            and time.time() - start_time >= self._total_time_limit
+        )
+        if budget_exhausted or self._budget_skip_records():
+            return (
+                "No models produced. The total_time_limit "
+                f"({self._total_time_limit} seconds) was too small to train "
+                "any model. Please increase total_time_limit and try again."
+            )
+        return (
+            "No models produced. \nPlease check your data or"
+            " submit a Github issue at https://github.com/mljar/mljar-supervised/issues/new."
+        )
+
     def _resource_skip_records(self):
         return [dict(step=step, name=p["name"], **p["resource_skip"])
                 for step, candidates in self._all_params.items()
@@ -1584,10 +1611,7 @@ class BaseAutoML(BaseEstimator, ABC):
                     self.prepare_for_stacking()
                 if "hill_climbing" in step or step in ["ensemble", "stack"]:
                     if len(self._models) == 0:
-                        raise AutoMLException(
-                            "No models produced. \nPlease check your data or"
-                            " submit a Github issue at https://github.com/mljar/mljar-supervised/issues/new."
-                        )
+                        raise AutoMLException(self._no_models_message())
 
                 generated_params = []
                 reused_stage = step in self._all_params
@@ -1768,7 +1792,7 @@ class BaseAutoML(BaseEstimator, ABC):
                     )
 
             if not self._models:
-                raise AutoMLException("No models produced.")
+                raise AutoMLException(self._no_models_message())
             self._fit_level = "finished"
             self.save_progress()
             self.select_and_save_best(show_warnings=True)
