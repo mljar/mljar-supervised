@@ -1023,11 +1023,11 @@ class BaseAutoML(BaseEstimator, ABC):
             X = pd.DataFrame(
                 X, columns=["feature_" + str(i) for i in range(1, len(X[0]) + 1)]
             )
+        # Work on a new frame so the caller's index and columns are not changed
+        X = X.reset_index(drop=True)
         # Enforce column names
         # Enforce X_train columns to be string
         X.columns = X.columns.astype(str)
-
-        X.reset_index(drop=True, inplace=True)
 
         if y is None:
             return X
@@ -1072,14 +1072,14 @@ class BaseAutoML(BaseEstimator, ABC):
             X, y, sample_weight, sensitive_features, warn=True
         )
 
-        X.reset_index(drop=True, inplace=True)
-        y.reset_index(drop=True, inplace=True)
+        X = X.reset_index(drop=True)
+        y = y.reset_index(drop=True)
 
         if sample_weight is not None:
-            sample_weight.reset_index(drop=True, inplace=True)
+            sample_weight = sample_weight.reset_index(drop=True)
 
         if sensitive_features is not None:
-            sensitive_features.reset_index(drop=True, inplace=True)
+            sensitive_features = sensitive_features.reset_index(drop=True)
 
             for col in sensitive_features.columns:
                 if pd.api.types.is_numeric_dtype(sensitive_features[col].dtype):
