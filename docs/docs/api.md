@@ -14,6 +14,33 @@ individual parameters, start with the [Python tutorials](examples.md).
 If you are looking for how trained models are stored and reloaded, see [Save and Load models](features/save-and-load-models.md).
 If you need a user-defined evaluation function, see [Custom eval metric](features/custom-eval-metric.md).
 
+## Repeated K-fold validation
+
+Set `repeats` in `validation_strategy` to the total number of times to run
+K-fold validation. For example, this classification setup uses three different
+partitions of the training data, each with five folds, for 15 train/validation
+splits per configuration.
+
+```python
+from supervised import AutoML
+
+automl = AutoML(
+    validation_strategy={
+        "validation_type": "kfold",
+        "k_folds": 5,
+        "repeats": 3,
+        "shuffle": True,
+        "stratify": True,
+        "random_seed": 123,
+    }
+)
+```
+
+The first repeat uses seed 123, the second 124 and the third 125. With
+`shuffle=False`, the validator warns and runs just one pass because the
+partitions would be identical. Omit `repeats` for a single pass. Specifying
+the key also disables model stacking and `boost_on_errors`.
+
 ## F1 metrics and classification scoring
 
 Use `eval_metric="f1_macro"` to give each class equal importance during early
