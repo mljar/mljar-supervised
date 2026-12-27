@@ -163,7 +163,7 @@ class BaseAutoML(BaseEstimator, ABC):
         native_compatibility.require_compatible(context="loading an AutoML run")
         logger.info("Loading AutoML models ...")
         try:
-            with open(os.path.join(path, "params.json")) as file:
+            with open(os.path.join(path, "params.json"), encoding="utf-8") as file:
                 params = json.load(file)
 
             self._model_subpaths = params["saved"]
@@ -238,7 +238,7 @@ class BaseAutoML(BaseEstimator, ABC):
             for model_subpath in load_models:
                 framework_path = os.path.join(resolve_artifact_path(path, model_subpath), "framework.json")
                 if os.path.exists(framework_path):
-                    with open(framework_path) as file:
+                    with open(framework_path, encoding="utf-8") as file:
                         description = json.load(file)
                     native_compatibility.require_algorithm(
                         description["params"]["learner"]["model_type"],
@@ -274,7 +274,7 @@ class BaseAutoML(BaseEstimator, ABC):
                     self._stacked_models += [models_map[stacked_model_name]]
 
             data_info_path = os.path.join(path, "data_info.json")
-            with open(data_info_path, "r") as file:
+            with open(data_info_path, "r", encoding="utf-8") as file:
                 self._data_info = json.load(file)
             self.n_features_in_ = self._data_info["n_features"]
 
@@ -740,7 +740,7 @@ class BaseAutoML(BaseEstimator, ABC):
         self._data_info["app_feature_schema"] = _build_feature_schema(
             self, X, self._data_info["columns_values"], tolerate_errors=True
         )
-        with open(os.path.join(self._results_path, "data_info.json"), "w") as fout:
+        with open(os.path.join(self._results_path, "data_info.json"), "w", encoding="utf-8") as fout:
             json.dump(self._data_info, fout, indent=4, cls=MLJSONEncoder)
 
         # prepare path for saving files
@@ -869,7 +869,7 @@ class BaseAutoML(BaseEstimator, ABC):
         if columns_and_target_info.get("num_class") is not None:
             self._data_info["num_class"] = columns_and_target_info["num_class"]
         data_info_path = os.path.join(self._results_path, "data_info.json")
-        with open(data_info_path, "w") as fout:
+        with open(data_info_path, "w", encoding="utf-8") as fout:
             fout.write(json.dumps(self._data_info, indent=4, cls=MLJSONEncoder))
 
     def _save_columns_values(self, X, columns_info):
@@ -900,22 +900,22 @@ class BaseAutoML(BaseEstimator, ABC):
             state["algorithm_early_stopping"] = self._algorithm_early_stopping.to_json()
 
         fname = os.path.join(self._results_path, "progress.json")
-        with open(fname, "w") as fout:
+        with open(fname, "w", encoding="utf-8") as fout:
             fout.write(json.dumps(state, indent=4, cls=MLJSONEncoder))
         if self._algorithm_early_stopping is not None and self._algorithm_early_stopping.enabled:
-            with open(os.path.join(self._results_path, "algorithm_early_stopping.json"), "w") as fout:
+            with open(os.path.join(self._results_path, "algorithm_early_stopping.json"), "w", encoding="utf-8") as fout:
                 json.dump(state["algorithm_early_stopping"], fout, indent=4, cls=MLJSONEncoder)
         skips = self._resource_skip_records()
         if skips:
-            with open(os.path.join(self._results_path, "resource_skips.json"), "w") as fout:
+            with open(os.path.join(self._results_path, "resource_skips.json"), "w", encoding="utf-8") as fout:
                 json.dump(skips, fout, indent=4, cls=MLJSONEncoder)
         budget_skips = self._budget_skip_records()
         if budget_skips:
-            with open(os.path.join(self._results_path, "budget_skips.json"), "w") as fout:
+            with open(os.path.join(self._results_path, "budget_skips.json"), "w", encoding="utf-8") as fout:
                 json.dump(budget_skips, fout, indent=4, cls=MLJSONEncoder)
         candidate_skips = self._candidate_skip_records()
         if candidate_skips:
-            with open(os.path.join(self._results_path, "candidate_skips.json"), "w") as fout:
+            with open(os.path.join(self._results_path, "candidate_skips.json"), "w", encoding="utf-8") as fout:
                 json.dump(candidate_skips, fout, indent=4, cls=MLJSONEncoder)
 
     def _candidate_skip_records(self):
@@ -979,7 +979,7 @@ class BaseAutoML(BaseEstimator, ABC):
         fname = os.path.join(self._results_path, "progress.json")
         if not os.path.exists(fname):
             return
-        with open(fname, "r") as file:
+        with open(fname, "r", encoding="utf-8") as file:
             state = json.load(file)
         self._fit_level = state.get("fit_level", self._fit_level)
         self._all_params = state.get("all_params", self._all_params)
@@ -1826,7 +1826,7 @@ class BaseAutoML(BaseEstimator, ABC):
     def _update_errors_report(self, model_name, error_msg):
         """Append error message to errors.md file."""
         errors_filename = os.path.join(self._get_results_path(), "errors.md")
-        with open(errors_filename, "a") as fout:
+        with open(errors_filename, "a", encoding="utf-8") as fout:
             self.verbose_print(f"There was an error during {model_name} training.")
             self.verbose_print(f"Please check {errors_filename} for details.")
             fout.write(f"## Error for {model_name}\n\n")
@@ -1917,7 +1917,7 @@ class BaseAutoML(BaseEstimator, ABC):
                 key=self._final_selection_loss,
             )
 
-        with open(os.path.join(self._results_path, "params.json"), "w") as fout:
+        with open(os.path.join(self._results_path, "params.json"), "w", encoding="utf-8") as fout:
             params = {
                 "mode": self._mode,
                 "ml_task": self._ml_task,
@@ -2000,7 +2000,7 @@ class BaseAutoML(BaseEstimator, ABC):
             ] = "**the best**"
             ldb["name"] = [f"[{m}]({m}/README.md)" for m in ldb["name"].values]
 
-            with open(os.path.join(self._results_path, "README.md"), "w") as fout:
+            with open(os.path.join(self._results_path, "README.md"), "w", encoding="utf-8") as fout:
                 fout.write(f"# AutoML Leaderboard\n\n")
                 if os.path.exists(os.path.join(self._results_path, 'shared_nested_features', 'golden.json')) or os.path.exists(os.path.join(self._results_path, 'shared_nested_features', 'selection.json')):
                     fout.write("Shared feature experiment: Golden Features/selection are learned from the first "
@@ -2078,7 +2078,7 @@ class BaseAutoML(BaseEstimator, ABC):
     def get_ensemble_models(self, ensemble_name="Ensemble"):
         try:
             results_path = self._get_results_path()
-            with open(os.path.join(results_path, ensemble_name, "ensemble.json")) as file:
+            with open(os.path.join(results_path, ensemble_name, "ensemble.json"), encoding="utf-8") as file:
                 params = json.load(file)
             return [m["model"] for m in params["selected_models"]]
         except Exception as e:
@@ -2086,7 +2086,7 @@ class BaseAutoML(BaseEstimator, ABC):
 
     def models_needed_on_predict(self, required_model_name):
         results_path = self._get_results_path()
-        with open(os.path.join(results_path, "params.json")) as file:
+        with open(os.path.join(results_path, "params.json"), encoding="utf-8") as file:
             params = json.load(file)
         saved_models = params.get("saved", [])
         stacked_models = params.get("stacked", [])
@@ -3123,7 +3123,7 @@ class BaseAutoML(BaseEstimator, ABC):
         if not os.path.exists(md_fname):
             return None
         content = ""
-        with open(md_fname) as fin:
+        with open(md_fname, encoding="utf-8") as fin:
             content = fin.read()
 
         if page_type == f"automl-report-main-{self._id}":
@@ -3227,7 +3227,7 @@ class BaseAutoML(BaseEstimator, ABC):
         from IPython.display import HTML, IFrame
 
         if os.environ.get("KAGGLE_KERNEL_RUN_TYPE") is None:
-            with open(main_readme_html) as fin:
+            with open(main_readme_html, encoding="utf-8") as fin:
                 return HTML(fin.read())
         else:
             return IFrame(main_readme_html, width=width, height=height)
@@ -3240,7 +3240,7 @@ class BaseAutoML(BaseEstimator, ABC):
             f'<meta name="mljar-report-version" content="{self._report_html_version}">'
         )
         if os.path.exists(main_readme_html):
-            with open(main_readme_html) as fin:
+            with open(main_readme_html, encoding="utf-8") as fin:
                 cached_report = fin.read()
             if report_version in cached_report:
                 return self._show_report(main_readme_html, width, height)
@@ -3296,7 +3296,7 @@ class BaseAutoML(BaseEstimator, ABC):
 </body>
 </html>
 """
-        with open(main_readme_html, "w") as fout:
+        with open(main_readme_html, "w", encoding="utf-8") as fout:
             fout.write(report_content)
 
         return self._show_report(main_readme_html, width, height)

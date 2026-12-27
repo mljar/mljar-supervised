@@ -80,7 +80,7 @@ def save_rules(tree, feature_names, class_names, model_file_path, learner_name):
     try:
         rules = get_rules(tree, feature_names, class_names)
         fname = os.path.join(model_file_path, f"{learner_name}_rules.txt")
-        with open(fname, "w") as fout:
+        with open(fname, "w", encoding="utf-8") as fout:
             for r in rules:
                 fout.write(r + "\n\n")
     except Exception as e:
