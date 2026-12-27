@@ -411,7 +411,7 @@ def build_structured_report(automl):
 
 def save_structured_report(payload, results_path):
     fname = os.path.join(results_path, "report_structured.json")
-    with open(fname, "w") as fout:
+    with open(fname, "w", encoding="utf-8") as fout:
         json.dump(payload, fout, indent=4)
     return fname
 

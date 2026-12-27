@@ -691,7 +691,7 @@ class AdditionalMetrics:
                         fname = os.path.join(model_path, learner_name + "_rules.txt")
                         if os.path.exists(fname):
                             fout.write("\n\n### Rules\n\n")
-                            with open(fname, "r") as fin:
+                            with open(fname, "r", encoding="utf-8") as fin:
                                 fout.write(fin.read() + "\n\n")
                     except Exception as e:
                         logger.info("Problem with adding rules to report. " + str(e))
@@ -762,7 +762,7 @@ class AdditionalMetrics:
             drop_features = df.index[(observations > 0) & (df["counter"] >= observations / 2.0)].tolist()
 
             fname = os.path.join(os.path.dirname(model_path), "drop_features.json")
-            with open(fname, "w") as fout:
+            with open(fname, "w", encoding="utf-8") as fout:
                 fout.write(json.dumps(drop_features, indent=4, cls=MLJSONEncoder))
 
             fname = os.path.join(

@@ -331,6 +331,6 @@ class OptunaTuner:
         matplotlib.rcParams["figure.figsize"] = matplotlib_default_figsize
         plt.style.use("default")
 
-        with open(os.path.join(self.study_dir, "README.md"), "a") as fout:
+        with open(os.path.join(self.study_dir, "README.md"), "a", encoding="utf-8") as fout:
             fout.write(md)
             fout.write("\n\n[<< Go back](../README.md)\n")
